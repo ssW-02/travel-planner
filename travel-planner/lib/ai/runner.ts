@@ -11,6 +11,8 @@ export type RunAiTaskOptions<T> = {
   schema: z.ZodType<T>;
   /** retryHint 用于二次尝试时把校验错误回灌给模型 */
   call: (retryHint?: string) => Promise<string>;
+  /** 校验前对模型原始输出做归一化（如 category 同义词），避免无谓重试 */
+  preprocess?: (raw: unknown) => unknown;
   idempotencyKey?: string;
 };
 
@@ -59,7 +61,8 @@ export async function runAiTask<T>(
     try {
       const raw = await opts.call(hint);
       const parsed = parseJsonLoose(raw);
-      const result = opts.schema.safeParse(parsed);
+      const prepared = opts.preprocess ? opts.preprocess(parsed) : parsed;
+      const result = opts.schema.safeParse(prepared);
       if (!result.success) {
         lastError = issuesToMessage(result.error);
         hint = lastError;

@@ -208,6 +208,20 @@ describe("M5 · 方案内容服务端校正", () => {
     const res = await generatePlan(t.id, { client: new FakeClient([planPayload(days)]) });
     expect(res.warnings.join()).toMatch(/未安排/);
   });
+
+  it("分类同义词归一化，不因一个词重试", async () => {
+    const t = await seedTravel();
+    await addWantResource(t.id, "清水寺");
+    const days = fiveDays();
+    days[0].activities.push(act({ title: "菊乃井", category: "restaurant" }));
+
+    const client = new FakeClient([planPayload(days)]);
+    const res = await generatePlan(t.id, { client });
+
+    expect(client.calls).toHaveLength(1);
+    const items = res.proposals[0].days[0].activities;
+    expect(items.find((a) => a.title === "菊乃井")?.category).toBe("food");
+  });
 });
 
 describe("M5 · 首次应用方案", () => {

@@ -7,6 +7,8 @@ import { resolveUpload } from "@/lib/upload";
 import { getDefaultClient, type AiClient } from "@/lib/ai/client";
 import { EXTRACT_SYSTEM_PROMPT, buildExtractUserPrompt } from "@/lib/ai/prompts";
 import {
+  RESOURCE_CATEGORY_VALUES,
+  coerceCategories,
   extractionResultSchema,
   toExtractedItem,
   type ExtractedItem,
@@ -32,6 +34,16 @@ async function imageToDataUrl(filePath: string): Promise<string> {
   const ext = path.extname(abs).toLowerCase();
   const mime = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
   return `data:${mime};base64,${buf.toString("base64")}`;
+}
+
+/**
+ * 图片识别用的模型。配置为空时回落到 AI_MODEL——
+ * 此时若文本模型不支持视觉，会由模型服务方返回错误，界面上能看到明确提示，
+ * 不会静默把图片当成空文本处理。
+ */
+export function visionModel(): string | undefined {
+  const m = (process.env.AI_VISION_MODEL ?? "").trim();
+  return m || undefined;
 }
 
 /** 触发一次资料识别：pending → extracting → reviewing / failed */
@@ -78,6 +90,7 @@ export async function extractSource(
         textLength: source.rawText?.length ?? 0,
       },
       schema: extractionResultSchema,
+      preprocess: (raw) => coerceCategories(raw, RESOURCE_CATEGORY_VALUES),
       call: (hint) =>
         client.chat({
           system: EXTRACT_SYSTEM_PROMPT,
@@ -88,6 +101,7 @@ export async function extractSource(
           }),
           images,
           retryHint: hint,
+          model: images && images.length > 0 ? visionModel() : undefined,
         }),
     });
 

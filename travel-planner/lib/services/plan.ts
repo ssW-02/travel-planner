@@ -5,6 +5,8 @@ import { enumerateDates, formatDateCN, normalizeName, safeJson } from "@/lib/uti
 import { getDefaultClient, type AiClient } from "@/lib/ai/client";
 import { PLAN_SYSTEM_PROMPT, buildPlanUserPrompt } from "@/lib/ai/prompts";
 import {
+  ACTIVITY_CATEGORY_VALUES,
+  coerceCategories,
   normalizePlanResult,
   planResultSchema,
   type PlanProposal,
@@ -148,6 +150,7 @@ export async function generatePlan(
       instruction: opts.instruction ?? null,
     },
     schema: planResultSchema,
+    preprocess: (raw) => coerceCategories(raw, ACTIVITY_CATEGORY_VALUES),
     call: (hint) =>
       client.chat({
         system: PLAN_SYSTEM_PROMPT,

@@ -14,6 +14,72 @@ export const ACTIVITY_CATEGORY_VALUES = [...RESOURCE_CATEGORY_VALUES, "rest"] as
 export type ResourceCategoryValue = (typeof RESOURCE_CATEGORY_VALUES)[number];
 export type ActivityCategoryValue = (typeof ACTIVITY_CATEGORY_VALUES)[number];
 
+/**
+ * 模型（尤其视觉模型）经常把 category 写成同义词：restaurant、sightseeing、ryokan…
+ * 一个词不对就让整批识别结果作废，代价太大，所以校验前先归一化。
+ */
+const CATEGORY_ALIASES: Record<string, string> = {
+  restaurant: "food",
+  dining: "food",
+  cafe: "food",
+  meal: "food",
+  bar: "food",
+  market: "food",
+  sightseeing: "attraction",
+  temple: "attraction",
+  shrine: "attraction",
+  museum: "attraction",
+  park: "attraction",
+  landmark: "attraction",
+  scenic: "attraction",
+  spot: "attraction",
+  activity: "attraction",
+  hotel: "hotel",
+  lodging: "hotel",
+  ryokan: "hotel",
+  hostel: "hotel",
+  accommodation: "hotel",
+  transport: "transport",
+  transit: "transport",
+  train: "transport",
+  flight: "transport",
+  bus: "transport",
+  route: "route",
+  walking: "route",
+  walk: "route",
+  rest: "rest",
+  break: "rest",
+  leisure: "rest",
+};
+
+export function coerceCategory(value: unknown, allowed: readonly string[]): string {
+  const key = String(value ?? "").trim().toLowerCase();
+  if (allowed.includes(key)) return key;
+  const alias = CATEGORY_ALIASES[key];
+  if (alias && allowed.includes(alias)) return alias;
+  return "other";
+}
+
+/** 深度遍历任意模型输出，把 category 字段归一到合法枚举 */
+export function coerceCategories(
+  raw: unknown,
+  allowed: readonly string[] = ACTIVITY_CATEGORY_VALUES
+): unknown {
+  if (Array.isArray(raw)) return raw.map((v) => coerceCategories(v, allowed));
+  if (raw && typeof raw === "object") {
+    const src = raw as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(src)) {
+      out[k] =
+        k === "category" && typeof v === "string"
+          ? coerceCategory(v, allowed)
+          : coerceCategories(v, allowed);
+    }
+    return out;
+  }
+  return raw;
+}
+
 const nullableText = (max: number) =>
   z
     .string()

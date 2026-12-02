@@ -8,6 +8,12 @@ export type ChatRequest = {
   images?: string[];
   /** 上一次校验失败的原因，用于二次尝试时纠正模型 */
   retryHint?: string;
+  /**
+   * 本次请求临时指定的模型，不传则用 AI_MODEL。
+   * 图片识别必须走多模态模型，而文本模型和服务通常共用同一个 baseURL/Key，
+   * 所以只能在请求级别覆盖，不能靠换客户端。
+   */
+  model?: string;
 };
 
 export interface AiClient {
@@ -15,6 +21,26 @@ export interface AiClient {
 }
 
 export const AI_TIMEOUT_MS = 90000;
+
+/**
+ * 把各家服务商的原始报错翻译成用户能看懂的提示。
+ * 各家错误文案差异很大，但都会带上状态码或固定关键词，按关键词匹配足够。
+ */
+export function describeAiFailure(message: string): string | null {
+  if (/timeout|ETIMEDOUT|aborted|ECONNRESET/i.test(message)) {
+    return "AI 请求超时，请稍后重试";
+  }
+  if (/401|unauthorized|invalid api key|认证失败/i.test(message)) {
+    return "AI 密钥无效，请检查 .env 中的 AI_API_KEY";
+  }
+  if (/402|insufficient[ _]?balance|余额不足|quota exceeded/i.test(message)) {
+    return "AI 账户余额不足，请充值或更换有免费额度的模型";
+  }
+  if (/429|rate limit|too many requests|访问量过大|请求过于频繁/i.test(message)) {
+    return "模型服务当前繁忙（限流），请稍后重试";
+  }
+  return null;
+}
 
 export class OpenAiCompatibleClient implements AiClient {
   private client: OpenAI;
@@ -62,7 +88,7 @@ export class OpenAiCompatibleClient implements AiClient {
 
     try {
       const res = await this.client.chat.completions.create({
-        model: this.model,
+        model: req.model ?? this.model,
         temperature: 0.3,
         messages,
         response_format: { type: "json_object" },
@@ -70,12 +96,8 @@ export class OpenAiCompatibleClient implements AiClient {
       return res.choices[0]?.message?.content ?? "";
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      if (/timeout|ETIMEDOUT|aborted/i.test(msg)) {
-        throw Errors.ai("AI 请求超时，请稍后重试");
-      }
-      if (/401|unauthorized|invalid api key/i.test(msg)) {
-        throw Errors.ai("AI 密钥无效，请检查 .env 中的 AI_API_KEY");
-      }
+      const friendly = describeAiFailure(msg);
+      if (friendly) throw Errors.ai(friendly);
       throw Errors.ai(`AI 请求失败：${msg.slice(0, 200)}`);
     }
   }

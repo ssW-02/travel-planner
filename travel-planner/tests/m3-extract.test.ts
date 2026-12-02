@@ -157,6 +157,73 @@ describe("M3 · 资料识别", () => {
     expect(client.calls[0].images?.[0].startsWith("data:image/png;base64,")).toBe(true);
   });
 
+  it("图片识别切到 AI_VISION_MODEL，不占用文本模型", async () => {
+    const t = await seedTravel();
+    const s = await createImageSource(t.id, {
+      buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      mimeType: "image/png",
+      filename: "shot.png",
+    });
+    vi.stubEnv("AI_VISION_MODEL", "glm-4v-flash");
+    const client = new FakeClient([VALID]);
+    try {
+      await extractSource(s.id, { client });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(client.calls[0].model).toBe("glm-4v-flash");
+  });
+
+  it("未配置视觉模型时不指定模型，交由客户端回落到 AI_MODEL", async () => {
+    const t = await seedTravel();
+    const s = await createImageSource(t.id, {
+      buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      mimeType: "image/png",
+      filename: "shot.png",
+    });
+    vi.stubEnv("AI_VISION_MODEL", "  ");
+    const client = new FakeClient([VALID]);
+    try {
+      await extractSource(s.id, { client });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(client.calls[0].model).toBeUndefined();
+  });
+
+  it("文字资料不会被视觉模型影响", async () => {
+    const t = await seedTravel();
+    const s = await makeTextSource(t.id);
+    vi.stubEnv("AI_VISION_MODEL", "glm-4v-flash");
+    const client = new FakeClient([VALID]);
+    try {
+      await extractSource(s.id, { client });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(client.calls[0].images).toBeUndefined();
+    expect(client.calls[0].model).toBeUndefined();
+  });
+
+  it("模型把分类写成同义词时归一化，而不是让整批结果作废", async () => {
+    const t = await seedTravel();
+    const s = await makeTextSource(t.id);
+    // 视觉模型实测会输出 restaurant / sightseeing 这类词
+    const synonym = JSON.stringify({
+      resources: [
+        { name: "菊乃井", category: "restaurant", quote: "怀石料理人均8000日元" },
+        { name: "清水寺", category: "temple", quote: "第一天去清水寺" },
+      ],
+    });
+    const client = new FakeClient([synonym]);
+    await extractSource(s.id, { client });
+
+    // 一次就通过，不应该靠重试纠正一个同义词
+    expect(client.calls).toHaveLength(1);
+    const ext = await getExtraction(s.id);
+    expect(ext.payload.resources.map((r) => r.category)).toEqual(["food", "attraction"]);
+  });
+
   it("模型异常同样落为失败状态", async () => {
     const t = await seedTravel();
     const s = await makeTextSource(t.id);
