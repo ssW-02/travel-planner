@@ -1,0 +1,209 @@
+export type TravelItem = {
+  id: string;
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  travelerCount: number;
+  budget: number | null;
+  budgetType: string | null;
+  preferences: string[];
+  travelPace: string | null;
+  specialRequirements: string | null;
+  createdAt: string;
+  updatedAt: string;
+  days: number;
+  sourceCount?: number;
+  resourceCount?: number;
+  hasActiveItinerary?: boolean;
+};
+
+export type SourceItem = {
+  id: string;
+  travelId: string;
+  sourceType: "image" | "text" | "url";
+  title: string;
+  originalUrl: string | null;
+  filePath: string | null;
+  rawText: string | null;
+  status: "pending" | "extracting" | "reviewing" | "done" | "failed";
+  errorMessage: string | null;
+  createdAt: string;
+  resourceCount: number;
+};
+
+export type ExtractedItem = {
+  name: string;
+  category: string;
+  address: string | null;
+  description: string | null;
+  recommendationReason: string | null;
+  estimatedDuration: number | null;
+  quote: string | null;
+  confidence: number | null;
+};
+
+export type ResourceItem = {
+  id: string;
+  name: string;
+  category: string;
+  address: string | null;
+  description: string | null;
+  recommendationReason: string | null;
+  estimatedDuration: number | null;
+  userStatus: "want" | "scheduled" | "skipped";
+  createdAt: string;
+  sourceLinks: Array<{ sourceId: string; quote: string | null; title: string; sourceType: string }>;
+  activityCount: number;
+};
+
+export type ActivityItem = {
+  id: string;
+  resourceId: string | null;
+  title: string;
+  category: string;
+  travelDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  duration: number | null;
+  address: string | null;
+  notes: string | null;
+  status: "pending" | "confirmed" | "done";
+  isLocked: boolean;
+  sortOrder: number;
+  reason: string | null;
+  transportSuggestion: string | null;
+};
+
+export type DayWarningItem = {
+  kind: string;
+  severity: "info" | "warn";
+  date?: string;
+  message: string;
+};
+
+export type ItineraryView = {
+  itinerary: {
+    id: string;
+    travelId: string;
+    name: string;
+    description: string | null;
+    status: string;
+    planNotes: string[];
+  };
+  travel: {
+    id: string;
+    name: string;
+    destination: string;
+    startDate: string;
+    endDate: string;
+  };
+  dates: string[];
+  days: Array<{ date: string; activities: ActivityItem[] }>;
+  warnings: DayWarningItem[];
+};
+
+export type BookingItem = {
+  id: string;
+  recordType: "transport" | "hotel";
+  name: string;
+  transportType: string | null;
+  departureLocation: string | null;
+  arrivalLocation: string | null;
+  departureTime: string | null;
+  arrivalTime: string | null;
+  checkInDate: string | null;
+  checkOutDate: string | null;
+  address: string | null;
+  notes: string | null;
+};
+
+export type DiffEntryItem = {
+  changeId: string;
+  type: "added" | "removed" | "time_changed" | "content_changed" | "unchanged";
+  date: string;
+  before: ActivityItem | null;
+  after: {
+    title: string;
+    category: string;
+    start_time: string | null;
+    end_time: string | null;
+    duration_min: number | null;
+    address: string | null;
+    reason: string | null;
+    transport_suggestion: string | null;
+  } | null;
+  locked: boolean;
+  blocked: boolean;
+  blockedReason: string | null;
+  changedFields: string[];
+};
+
+export type ProposalItem = {
+  name: string;
+  description: string | null;
+  days: Array<{ date: string; theme: string | null; activities: unknown[] }>;
+  pending_questions: string[];
+  not_scheduled: Array<{ resource_id: string | null; title: string; reason: string }>;
+};
+
+export type DiffPreview = {
+  taskId: string;
+  proposalIndex: number;
+  proposal: ProposalItem;
+  diff: {
+    entries: DiffEntryItem[];
+    summary: Record<string, number>;
+    blockedCount: number;
+    hasChanges: boolean;
+    byDate: Array<{ date: string; entries: DiffEntryItem[] }>;
+  };
+  defaultAccepted: string[];
+  hasActiveItinerary: boolean;
+  itineraryId: string | null;
+};
+
+export type VersionItem = {
+  id: string;
+  versionNumber: number;
+  changeDescription: string;
+  changeType: string;
+  createdAt: string;
+  itineraryId: string | null;
+  activityCount: number;
+  travelRange: string | null;
+  readable: boolean;
+};
+
+export type OverviewData = {
+  travel: TravelItem;
+  stats: {
+    sourceCount: number;
+    resourceCount: number;
+    wantCount: number;
+    scheduledCount: number;
+    completedDays: number;
+    totalDays: number;
+    unscheduledWants: number;
+  };
+  planning: {
+    percent: number;
+    stages: Array<{ key: string; label: string; done: boolean }>;
+    currentLabel: string;
+  };
+  completeness: {
+    overall: number;
+    days: Array<{
+      date: string;
+      hasActivities: boolean;
+      pendingCount: number;
+      hasLodging: boolean;
+      score: number;
+    }>;
+    totalDays: number;
+    emptyDays: string[];
+    pendingCount: number;
+  };
+  hasActiveItinerary: boolean;
+  activeItineraryId: string | null;
+};

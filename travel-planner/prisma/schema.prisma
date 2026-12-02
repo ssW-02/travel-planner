@@ -1,0 +1,182 @@
+// AI 旅行计划助手 — 数据模型
+// 设计说明见 开发计划.md 第 2 章
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Travel {
+  id                  String   @id @default(cuid())
+  name                String
+  destination         String
+  startDate           String // "YYYY-MM-DD"
+  endDate             String
+  travelerCount       Int      @default(1)
+  budget              Float?
+  budgetType          String? // total | per_person
+  preferences         String? // JSON string[]
+  travelPace          String? // relaxed | normal | packed
+  specialRequirements String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  sources     Source[]
+  resources   Resource[]
+  itineraries Itinerary[]
+  bookings    Booking[]
+  versions    PlanVersion[]
+  aiTasks     AiTask[]
+}
+
+model Source {
+  id            String   @id @default(cuid())
+  travelId      String
+  travel        Travel   @relation(fields: [travelId], references: [id], onDelete: Cascade)
+  sourceType    String // image | text | url
+  title         String
+  originalUrl   String?
+  filePath      String?
+  rawText       String?
+  extractedData String? // 待确认的识别结果 JSON（暂存区）
+  status        String   @default("pending") // pending|extracting|reviewing|done|failed
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+
+  resourceLinks ResourceSource[]
+
+  @@index([travelId])
+}
+
+model Resource {
+  id                   String   @id @default(cuid())
+  travelId             String
+  travel               Travel   @relation(fields: [travelId], references: [id], onDelete: Cascade)
+  name                 String
+  nameNormalized       String
+  category             String // attraction|food|hotel|transport|route|other
+  address              String?
+  description          String?
+  recommendationReason String?
+  estimatedDuration    Int? // 分钟
+  userStatus           String   @default("want") // want|scheduled|skipped
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  sourceLinks ResourceSource[]
+  activities  Activity[]
+
+  @@index([travelId, category])
+  @@index([travelId, nameNormalized])
+}
+
+model ResourceSource {
+  id         String   @id @default(cuid())
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  sourceId   String
+  source     Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  quote      String?
+
+  @@unique([resourceId, sourceId])
+}
+
+model Itinerary {
+  id          String   @id @default(cuid())
+  travelId    String
+  travel      Travel   @relation(fields: [travelId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  status      String   @default("draft") // draft | active | archived
+  planNotes   String? // AI 的待确认事项（JSON string[]）
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  activities Activity[]
+  versions   PlanVersion[]
+
+  @@index([travelId, status])
+}
+
+model Activity {
+  id                  String    @id @default(cuid())
+  itineraryId         String
+  itinerary           Itinerary @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  resourceId          String?
+  resource            Resource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  title               String
+  category            String // attraction|food|transport|rest|hotel|other
+  travelDate          String // "YYYY-MM-DD"
+  startTime           String? // "HH:mm"
+  endTime             String?
+  duration            Int?
+  address             String?
+  notes               String?
+  status              String    @default("pending") // pending|confirmed|done
+  isLocked            Boolean   @default(false)
+  sortOrder           Int       @default(0)
+  transportSuggestion String?
+  reason              String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([itineraryId, travelDate, sortOrder])
+}
+
+model Booking {
+  id                String   @id @default(cuid())
+  travelId          String
+  travel            Travel   @relation(fields: [travelId], references: [id], onDelete: Cascade)
+  recordType        String // transport | hotel
+  name              String
+  transportType     String?
+  departureLocation String?
+  arrivalLocation   String?
+  departureTime     String? // "YYYY-MM-DD HH:mm"
+  arrivalTime       String?
+  checkInDate       String?
+  checkOutDate      String?
+  address           String?
+  attachmentPath    String?
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([travelId, recordType])
+}
+
+model PlanVersion {
+  id                String     @id @default(cuid())
+  travelId          String
+  travel            Travel     @relation(fields: [travelId], references: [id], onDelete: Cascade)
+  itineraryId       String?
+  itinerary         Itinerary? @relation(fields: [itineraryId], references: [id], onDelete: SetNull)
+  versionNumber     Int
+  snapshotData      String
+  changeDescription String
+  changeType        String // initial|ai_regenerate|apply_diff|base_info|manual
+  createdAt         DateTime   @default(now())
+
+  @@unique([travelId, versionNumber])
+  @@index([travelId, createdAt])
+}
+
+model AiTask {
+  id             String    @id @default(cuid())
+  travelId       String
+  travel         Travel    @relation(fields: [travelId], references: [id], onDelete: Cascade)
+  taskType       String // extract | plan
+  inputData      String
+  resultData     String?
+  status         String    @default("pending") // pending|running|success|failed|applied|discarded
+  errorMessage   String?
+  idempotencyKey String?   @unique
+  createdAt      DateTime  @default(now())
+  completedAt    DateTime?
+
+  @@index([travelId, taskType])
+}

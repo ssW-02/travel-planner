@@ -1,0 +1,12 @@
+node_modules
+.next
+data/app.db*
+data/test.db*
+data/uploads/*
+!data/uploads/.gitkeep
+data/test-uploads/
+.env
+.env.local
+!.env.example
+*.log
+tsconfig.tsbuildinfo

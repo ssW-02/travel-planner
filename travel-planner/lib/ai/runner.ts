@@ -1,0 +1,88 @@
+import type { AiTask } from "@prisma/client";
+import type { z } from "zod";
+import { prisma } from "@/lib/db";
+import { Errors } from "@/lib/errors";
+import { parseJsonLoose } from "./json";
+
+export type RunAiTaskOptions<T> = {
+  travelId: string;
+  taskType: "extract" | "plan";
+  inputData: unknown;
+  schema: z.ZodType<T>;
+  /** retryHint 用于二次尝试时把校验错误回灌给模型 */
+  call: (retryHint?: string) => Promise<string>;
+  idempotencyKey?: string;
+};
+
+const MAX_ATTEMPTS = 2;
+
+/** 同一旅行同一类任务不允许并发执行，避免重复提交（PRD 9.4） */
+export async function assertNoRunningTask(travelId: string, taskType: string) {
+  const running = await prisma.aiTask.findFirst({
+    where: { travelId, taskType, status: { in: ["pending", "running"] } },
+  });
+  if (running) {
+    throw Errors.conflict("上一次任务还在进行中，请稍候再试");
+  }
+}
+
+function issuesToMessage(error: z.ZodError): string {
+  const first = error.issues[0];
+  const path = first.path.join(".");
+  return path ? `${path}: ${first.message}` : first.message;
+}
+
+export async function runAiTask<T>(
+  opts: RunAiTaskOptions<T>
+): Promise<{ task: AiTask; data: T; attempts: number }> {
+  let task: AiTask;
+  try {
+    task = await prisma.aiTask.create({
+      data: {
+        travelId: opts.travelId,
+        taskType: opts.taskType,
+        status: "pending",
+        inputData: JSON.stringify(opts.inputData),
+        idempotencyKey: opts.idempotencyKey ?? null,
+      },
+    });
+  } catch {
+    throw Errors.conflict("该操作已提交过，请勿重复触发");
+  }
+
+  await prisma.aiTask.update({ where: { id: task.id }, data: { status: "running" } });
+
+  let hint: string | undefined;
+  let lastError = "AI 未能返回符合要求的内容";
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      const raw = await opts.call(hint);
+      const parsed = parseJsonLoose(raw);
+      const result = opts.schema.safeParse(parsed);
+      if (!result.success) {
+        lastError = issuesToMessage(result.error);
+        hint = lastError;
+        continue;
+      }
+      const updated = await prisma.aiTask.update({
+        where: { id: task.id },
+        data: {
+          status: "success",
+          resultData: JSON.stringify(result.data),
+          completedAt: new Date(),
+        },
+      });
+      return { task: updated, data: result.data, attempts: attempt };
+    } catch (e) {
+      lastError = e instanceof Error ? e.message : String(e);
+      hint = lastError;
+    }
+  }
+
+  await prisma.aiTask.update({
+    where: { id: task.id },
+    data: { status: "failed", errorMessage: lastError, completedAt: new Date() },
+  });
+  throw Errors.ai(lastError);
+}
