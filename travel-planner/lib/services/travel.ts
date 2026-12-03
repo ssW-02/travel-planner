@@ -43,7 +43,14 @@ function toDbData(input: Partial<TravelInput>) {
   if (input.travelPace !== undefined) data.travelPace = input.travelPace;
   if (input.specialRequirements !== undefined)
     data.specialRequirements = input.specialRequirements;
+  if (input.groupId !== undefined) data.groupId = input.groupId;
   return data;
+}
+
+async function assertGroupExists(groupId: string | null | undefined) {
+  if (!groupId) return;
+  const group = await prisma.travelGroup.findUnique({ where: { id: groupId } });
+  if (!group) throw Errors.invalid("分组不存在，可能已被删除");
 }
 
 export async function listTravels() {
@@ -75,6 +82,7 @@ export async function getTravel(id: string) {
 export async function createTravel(raw: unknown) {
   const input = parseOrThrow(travelInputSchema, raw);
   assertDateOrder(input.startDate, input.endDate);
+  await assertGroupExists(input.groupId);
   const travel = await prisma.travel.create({ data: toDbData(input) as never });
   return serializeTravel(travel);
 }
@@ -108,6 +116,7 @@ export async function updateTravel(id: string, raw: unknown): Promise<UpdateResu
   const nextStart = patch.startDate ?? current.startDate;
   const nextEnd = patch.endDate ?? current.endDate;
   assertDateOrder(nextStart, nextEnd);
+  await assertGroupExists(patch.groupId);
 
   const changedFields = IMPACT_FIELDS.filter((f) => {
     if (patch[f] === undefined) return false;

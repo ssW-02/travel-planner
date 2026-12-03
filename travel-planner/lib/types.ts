@@ -10,12 +10,42 @@ export type TravelItem = {
   preferences: string[];
   travelPace: string | null;
   specialRequirements: string | null;
+  groupId?: string | null;
   createdAt: string;
   updatedAt: string;
   days: number;
   sourceCount?: number;
   resourceCount?: number;
   hasActiveItinerary?: boolean;
+};
+
+export type TravelGroupItem = {
+  id: string;
+  name: string;
+  icon: string;
+  sortOrder: number;
+  travelCount: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type HomeTravelItem = {
+  id: string;
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  travelerCount: number;
+  groupId: string | null;
+  sourceCount: number;
+  resourceCount: number;
+  hasActiveItinerary: boolean;
+  updatedAt: string;
+};
+
+export type HomeData = {
+  groups: TravelGroupItem[];
+  travels: HomeTravelItem[];
 };
 
 export type SourceItem = {

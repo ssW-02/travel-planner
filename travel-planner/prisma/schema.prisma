@@ -10,6 +10,19 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model TravelGroup {
+  id        String   @id @default(cuid())
+  name      String
+  icon      String   @default("folder") // 见 lib/constants GROUP_ICONS 的 key
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  travels Travel[]
+
+  @@index([sortOrder])
+}
+
 model Travel {
   id                  String   @id @default(cuid())
   name                String
@@ -22,6 +35,8 @@ model Travel {
   preferences         String? // JSON string[]
   travelPace          String? // relaxed | normal | packed
   specialRequirements String?
+  groupId             String?
+  group               TravelGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
@@ -31,6 +46,8 @@ model Travel {
   bookings    Booking[]
   versions    PlanVersion[]
   aiTasks     AiTask[]
+
+  @@index([groupId])
 }
 
 model Source {

@@ -60,6 +60,7 @@ export const travelInputSchema = z.object({
   preferences: z.array(z.string().max(30)).max(10).nullable().optional(),
   travelPace: z.enum(["relaxed", "normal", "packed"]).nullable().optional(),
   specialRequirements: z.string().max(1000).nullable().optional(),
+  groupId: z.string().nullable().optional(),
 });
 
 export type TravelInput = z.infer<typeof travelInputSchema>;

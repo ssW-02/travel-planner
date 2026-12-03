@@ -11,6 +11,7 @@ export async function resetDb() {
   await prisma.booking.deleteMany();
   await prisma.itinerary.deleteMany();
   await prisma.travel.deleteMany();
+  await prisma.travelGroup.deleteMany();
 }
 
 export const baseTravel = {

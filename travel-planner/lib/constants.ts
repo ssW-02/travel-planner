@@ -86,3 +86,24 @@ export const DIFF_TYPES = [
   { value: "content_changed", label: "内容变化", tone: "accent" },
   { value: "unchanged", label: "保留", tone: "muted" },
 ] as const;
+
+/**
+ * 分组图标：只存 key，渲染时映射到 lucide 组件。
+ * 用字符串而不是组件，是为了能安全落库、也方便以后换图标库。
+ */
+export const GROUP_ICONS = [
+  { value: "folder", label: "文件夹" },
+  { value: "plane", label: "飞机" },
+  { value: "mountain", label: "山川" },
+  { value: "building", label: "城市" },
+  { value: "heart", label: "心愿" },
+  { value: "users", label: "同行" },
+  { value: "briefcase", label: "出差" },
+  { value: "palmtree", label: "度假" },
+] as const;
+
+export type GroupIconKey = (typeof GROUP_ICONS)[number]["value"];
+
+export function isGroupIcon(v: unknown): v is GroupIconKey {
+  return typeof v === "string" && GROUP_ICONS.some((g) => g.value === v);
+}
