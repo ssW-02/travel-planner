@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/client";
-import { Card, Modal, Button, SectionTitle, Spinner } from "@/components/ui";
+import { Card, Modal, Button, PageHeader, Spinner } from "@/components/ui";
 import { TravelForm, type TravelFormValues } from "@/components/travel-form";
 import type { TravelItem } from "@/lib/types";
 
@@ -56,9 +56,10 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <SectionTitle
+      <PageHeader
+        eyebrow="设置"
         title="基础信息"
-        desc="随时可以修改。修改日期、目的地、人数或偏好时，系统不会自动改动已有行程。"
+        description="随时可以修改。修改日期、目的地、人数或偏好时，系统不会自动改动已有行程。"
       />
 
       <Card className="p-6">
@@ -107,8 +108,8 @@ export default function SettingsPage() {
           </>
         }
       >
-        <div className="flex gap-2 rounded-lg border border-[#ecd8b4] bg-warnSoft px-3 py-2 text-[14px] text-warn">
-          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+        <div className="flex gap-2 rounded-sm border border-warn/30 bg-warnSoft px-3 py-2 text-small text-warn">
+          <AlertTriangle size={14} className="mt-1 shrink-0" />
           <div>
             本次修改了
             {impact?.changedFields.map((f) => FIELD_LABEL[f] ?? f).join("、")}。

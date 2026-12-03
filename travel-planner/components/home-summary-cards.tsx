@@ -20,7 +20,13 @@ export function HomeSummaryCards({
   showGroupCard: boolean;
 }) {
   return (
-    <div className={showGroupCard ? "grid grid-cols-2 gap-3 lg:grid-cols-4" : "grid grid-cols-3 gap-3"}>
+    <div
+      className={
+        showGroupCard
+          ? "mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4"
+          : "mb-8 grid grid-cols-3 gap-3"
+      }
+    >
       <StatCard
         label="旅行总数"
         value={summary.total}
@@ -31,7 +37,6 @@ export function HomeSummaryCards({
         label="已有行程"
         value={summary.planned}
         unit="个"
-        tone="ok"
         icon={<CalendarDays size={16} />}
       />
       {showGroupCard ? (
@@ -39,7 +44,6 @@ export function HomeSummaryCards({
           label="分组"
           value={groupCount}
           unit="组"
-          tone="warn"
           icon={<FolderInput size={16} />}
         />
       ) : null}
@@ -47,7 +51,6 @@ export function HomeSummaryCards({
         label="待规划"
         value={summary.pending}
         unit="个"
-        tone="muted"
         icon={<Sparkles size={16} />}
       />
     </div>

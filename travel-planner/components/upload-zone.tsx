@@ -48,15 +48,15 @@ export function UploadZone({
         if (!disabled) take(e.dataTransfer.files);
       }}
       className={cn(
-        "rounded-2xl border border-dashed px-6 py-9 text-center transition",
+        "rounded-2xl border border-dashed px-6 py-8 text-center transition",
         dragging
           ? "border-accent bg-accentSoft/60"
-          : "border-[#d8dcd6] bg-[#fcfcfa]"
+          : "border-lineStrong bg-surfaceAlt"
       )}
     >
       <UploadCloud className="mx-auto mb-2 text-faint" size={24} />
-      <p className="text-[16px] font-medium text-ink">拖拽图片到这里，或一次选择多张</p>
-      <p className="mt-1 text-[14px] leading-5 text-muted">
+      <p className="text-body font-medium text-ink">拖拽图片到这里，或一次选择多张</p>
+      <p className="mt-1 text-small text-muted">
         支持 JPG / PNG / WebP，单张不超过 10MB，一次最多 {MAX_BATCH_COUNT} 张。
         <br />
         攻略截图、社交媒体截图都可以。
@@ -86,7 +86,7 @@ export function UploadZone({
 
       {progress && progress.total > 0 ? (
         <div className="mx-auto mt-4 max-w-xs">
-          <div className="mb-1.5 flex items-center justify-between text-[14px] text-muted">
+          <div className="mb-2 flex items-center justify-between text-small text-muted">
             <span>
               正在上传 {progress.done} / {progress.total}
             </span>

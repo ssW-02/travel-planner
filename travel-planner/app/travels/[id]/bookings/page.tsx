@@ -14,7 +14,7 @@ import {
   Field,
   Input,
   Modal,
-  SectionTitle,
+  PageHeader,
   Select,
   Spinner,
   Textarea,
@@ -146,10 +146,11 @@ export default function BookingsPage() {
 
   return (
     <div>
-      <SectionTitle
+      <PageHeader
+        eyebrow="预订记录"
         title="交通与住宿"
-        desc="只做记录和管理，不提供预订服务。已确认的交通住宿会被 AI 规划参考，但不会被覆盖。"
-        right={
+        description="只做记录和管理，不提供预订服务。已确认的交通住宿会被 AI 规划参考，但不会被覆盖。"
+        actions={
           <Button variant="primary" onClick={openCreate}>
             <Plus size={14} />
             新增{tab === "transport" ? "交通" : "住宿"}
@@ -157,12 +158,12 @@ export default function BookingsPage() {
         }
       />
 
-      <div className="mb-4 flex gap-1 rounded-lg bg-[#f3f3ef] p-1 sm:w-[320px]">
+      <div className="mb-6 flex gap-1 rounded-sm border border-line bg-surfaceAlt p-1 sm:w-[320px]">
         <button
           onClick={() => setTab("transport")}
           className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[14px]",
-            tab === "transport" ? "bg-white font-medium shadow-sm" : "text-muted"
+            "flex flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-small",
+            tab === "transport" ? "bg-surface font-medium shadow-soft" : "text-muted"
           )}
         >
           <TrainFront size={13} />
@@ -171,8 +172,8 @@ export default function BookingsPage() {
         <button
           onClick={() => setTab("hotel")}
           className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[14px]",
-            tab === "hotel" ? "bg-white font-medium shadow-sm" : "text-muted"
+            "flex flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-small",
+            tab === "hotel" ? "bg-surface font-medium shadow-soft" : "text-muted"
           )}
         >
           <BedDouble size={13} />
@@ -189,7 +190,7 @@ export default function BookingsPage() {
               : "记录酒店入住退房日期后，行程完整度会把这些天算作已安排住宿。"
           }
           action={
-            <Button variant="primary" onClick={openCreate}>
+            <Button onClick={openCreate}>
               <Plus size={14} />
               新增记录
             </Button>
@@ -200,28 +201,28 @@ export default function BookingsPage() {
           {list.map((b) =>
             b.recordType === "transport" ? (
               <Card key={b.id} className="flex items-center gap-3 p-4">
-                <div className="rounded-lg bg-okSoft p-2 text-ok">
+                <div className="rounded-sm bg-okSoft p-2 text-ok">
                   <TrainFront size={15} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[15px] font-medium">{b.name}</span>
+                    <span className="text-body font-medium">{b.name}</span>
                     {b.transportType ? <Badge tone="muted">{b.transportType}</Badge> : null}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-small text-muted">
                     <span>{b.departureLocation ?? "—"}</span>
                     <ArrowRight size={10} />
                     <span>{b.arrivalLocation ?? "—"}</span>
                     {b.departureTime ? (
-                      <span className="text-[#9aa199]">
+                      <span className="text-faint">
                         · {b.departureTime}
                         {b.arrivalTime ? ` → ${b.arrivalTime}` : ""}
                       </span>
                     ) : null}
                   </div>
-                  {b.notes ? <div className="mt-1 text-[13px] text-[#9aa199]">{b.notes}</div> : null}
+                  {b.notes ? <div className="mt-1 text-small text-faint">{b.notes}</div> : null}
                 </div>
-                <div className="flex gap-0.5">
+                <div className="flex gap-1">
                   <Button size="sm" variant="ghost" onClick={() => openEdit(b)}>
                     <Pencil size={12} />
                   </Button>
@@ -232,18 +233,18 @@ export default function BookingsPage() {
               </Card>
             ) : (
               <Card key={b.id} className="flex items-center gap-3 p-4">
-                <div className="rounded-lg bg-[#f3f3ef] p-2 text-muted">
+                <div className="rounded-sm bg-surfaceAlt p-2 text-muted">
                   <BedDouble size={15} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-[15px] font-medium">{b.name}</span>
-                  <div className="mt-1 text-[13px] text-muted">
+                  <span className="text-body font-medium">{b.name}</span>
+                  <div className="mt-1 text-small text-muted">
                     {b.checkInDate ?? "—"} 入住 · {b.checkOutDate ?? "—"} 退房
                     {b.address ? ` · ${b.address}` : ""}
                   </div>
-                  {b.notes ? <div className="mt-1 text-[13px] text-[#9aa199]">{b.notes}</div> : null}
+                  {b.notes ? <div className="mt-1 text-small text-faint">{b.notes}</div> : null}
                 </div>
-                <div className="flex gap-0.5">
+                <div className="flex gap-1">
                   <Button size="sm" variant="ghost" onClick={() => openEdit(b)}>
                     <Pencil size={12} />
                   </Button>
@@ -368,7 +369,7 @@ export default function BookingsPage() {
             <Textarea
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="min-h-[60px]"
+              className="min-h-[64px]"
               placeholder="订单号、楼层偏好、接送信息等"
             />
           </Field>

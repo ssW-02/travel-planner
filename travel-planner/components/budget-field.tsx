@@ -44,14 +44,14 @@ export function BudgetField({
   return (
     <div>
       <div className="flex items-stretch gap-2">
-        <div className="flex min-w-0 flex-1 items-center rounded-xl border border-lineStrong bg-white px-3 transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accentSoft">
-          <span className="mr-1 shrink-0 text-[17px] text-faint">¥</span>
+        <div className="flex min-w-0 flex-1 items-center rounded-sm border border-lineStrong bg-surface px-3 transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
+          <span className="mr-1 shrink-0 text-body text-faint">¥</span>
           <input
             ref={inputRef}
             aria-label="预算金额"
             inputMode="numeric"
             value={text}
-            placeholder="例如 12000"
+            placeholder="12000"
             onChange={(e) => {
               const raw = e.target.value;
               setText(raw);
@@ -64,9 +64,9 @@ export function BudgetField({
                 commit((e.target as HTMLInputElement).value);
               }
             }}
-            className="h-10 w-full bg-transparent text-[17px] tabular-nums text-ink outline-none placeholder:text-[#a6ada4]"
+            className="h-10 w-full bg-transparent text-body tabular-nums text-ink outline-none placeholder:text-faint"
           />
-          <span className="ml-1 shrink-0 text-[14px] text-faint">元</span>
+          <span className="ml-1 shrink-0 text-small text-faint">元</span>
         </div>
 
         <Segmented
@@ -80,7 +80,7 @@ export function BudgetField({
         />
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         {QUICK_AMOUNTS.map((n) => (
           <button
             key={n}
@@ -91,8 +91,8 @@ export function BudgetField({
             }}
             className={
               value === n
-                ? "rounded-lg border border-accent bg-accentSoft px-2.5 py-1 text-[14px] text-accent"
-                : "rounded-lg border border-line bg-white px-2.5 py-1 text-[14px] text-muted transition hover:border-[#c6d2c9] hover:text-ink"
+                ? "rounded-sm border border-accent bg-accentSoft px-2 py-1 text-small text-accent"
+                : "rounded-sm border border-line bg-surface px-2 py-1 text-small text-muted transition hover:border-lineStrong hover:text-ink"
             }
           >
             ¥{formatAmount(n)}
@@ -105,14 +105,14 @@ export function BudgetField({
               setText("");
               onChange(null);
             }}
-            className="rounded-lg px-2 py-1 text-[14px] text-faint transition hover:text-danger"
+            className="rounded-sm px-2 py-1 text-small text-faint transition hover:text-danger"
           >
             清空
           </button>
         ) : null}
       </div>
 
-      <p className="mt-1.5 text-[14px] leading-5 text-faint">
+      <p className="mt-2 text-small text-faint">
         {budgetHint(value, type, travelerCount)}
       </p>
     </div>

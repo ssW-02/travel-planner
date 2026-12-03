@@ -24,7 +24,7 @@ import {
   Field,
   Input,
   Modal,
-  SectionTitle,
+  PageHeader,
   Select,
   Spinner,
   Textarea,
@@ -208,10 +208,11 @@ export default function ResourcesPage() {
 
   return (
     <div>
-      <SectionTitle
+      <PageHeader
+        eyebrow="资源"
         title="旅行资源库"
-        desc="所有从攻略里整理出来的内容都在这里。标记「想去」的资源会成为 AI 规划的主要依据。"
-        right={
+        description="所有从攻略里整理出来的内容都在这里。标记「想去」的资源会成为 AI 规划的主要依据。"
+        actions={
           <Button variant="primary" onClick={openCreate}>
             <Plus size={14} />
             新增资源
@@ -220,16 +221,16 @@ export default function ResourcesPage() {
       />
 
       {duplicates.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-[#ecd8b4] bg-warnSoft px-4 py-3">
-          <div className="flex items-start gap-2 text-[14px] text-warn">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+        <div className="mb-4 rounded-sm border border-warn/30 bg-warnSoft px-4 py-3">
+          <div className="flex items-start gap-2 text-small text-warn">
+            <AlertTriangle size={14} className="mt-1 shrink-0" />
             <div className="flex-1">
               发现 {duplicates.length} 组疑似重复的资源（名称相同）。可以合并，也可以保留为不同资源。
             </div>
           </div>
-          <div className="mt-2 space-y-1.5">
+          <div className="mt-2 space-y-2">
             {duplicates.map((g) => (
-              <div key={g.nameNormalized} className="flex items-center gap-2 text-[14px]">
+              <div key={g.nameNormalized} className="flex items-center gap-2 text-small">
                 <span className="text-ink">{g.resources.map((r) => r.name).join(" / ")}</span>
                 <Button
                   size="sm"
@@ -265,7 +266,7 @@ export default function ResourcesPage() {
           <Select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="w-[110px]"
+            className="w-[112px]"
           >
             <option value="all">全部状态</option>
             {USER_STATUSES.map((s) => (
@@ -275,7 +276,7 @@ export default function ResourcesPage() {
             ))}
           </Select>
           <div className="relative">
-            <Search size={13} className="absolute left-2.5 top-2.5 text-[#9aa199]" />
+            <Search size={13} className="absolute left-2 top-2 text-faint" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -306,101 +307,88 @@ export default function ResourcesPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filtered.map((r) => (
-            <Card key={r.id} className="flex flex-col p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <Layers size={12} className="shrink-0 text-[#9aa199]" />
-                    <h3 className="truncate text-[18px] font-medium">{r.name}</h3>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
-                    <Badge tone="muted">{categoryLabel(r.category)}</Badge>
-                    {r.estimatedDuration ? (
-                      <span className="inline-flex items-center gap-0.5">
-                        <Clock size={10} />
-                        {formatDuration(r.estimatedDuration)}
-                      </span>
-                    ) : null}
-                    {r.activityCount > 0 ? (
-                      <Badge tone="ok">行程中 {r.activityCount}</Badge>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="flex shrink-0 gap-0.5">
-                  <Button size="sm" variant="ghost" onClick={() => openEdit(r)}>
+            <Card key={r.id} className="group flex flex-col p-6">
+              {/* 第 1 行：名称 + 行程中标记 */}
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="min-w-0 flex-1 truncate text-heading font-medium text-ink">
+                  {r.name}
+                </h3>
+                {r.activityCount > 0 ? <Badge tone="ok">行程中</Badge> : null}
+                <div className="flex shrink-0 gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+                  <Button size="sm" variant="ghost" onClick={() => openEdit(r)} aria-label="编辑资源">
                     <Pencil size={12} />
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setPendingDelete(r)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setPendingDelete(r)}
+                    aria-label="删除资源"
+                  >
                     <Trash2 size={12} />
                   </Button>
                 </div>
               </div>
 
-              {r.address ? (
-                <div className="mt-2 flex items-start gap-1 text-[13px] text-muted">
-                  <MapPin size={11} className="mt-0.5 shrink-0" />
-                  <span className="line-clamp-1">{r.address}</span>
-                </div>
-              ) : null}
+              {/* 第 2 行：类别 / 停留 / 地址，合成一行 */}
+              <div className="mt-2 flex items-center gap-2 text-small text-muted">
+                <span className="shrink-0 text-faint">{categoryLabel(r.category)}</span>
+                {r.estimatedDuration ? (
+                  <>
+                    <span className="text-lineStrong">/</span>
+                    <span className="inline-flex shrink-0 items-center gap-1">
+                      <Clock size={11} />
+                      {formatDuration(r.estimatedDuration)}
+                    </span>
+                  </>
+                ) : null}
+                {r.address ? (
+                  <>
+                    <span className="text-lineStrong">/</span>
+                    <span className="inline-flex min-w-0 items-center gap-1">
+                      <MapPin size={11} className="shrink-0" />
+                      <span className="truncate">{r.address}</span>
+                    </span>
+                  </>
+                ) : null}
+              </div>
 
-              {r.description ? (
-                <p className="mt-2 line-clamp-2 text-[15px] leading-6 text-[#4b524c]">
-                  {r.description}
-                </p>
-              ) : null}
+              {/* 第 3 行：描述，或推荐理由兜底 */}
+              <p className="mt-2 line-clamp-1 text-small text-inkSoft">
+                {r.description || r.recommendationReason || "暂无描述"}
+              </p>
 
-              {r.recommendationReason ? (
-                <p className="mt-1.5 rounded-md bg-[#f8f8f5] px-2 py-1 text-[13px] leading-5 text-muted">
-                  推荐：{r.recommendationReason}
-                </p>
-              ) : null}
-
-              <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-2.5">
-                <div className="flex rounded-md bg-[#f3f3ef] p-0.5">
+              {/* 操作区：状态切换 + 来源数，不算信息行 */}
+              <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
+                <div className="flex rounded-sm bg-surfaceAlt p-1">
                   {USER_STATUSES.map((s) => (
                     <button
                       key={s.value}
                       onClick={() => changeStatus(r, s.value)}
                       className={cn(
-                        "rounded px-2 py-1 text-[13px] transition",
+                        "h-6 rounded-sm px-2 text-meta transition-colors",
                         r.userStatus === s.value
                           ? s.value === "want"
-                            ? "bg-white font-medium text-accent shadow-sm"
+                            ? "bg-surface font-medium text-accent shadow-soft"
                             : s.value === "scheduled"
-                              ? "bg-white font-medium text-ok shadow-sm"
-                              : "bg-white font-medium text-muted shadow-sm"
-                          : "text-muted"
+                              ? "bg-surface font-medium text-ok shadow-soft"
+                              : "bg-surface font-medium text-muted shadow-soft"
+                          : "text-muted hover:text-ink"
                       )}
                     >
                       {s.label}
                     </button>
                   ))}
                 </div>
-                {r.sourceLinks.length > 0 ? (
-                  <span
-                    className="ml-auto inline-flex items-center gap-1 text-[13px] text-muted"
-                    title={r.sourceLinks.map((s) => s.title).join("\n")}
-                  >
-                    <Link2 size={11} />
-                    {r.sourceLinks.length} 个来源
-                  </span>
-                ) : (
-                  <span className="ml-auto text-[13px] text-[#9aa199]">手动添加</span>
-                )}
+                <span
+                  className="ml-auto inline-flex items-center gap-1 text-meta text-faint"
+                  title={r.sourceLinks.map((s) => s.title).join("\n")}
+                >
+                  <Link2 size={11} />
+                  {r.sourceLinks.length > 0 ? `${r.sourceLinks.length} 个来源` : "手动添加"}
+                </span>
               </div>
-
-              {r.sourceLinks.length > 0 ? (
-                <div className="mt-1.5 space-y-1">
-                  {r.sourceLinks.slice(0, 2).map((s) => (
-                    <div key={s.sourceId} className="truncate text-[13px] text-[#9aa199]">
-                      来源：{s.title}
-                      {s.quote ? ` · “${s.quote.slice(0, 24)}…”` : ""}
-                    </div>
-                  ))}
-                </div>
-              ) : null}
             </Card>
           ))}
         </div>
@@ -453,7 +441,7 @@ export default function ResourcesPage() {
             <Textarea
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="min-h-[70px]"
+              className="min-h-[72px]"
             />
           </Field>
           <div className="grid grid-cols-[1fr_120px] gap-2">
@@ -501,7 +489,7 @@ export default function ResourcesPage() {
           </>
         }
       >
-        <p className="mb-3 text-[15px] leading-6 text-muted">
+        <p className="mb-3 text-body text-muted">
           选择要保留的那一条。其他记录的来源会并入，已经在行程中的项目会自动改指向保留的资源，不会被删除。
         </p>
         <div className="space-y-2">
@@ -509,19 +497,19 @@ export default function ResourcesPage() {
             <label
               key={r.id}
               className={cn(
-                "flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2",
-                mergePrimary === r.id ? "border-[#8fc4ab] bg-accentSoft" : "border-line"
+                "flex cursor-pointer items-start gap-2 rounded-sm border px-3 py-2",
+                mergePrimary === r.id ? "border-accent bg-accentSoft" : "border-line"
               )}
             >
               <input
                 type="radio"
                 checked={mergePrimary === r.id}
                 onChange={() => setMergePrimary(r.id)}
-                className="mt-1 accent-[#14664b]"
+                className="mt-1 accent-accent"
               />
               <div className="min-w-0">
-                <div className="text-[15px] font-medium">{r.name}</div>
-                <div className="text-[13px] text-muted">
+                <div className="text-body font-medium">{r.name}</div>
+                <div className="text-small text-muted">
                   {r.address ?? "无地址"} · {r.sourceLinks.length} 个来源
                   {r.activityCount > 0 ? ` · 行程中 ${r.activityCount}` : ""}
                 </div>
@@ -562,8 +550,8 @@ function FilterChip({
     <button
       onClick={onClick}
       className={cn(
-        "rounded-md px-2.5 py-1.5 text-[14px] transition",
-        active ? "bg-white font-medium text-ink shadow-sm" : "text-muted hover:bg-white/70"
+        "rounded-sm px-2 py-2 text-small transition",
+        active ? "bg-surface font-medium text-ink shadow-soft" : "text-muted hover:bg-surface/60"
       )}
     >
       {children}

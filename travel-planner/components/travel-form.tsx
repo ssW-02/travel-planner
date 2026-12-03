@@ -87,7 +87,7 @@ export function TravelForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5">
+    <form onSubmit={submit} className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="旅行名称" required hint="例如：日本关西 5 日游">
           <Input
@@ -132,12 +132,12 @@ export function TravelForm({
       </div>
 
       {days > 0 ? (
-        <p className="-mt-1 text-[14px] text-muted">
+        <p className="-mt-1 text-small text-muted">
           共 {days} 天，将按日期生成每日行程。
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="预算（可选）">
           <BudgetField
             value={values.budget}
@@ -174,10 +174,10 @@ export function TravelForm({
                 type="button"
                 onClick={() => togglePreference(p)}
                 className={cn(
-                  "rounded-lg border px-2.5 py-1.5 text-[14px] transition",
+                  "rounded-lg border px-2 py-2 text-small transition",
                   active
-                    ? "border-[#8fc4ab] bg-accentSoft text-accent"
-                    : "border-line bg-white text-muted hover:border-[#d3d8d1]"
+                    ? "border-accent bg-accentSoft text-accent"
+                    : "border-line bg-surface text-muted hover:border-line"
                 )}
               >
                 {p}
@@ -196,7 +196,7 @@ export function TravelForm({
       </Field>
 
       {error ? (
-        <div className="rounded-lg border border-[#efc7c3] bg-dangerSoft px-3 py-2 text-[14px] text-danger">
+        <div className="rounded-sm border border-danger/20 bg-dangerSoft px-3 py-2 text-small text-danger">
           {error}
         </div>
       ) : null}

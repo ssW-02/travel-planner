@@ -5,16 +5,22 @@
 :root {
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system,
     "Segoe UI", sans-serif;
+  --font-display: "Songti SC", "Source Han Serif SC", "Noto Serif SC", Georgia, "Times New Roman",
+    serif;
 
   /* 与 tailwind.config.ts 保持一致，供纯 CSS 使用 */
-  --ink: #161a17;
-  --muted: #6c736c;
-  --line: #e5e7e2;
-  --paper: #f7f7f4;
+  --ink: #191814;
+  --ink-soft: #3b3830;
+  --muted: #6b6759;
+  --faint: #857f6f;
+  --line: #e5e0d4;
+  --line-strong: #d5cebe;
+  --paper: #f4f1ea;
+  --paper-deep: #ece8df;
   --surface: #ffffff;
-  --accent: #14664b;
-  --accent-soft: #e8f3ec;
-  --rail: #131a16;
+  --surface-alt: #faf8f3;
+  --accent: #2f4a3b;
+  --accent-soft: #e8ede7;
 }
 
 html,
@@ -23,17 +29,13 @@ body {
 }
 
 body {
-  background:
-    radial-gradient(1100px 520px at 12% -12%, rgba(20, 102, 75, 0.06), transparent 62%),
-    radial-gradient(900px 480px at 92% -8%, rgba(217, 152, 60, 0.06), transparent 60%),
-    var(--paper);
-  background-attachment: fixed;
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.5;
 }
 
 * {
@@ -41,7 +43,7 @@ body {
 }
 
 ::selection {
-  background: #cfe6da;
+  background: #dfe7de;
 }
 
 input,
@@ -54,12 +56,12 @@ button {
 
 input::placeholder,
 textarea::placeholder {
-  color: #a6ada4;
+  color: var(--faint);
 }
 
 /* 键盘可达性：鼠标点击不出现，键盘 Tab 才出现 */
 :focus-visible {
-  outline: 2px solid rgba(20, 102, 75, 0.45);
+  outline: 2px solid rgba(47, 74, 59, 0.4);
   outline-offset: 2px;
 }
 
@@ -68,24 +70,24 @@ textarea::placeholder {
   height: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #d8dcd6;
+  background: #d5cebe;
   border-radius: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb:hover {
-  background: #c4cabf;
+  background: #c4bcaa;
 }
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
 }
 
 .fade-up {
-  animation: fade-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fade-up 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -93,36 +95,35 @@ textarea::placeholder {
   }
 }
 
-/* 卡片悬浮：只在可点击卡片上叠加，静态卡片保持安静 */
+/* 卡片悬浮：只挪 1px，叠一层极轻的投影，避免界面发飘 */
 .card-lift {
   transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease,
-    border-color 0.18s ease;
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
 }
 .card-lift:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 10px 26px -14px rgba(22, 26, 23, 0.22),
-    0 2px 6px rgba(22, 26, 23, 0.04);
-  border-color: #cfdcd3;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(25, 24, 20, 0.05), 0 12px 32px -20px rgba(25, 24, 20, 0.28);
+  border-color: var(--line-strong);
 }
 
-/* 标题字距：中文大标题收紧一点更精神 */
+/* 大标题字距 */
 .tracking-display {
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 /* 窄窗口兜底提示（PRD 9.3）：默认隐藏，<1024 出现 */
 .narrow-hint {
   display: none;
   padding: 8px 16px;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 12px;
+  line-height: 16px;
   text-align: center;
-  color: #8a5a12;
-  background: #fbf0dc;
-  border-bottom: 1px solid #ecd8b4;
+  color: #8a5f22;
+  background: #f6edda;
+  border-bottom: 1px solid #e8dcc0;
 }
 
 @media (max-width: 1023px) {

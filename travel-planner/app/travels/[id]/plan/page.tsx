@@ -20,7 +20,7 @@ import {
   Button,
   Card,
   Empty,
-  SectionTitle,
+  PageHeader,
   Spinner,
   Textarea,
 } from "@/components/ui";
@@ -190,16 +190,17 @@ export default function PlanPage() {
 
   return (
     <div>
-      <SectionTitle
+      <PageHeader
+        eyebrow="规划"
         title="AI 行程规划"
-        desc="AI 会读取旅行信息、标记为想去的资源，以及已确认的交通住宿，生成可编辑的行程方案。方案不会直接覆盖现有行程。"
+        description="AI 会读取旅行信息、标记为想去的资源，以及已确认的交通住宿，生成可编辑的行程方案。方案不会直接覆盖现有行程。"
       />
 
-      <Card className="mb-5 p-5">
+      <Card className="mb-4 p-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_260px]">
           <div>
-            <div className="mb-2 text-[14px] font-medium">生成条件</div>
-            <div className="space-y-1 text-[14px] text-muted">
+            <div className="mb-2 text-small font-medium">生成条件</div>
+            <div className="space-y-1 text-small text-muted">
               <div>
                 旅行：{overview?.travel.name ?? "…"} · {overview?.travel.destination ?? ""}
               </div>
@@ -215,7 +216,7 @@ export default function PlanPage() {
                 {" · 节奏："}
                 {overview?.travel.travelPace ?? "未设置"}
               </div>
-              <div className="flex items-center gap-1.5 pt-1">
+              <div className="flex items-center gap-2 pt-1">
                 <Badge tone="accent">想去 {resources.length} 个</Badge>
                 {overview?.hasActiveItinerary ? (
                   <Badge tone="ok">已有正式行程</Badge>
@@ -226,20 +227,20 @@ export default function PlanPage() {
             </div>
           </div>
           <div>
-            <div className="mb-2 text-[14px] font-medium">
+            <div className="mb-2 text-small font-medium">
               额外要求<span className="ml-1 font-normal text-muted">（可选）</span>
             </div>
             <Textarea
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
               placeholder="例如：第三天想留半天休息、不想安排太早的行程"
-              className="min-h-[76px] text-[14px]"
+              className="min-h-[80px] text-small"
             />
           </div>
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-          <p className="text-[13px] text-muted">
+          <p className="text-small text-muted">
             {overview?.hasActiveItinerary
               ? "当前已有正式行程。生成后会先展示新旧差异，由你逐条决定是否应用。"
               : "首次生成会直接创建正式行程草稿，之后可以随时手动编辑。"}
@@ -260,12 +261,12 @@ export default function PlanPage() {
         </div>
 
         {generating ? (
-          <div className="mt-3 rounded-lg bg-accentSoft px-3 py-2.5 text-[14px] text-accent">
+          <div className="mt-3 rounded-sm bg-accentSoft px-3 py-2 text-small text-accent">
             <div className="flex items-center justify-between">
               <span>{waitingStage(elapsed)}</span>
               <span className="tabular-nums">已等待 {elapsed} 秒</span>
             </div>
-            <div className="mt-1 text-[13px] text-[#3f7f66]">
+            <div className="mt-1 text-small text-accent">
               正在为全部 {overview?.stats.totalDays ?? 0} 天编排行程，请不要关闭页面。
             </div>
           </div>
@@ -286,12 +287,12 @@ export default function PlanPage() {
       {result ? (
         <>
           {result.warnings.length > 0 ? (
-            <div className="mb-4 rounded-xl border border-[#ecd8b4] bg-warnSoft px-4 py-3">
-              <div className="mb-1 flex items-center gap-1.5 text-[14px] font-medium text-warn">
+            <div className="mb-4 rounded-sm border border-warn/30 bg-warnSoft px-4 py-3">
+              <div className="mb-1 flex items-center gap-2 text-small font-medium text-warn">
                 <AlertCircle size={13} />
                 生成时发现的问题
               </div>
-              <ul className="space-y-0.5 text-[13px] leading-5 text-warn">
+              <ul className="space-y-1 text-small text-warn">
                 {result.warnings.map((w, i) => (
                   <li key={i}>· {w}</li>
                 ))}
@@ -300,14 +301,14 @@ export default function PlanPage() {
           ) : null}
 
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-[18px] font-semibold">方案对比</h3>
+            <h3 className="text-heading font-semibold">方案对比</h3>
             <Button size="sm" variant="ghost" onClick={generate}>
               <RefreshCw size={12} />
               重新生成
             </Button>
           </div>
 
-          <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {result.proposals.map((p, i) => (
               <Card
                 key={i}
@@ -317,17 +318,17 @@ export default function PlanPage() {
                 }}
                 className={cn(
                   "cursor-pointer p-4 transition",
-                  activeIndex === i ? "border-[#8fc4ab] ring-2 ring-[#e8f3ec]" : "hover:border-[#d3d8d1]"
+                  activeIndex === i ? "border-accent ring-2 ring-accentSoft" : "hover:border-line"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="text-[16px] font-medium">{p.name}</div>
+                  <div className="text-body font-medium">{p.name}</div>
                   {activeIndex === i ? <Badge tone="accent">当前查看</Badge> : null}
                 </div>
-                <p className="mt-1 line-clamp-2 text-[14px] leading-5 text-muted">
+                <p className="mt-1 line-clamp-2 text-small text-muted">
                   {p.description ?? "无方案说明"}
                 </p>
-                <div className="mt-2 flex items-center gap-3 text-[13px] text-muted">
+                <div className="mt-2 flex items-center gap-3 text-small text-muted">
                   <span>{p.days.length} 天安排</span>
                   <span>
                     {p.days.reduce((n, d) => n + d.activities.length, 0)} 个项目
@@ -343,7 +344,7 @@ export default function PlanPage() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-line px-4 py-3">
-                <div className="text-[15px] font-medium">
+                <div className="text-body font-medium">
                   {result.hasActiveItinerary ? "新旧行程差异" : "方案预览"}
                 </div>
                 {preview ? (
@@ -365,12 +366,12 @@ export default function PlanPage() {
                 <div className="max-h-[560px] overflow-y-auto scroll-thin">
                   {preview.diff.byDate.map((group) => (
                     <div key={group.date}>
-                      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-[#fafaf6] px-4 py-1.5 text-[13px] font-medium text-muted">
+                      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-surfaceAlt px-4 py-2 text-small font-medium text-muted">
                         {formatDateCN(group.date)}
-                        <span className="text-[#b6bcb3]">{weekdayCN(group.date)}</span>
+                        <span className="text-faint">{weekdayCN(group.date)}</span>
                       </div>
                       {group.entries.length === 0 ? (
-                        <div className="px-4 py-3 text-[13px] text-[#9aa199]">这天没有安排</div>
+                        <div className="px-4 py-3 text-small text-faint">这天没有安排</div>
                       ) : (
                         group.entries.map((e) => {
                           const meta = DIFF_LABEL[e.type];
@@ -379,13 +380,13 @@ export default function PlanPage() {
                             <div
                               key={e.changeId}
                               className={cn(
-                                "flex items-start gap-2.5 border-b border-line/60 px-4 py-2.5 last:border-0",
-                                e.blocked ? "bg-[#fcfcf9]" : "",
+                                "flex items-start gap-2 border-b border-line/60 px-4 py-2 last:border-0",
+                                e.blocked ? "bg-surfaceAlt" : "",
                                 e.type === "unchanged" ? "opacity-60" : ""
                               )}
                             >
                               {e.type === "unchanged" ? (
-                                <span className="mt-1 h-3.5 w-3.5 shrink-0 text-center text-[13px] text-[#b6bcb3]">
+                                <span className="mt-1 h-3.5 w-3.5 shrink-0 text-center text-small text-faint">
                                   –
                                 </span>
                               ) : (
@@ -394,39 +395,39 @@ export default function PlanPage() {
                                   checked={checked}
                                   disabled={e.blocked}
                                   onChange={() => toggle(e.changeId)}
-                                  className="mt-1 h-3.5 w-3.5 shrink-0 accent-[#14664b] disabled:opacity-40"
+                                  className="mt-1 h-3.5 w-3.5 shrink-0 accent-accent disabled:opacity-40"
                                 />
                               )}
                               <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-2">
                                   <Badge tone={meta.tone}>{meta.label}</Badge>
-                                  <span className="text-[15px]">
+                                  <span className="text-body">
                                     {e.after?.title ?? e.before?.title}
                                   </span>
                                   {e.locked ? (
-                                    <span className="inline-flex items-center gap-0.5 text-[13px] text-warn">
+                                    <span className="inline-flex items-center gap-1 text-small text-warn">
                                       <Lock size={9} />
                                       已锁定
                                     </span>
                                   ) : null}
-                                  <span className="text-[13px] text-muted">
+                                  <span className="text-small text-muted">
                                     {e.after?.start_time ?? e.before?.startTime ?? "未定时间"}
                                     {(e.after?.end_time ?? e.before?.endTime)
                                       ? ` - ${e.after?.end_time ?? e.before?.endTime}`
                                       : ""}
                                   </span>
-                                  <span className="text-[13px] text-[#9aa199]">
+                                  <span className="text-small text-faint">
                                     {categoryLabel(e.after?.category ?? e.before?.category ?? "other")}
                                   </span>
                                 </div>
 
                                 {e.before && e.after && e.before.title !== e.after.title ? (
-                                  <div className="mt-1 text-[13px] text-muted">
+                                  <div className="mt-1 text-small text-muted">
                                     {e.before.title} → {e.after.title}
                                   </div>
                                 ) : null}
                                 {e.before && e.after && e.before.startTime !== e.after.start_time ? (
-                                  <div className="mt-1 text-[13px] text-muted">
+                                  <div className="mt-1 text-small text-muted">
                                     {e.before.startTime ?? "未定"} → {e.after.start_time ?? "未定"}
                                     {e.before.travelDate !== e.date
                                       ? `（从 ${formatDateCN(e.before.travelDate)} 移来）`
@@ -434,18 +435,18 @@ export default function PlanPage() {
                                   </div>
                                 ) : null}
                                 {e.changedFields.length > 0 ? (
-                                  <div className="mt-1 text-[13px] text-warn">
+                                  <div className="mt-1 text-small text-warn">
                                     变化：{e.changedFields.join("、")}
                                   </div>
                                 ) : null}
                                 {e.blocked && e.blockedReason ? (
-                                  <div className="mt-1 flex items-start gap-1 text-[13px] text-warn">
-                                    <AlertCircle size={11} className="mt-0.5 shrink-0" />
+                                  <div className="mt-1 flex items-start gap-1 text-small text-warn">
+                                    <AlertCircle size={11} className="mt-1 shrink-0" />
                                     {e.blockedReason}
                                   </div>
                                 ) : null}
                                 {e.after?.reason ? (
-                                  <div className="mt-1 text-[13px] leading-5 text-[#6c736c]">
+                                  <div className="mt-1 text-small text-muted">
                                     {e.after.reason}
                                   </div>
                                 ) : null}
@@ -461,8 +462,8 @@ export default function PlanPage() {
                 <Spinner label="正在准备方案…" />
               )}
 
-              <div className="flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3">
-                <div className="text-[13px] text-muted">
+              <div className="flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3">
+                <div className="text-small text-muted">
                   {preview?.hasActiveItinerary
                     ? `已选 ${selectedCount} 项变化 · 锁定的项目不会被修改`
                     : "采用后将生成正式行程草稿，之后仍可自由编辑"}
@@ -488,14 +489,14 @@ export default function PlanPage() {
             <div className="space-y-3">
               {pendingQuestions.length > 0 ? (
                 <Card className="p-4">
-                  <div className="mb-2 flex items-center gap-1.5 text-[14px] font-medium">
+                  <div className="mb-2 flex items-center gap-2 text-small font-medium">
                     <Info size={12} className="text-warn" />
                     待确认事项
                   </div>
-                  <ul className="space-y-1.5 text-[13px] leading-5 text-muted">
+                  <ul className="space-y-2 text-small text-muted">
                     {pendingQuestions.map((q, i) => (
-                      <li key={i} className="flex gap-1.5">
-                        <span className="text-[#b6bcb3]">·</span>
+                      <li key={i} className="flex gap-2">
+                        <span className="text-faint">·</span>
                         {q}
                       </li>
                     ))}
@@ -505,23 +506,23 @@ export default function PlanPage() {
 
               {notScheduled.length > 0 ? (
                 <Card className="p-4">
-                  <div className="mb-2 text-[14px] font-medium">未安排的资源</div>
-                  <ul className="space-y-1.5 text-[13px] leading-5 text-muted">
+                  <div className="mb-2 text-small font-medium">未安排的资源</div>
+                  <ul className="space-y-2 text-small text-muted">
                     {notScheduled.map((n, i) => (
                       <li key={i}>
                         <span className="text-ink">{n.title}</span>：{n.reason}
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-2 border-t border-line pt-2 text-[13px] text-[#9aa199]">
+                  <p className="mt-2 border-t border-line pt-2 text-small text-faint">
                     AI 不会强行安排全部资源。被跳过的通常是动线或节奏上不合适的。
                   </p>
                 </Card>
               ) : null}
 
               <Card className="p-4">
-                <div className="text-[14px] font-medium">应用后会怎样</div>
-                <ul className="mt-2 space-y-1.5 text-[13px] leading-5 text-muted">
+                <div className="text-small font-medium">应用后会怎样</div>
+                <ul className="mt-2 space-y-2 text-small text-muted">
                   <li>· 先保存一份版本快照，再写入正式行程</li>
                   <li>· 你未勾选的变化不会生效</li>
                   <li>· 锁定的项目始终保持原样</li>

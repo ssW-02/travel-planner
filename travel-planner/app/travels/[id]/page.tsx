@@ -81,20 +81,20 @@ export default function OverviewPage() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="p-5">
+        <Card className="p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-[18px] font-semibold">规划进度</h3>
-            <span className="text-[14px] text-muted">{planning.percent}%</span>
+            <h3 className="text-heading font-semibold">规划进度</h3>
+            <span className="text-small text-muted">{planning.percent}%</span>
           </div>
           <Progress value={planning.percent} />
           <div className="mt-4 space-y-2">
             {planning.stages.map((s, i) => (
-              <div key={s.key} className="flex items-center gap-2 text-[14px]">
+              <div key={s.key} className="flex items-center gap-2 text-small">
                 <span
                   className={
                     s.done
-                      ? "flex h-5 w-5 items-center justify-center rounded-full bg-okSoft text-[13px] text-ok"
-                      : "flex h-5 w-5 items-center justify-center rounded-full bg-[#f0f0ec] text-[13px] text-muted"
+                      ? "flex h-6 w-6 items-center justify-center rounded-full bg-okSoft text-meta text-ok"
+                      : "flex h-6 w-6 items-center justify-center rounded-full bg-surfaceAlt text-meta text-muted"
                   }
                 >
                   {s.done ? "✓" : i + 1}
@@ -103,41 +103,41 @@ export default function OverviewPage() {
               </div>
             ))}
           </div>
-          <p className="mt-3 border-t border-line pt-3 text-[13px] text-muted">
+          <p className="mt-3 border-t border-line pt-3 text-small text-muted">
             {planning.currentLabel}
           </p>
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-[18px] font-semibold">行程完整度</h3>
-            <span className="text-[14px] text-muted">{completeness.overall}%</span>
+            <h3 className="text-heading font-semibold">行程完整度</h3>
+            <span className="text-small text-muted">{completeness.overall}%</span>
           </div>
           <Progress value={completeness.overall} tone={completeness.overall >= 70 ? "ok" : "accent"} />
-          <div className="mt-4 space-y-1.5">
+          <div className="mt-4 space-y-2">
             {completeness.days.map((d) => (
-              <div key={d.date} className="flex items-center gap-2 text-[13px]">
-                <span className="w-[76px] shrink-0 text-muted">
+              <div key={d.date} className="flex items-center gap-2 text-small">
+                <span className="w-[80px] shrink-0 text-muted">
                   {formatDateCN(d.date)} {weekdayCN(d.date)}
                 </span>
-                <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#edefe9]">
+                <div className="h-1 flex-1 overflow-hidden rounded-full bg-line">
                   <div
                     className={
                       d.score >= 100
                         ? "h-full bg-ok"
                         : d.score > 0
-                          ? "h-full bg-[#d98324]"
+                          ? "h-full bg-warn"
                           : "h-full bg-transparent"
                     }
                     style={{ width: `${d.score}%` }}
                   />
                 </div>
-                <span className="w-8 shrink-0 text-right text-[#9aa199]">{d.score}</span>
+                <span className="w-8 shrink-0 text-right text-faint">{d.score}</span>
               </div>
             ))}
           </div>
           {completeness.pendingCount > 0 ? (
-            <p className="mt-3 border-t border-line pt-3 text-[13px] text-warn">
+            <p className="mt-3 border-t border-line pt-3 text-small text-warn">
               有 {completeness.pendingCount} 个项目待确认
             </p>
           ) : null}
@@ -145,11 +145,14 @@ export default function OverviewPage() {
       </div>
 
       <div className="mt-6">
-        <Card className="p-5">
-          <h3 className="mb-1 text-[18px] font-semibold">旅行信息</h3>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-[14px] sm:grid-cols-3">
+        <Card className="p-6">
+          <h3 className="mb-3 text-heading font-semibold">旅行信息</h3>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-small sm:grid-cols-3">
             <Info label="目的地" value={travel.destination} />
-            <Info label="出行日期" value={`${travel.startDate} → ${travel.endDate}`} />
+            <Info
+              label="出行日期"
+              value={`${formatDateCN(travel.startDate)} → ${formatDateCN(travel.endDate)}`}
+            />
             <Info label="人数" value={`${travel.travelerCount} 人`} />
             <Info
               label="预算"
@@ -181,8 +184,8 @@ export default function OverviewPage() {
       </div>
 
       {stats.unscheduledWants > 0 ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#ecd8b4] bg-warnSoft px-4 py-3 text-[14px] text-warn">
-          <AlertCircle size={14} className="mt-0.5 shrink-0" />
+        <div className="mt-4 flex items-start gap-2 rounded-sm border border-warn/30 bg-warnSoft px-4 py-3 text-small text-warn">
+          <AlertCircle size={14} className="mt-1 shrink-0" />
           <span>
             还有 {stats.unscheduledWants} 个「想去」的资源没有安排进行程。
             <Link href={`${base}/plan`} className="ml-1 underline">
@@ -204,19 +207,19 @@ export default function OverviewPage() {
             const Icon = q.icon;
             return (
               <Link key={q.label} href={q.href}>
-                <Card className="group flex h-full items-start gap-3 p-4 transition hover:border-[#cfdcd3]">
-                  <div className="rounded-lg bg-accentSoft p-2 text-accent">
+                <Card className="group flex h-full items-start gap-3 p-4 transition hover:border-lineStrong">
+                  <div className="rounded-sm bg-accentSoft p-2 text-accent">
                     <Icon size={15} />
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1 text-[15px] font-medium">
+                    <div className="flex items-center gap-1 text-body font-medium">
                       {q.label}
                       <ArrowRight
                         size={12}
-                        className="text-[#b6bcb3] transition group-hover:translate-x-0.5 group-hover:text-accent"
+                        className="text-faint transition group-hover:translate-x-0.5 group-hover:text-accent"
                       />
                     </div>
-                    <div className="mt-0.5 truncate text-[13px] text-muted">{q.desc}</div>
+                    <div className="mt-1 truncate text-small text-muted">{q.desc}</div>
                   </div>
                 </Card>
               </Link>
@@ -231,8 +234,8 @@ export default function OverviewPage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[13px] text-[#9aa199]">{label}</div>
-      <div className="mt-0.5 text-[14px] text-ink">{value}</div>
+      <div className="text-meta text-faint">{label}</div>
+      <div className="mt-1 text-small text-ink">{value}</div>
     </div>
   );
 }

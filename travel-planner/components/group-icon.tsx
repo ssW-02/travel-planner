@@ -51,7 +51,7 @@ export function GroupIconPicker({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {GROUP_ICONS.map((opt) => {
         const Icon = groupIcon(opt.value);
         const active = value === opt.value;
@@ -64,10 +64,10 @@ export function GroupIconPicker({
             aria-pressed={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-xl border transition",
+              "flex h-10 w-10 items-center justify-center rounded-lg border transition",
               active
                 ? "border-accent bg-accentSoft text-accent"
-                : "border-lineStrong bg-white text-muted hover:border-[#c6d2c9] hover:text-ink"
+                : "border-lineStrong bg-surface text-muted hover:border-lineStrong hover:text-ink"
             )}
           >
             <Icon size={16} />

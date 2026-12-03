@@ -22,66 +22,80 @@ const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
 // vitest 没开 globals，RTL 的自动清理不会生效，这里手动清理
 afterEach(() => cleanup());
 
-describe("问题一 · 设计令牌存在且可被 Tailwind 生成", () => {
-  it("tailwind 配置里定义了语义色、圆角与阴影", () => {
+describe("设计系统 · 令牌层", () => {
+  it("颜色令牌覆盖纸底、表面、文字、发丝线与语义色", () => {
     const cfg = read("tailwind.config.ts");
     for (const token of [
-      "accent",
-      "accentDeep",
-      "accentSoft",
+      "paper",
+      "paperDeep",
+      "surface",
+      "surfaceAlt",
       "ink",
       "inkSoft",
       "muted",
       "faint",
       "line",
       "lineStrong",
-      "surface",
-      "paper",
-      "rail",
-      "railActive",
-      "railText",
+      "accent",
+      "ok",
+      "warn",
+      "danger",
     ]) {
       expect(cfg, `缺少颜色令牌 ${token}`).toContain(`${token}:`);
     }
-    expect(cfg).toContain("soft:");
-    expect(cfg).toContain("lift:");
-    expect(cfg).toContain("borderRadius");
   });
 
-  it("全局样式定义了背景、字号基准与键盘焦点样式", () => {
+  it("间距只保留 8pt 栅格的九档", () => {
+    const cfg = read("tailwind.config.ts");
+    const block = /spacing:\s*\{([\s\S]*?)\}/.exec(cfg)?.[1] ?? "";
+    const pairs = [...block.matchAll(/(\d+):\s*"(\d+)px"/g)].map((m) => [m[1], Number(m[2])]);
+    expect(pairs.map((p) => p[1])).toEqual([0, 4, 8, 12, 16, 24, 32, 40, 48]);
+  });
+
+  it("圆角与阴影提供语义令牌", () => {
+    const cfg = read("tailwind.config.ts");
+    expect(cfg).toContain("borderRadius");
+    expect(cfg).toContain("soft:");
+    expect(cfg).toContain("lift:");
+    expect(cfg).toContain("float:");
+  });
+
+  it("全局样式给出纸色底、16px 基准与键盘焦点环", () => {
     const css = read("app/globals.css");
+    expect(css).toMatch(/--paper:/);
     expect(css).toMatch(/--accent:/);
-    // 问题八把基准字号抬到 16px，这里守住新基准
     expect(css).toMatch(/font-size:\s*16px/);
     expect(css).toMatch(/:focus-visible/);
     expect(css).toMatch(/card-lift/);
+    // 背景不再用渐变堆装饰
+    expect(css).not.toMatch(/radial-gradient/);
   });
 
-  it("页面不再直接写字面量旧配色（#185fa5 / #f1efe8 等）", () => {
-    const stack = ["app", "components"];
+  it("页面里不出现裸十六进制颜色", () => {
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
-        const rel = path.join(dir, e.name);
+        const rel = path.join(dir, e.name).replace(/\\/g, "/");
         if (e.isDirectory()) walk(rel);
         else if (/\.tsx$/.test(e.name)) {
           const src = read(rel);
-          for (const legacy of ["#185fa5", "#f1efe8", "#9dc0e2", "#b5b3aa", "#cfd9e4"]) {
-            if (src.includes(legacy)) offenders.push(`${rel} → ${legacy}`);
+          for (const m of src.matchAll(/#[0-9a-fA-F]{3,6}/g)) {
+            offenders.push(`${rel} → ${m[0]}`);
           }
         }
       }
     };
-    for (const d of stack) walk(d);
+    walk("app");
+    walk("components");
     expect(offenders).toEqual([]);
   });
 });
 
-describe("问题一 · 基础组件可用", () => {
-  it("按钮主色使用 accent 令牌，loading 时禁用并显示旋转图标", () => {
+describe("设计系统 · 基础组件", () => {
+  it("主按钮用墨色实底，loading 时禁用并显示旋转图标", () => {
     const { rerender } = render(<Button variant="primary">保存</Button>);
     const btn = screen.getByRole("button", { name: "保存" });
-    expect(btn.className).toContain("bg-accent");
+    expect(btn.className).toContain("bg-ink");
     expect(btn).toBeEnabled();
 
     rerender(
@@ -93,25 +107,36 @@ describe("问题一 · 基础组件可用", () => {
     expect(btn.querySelector(".animate-spin")).not.toBeNull();
   });
 
-  it("按钮有三档尺寸", () => {
+  it("按钮三档高度落在 8pt 上：32 / 40 / 48", () => {
     const { rerender } = render(<Button size="sm">小</Button>);
     expect(screen.getByRole("button").className).toContain("h-8");
+    rerender(<Button>中</Button>);
+    expect(screen.getByRole("button").className).toContain("h-10");
     rerender(<Button size="lg">大</Button>);
-    expect(screen.getByRole("button").className).toContain("h-11");
+    expect(screen.getByRole("button").className).toContain("h-12");
   });
 
-  it("徽章按语义着色", () => {
+  it("徽章按语义着色并保持 24px 高", () => {
     const { rerender } = render(<Badge tone="ok">已完成</Badge>);
-    expect(screen.getByText("已完成").className).toContain("bg-okSoft");
+    const ok = screen.getByText("已完成");
+    expect(ok.className).toContain("bg-okSoft");
+    expect(ok.className).toContain("h-6");
     rerender(<Badge tone="danger">失败</Badge>);
     expect(screen.getByText("失败").className).toContain("bg-dangerSoft");
   });
 
-  it("可点击卡片带悬浮动效，静态卡片不带", () => {
+  it("可点击卡片带悬浮动效，静态卡片保持安静", () => {
     const { rerender } = render(<Card hoverable>x</Card>);
     expect(screen.getByText("x").className).toContain("card-lift");
     rerender(<Card>x</Card>);
     expect(screen.getByText("x").className).not.toContain("card-lift");
+  });
+
+  it("卡片只用发丝线，不默认加投影", () => {
+    render(<Card data-testid="card">x</Card>);
+    const cls = screen.getByTestId("card").className;
+    expect(cls).toContain("border-line");
+    expect(cls).not.toContain("shadow");
   });
 
   it("表单字段用容器而非 label 包裹，避免多控件抢焦点", () => {
@@ -124,13 +149,12 @@ describe("问题一 · 基础组件可用", () => {
     expect(screen.getByText("预算")).toBeInTheDocument();
     expect(screen.getByText("*")).toBeInTheDocument();
     expect(screen.getByText("留空表示不确定")).toBeInTheDocument();
-    // 两个控件都不应被 label 抢占
     expect(document.querySelector("label")).toBeNull();
   });
 });
 
-describe("问题一 · 页面级组件", () => {
-  it("PageHeader 渲染眉标、大标题、描述与操作区", () => {
+describe("设计系统 · 页面级组件", () => {
+  it("PageHeader 用 32px 主标题与发丝线分隔", () => {
     render(
       <PageHeader
         eyebrow="旅行工作台"
@@ -142,17 +166,18 @@ describe("问题一 · 页面级组件", () => {
     expect(screen.getByText("旅行工作台")).toBeInTheDocument();
     const title = screen.getByRole("heading", { level: 1 });
     expect(title).toHaveTextContent("京都五日");
-    // 主标题要够大，视觉层级才成立（问题八后基准为 30px）
-    expect(title.className).toMatch(/text-\[30px\]/);
-    expect(screen.getByText("4 月 1 日出发")).toBeInTheDocument();
+    expect(title.className).toContain("text-display");
+    expect(screen.getByRole("heading", { level: 1 }).closest("header")?.className).toContain(
+      "border-b"
+    );
     expect(screen.getByRole("button", { name: "创建" })).toBeInTheDocument();
   });
 
-  it("StatCard 显示标签、数值、单位与图标", () => {
+  it("StatCard 标签 12px、数值 24px、单位 12px", () => {
     render(<StatCard label="已整理资源" value={12} unit="个" icon={<span>i</span>} />);
-    expect(screen.getByText("已整理资源")).toBeInTheDocument();
-    expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("个")).toBeInTheDocument();
+    expect(screen.getByText("已整理资源").className).toContain("text-meta");
+    expect(screen.getByText("12").className).toContain("text-title");
+    expect(screen.getByText("个").className).toContain("text-meta");
   });
 
   it("Segmented 会回传被选中的值", () => {

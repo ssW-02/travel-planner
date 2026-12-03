@@ -23,7 +23,7 @@ import {
   Empty,
   Field,
   Input,
-  SectionTitle,
+  PageHeader,
   Spinner,
   Textarea,
 } from "@/components/ui";
@@ -185,14 +185,15 @@ export default function SourcesPage() {
 
   return (
     <div>
-      <SectionTitle
+      <PageHeader
+        eyebrow="收集"
         title="资料收集"
-        desc="导入攻略后，由 AI 提取景点、美食、酒店、交通等信息。识别结果需要你确认后才会进入资源库。"
-        right={<Badge tone="muted">{sources?.length ?? 0} 份资料</Badge>}
+        description="导入攻略后，AI 提取景点、美食、酒店、交通等信息，确认后才写入资源库。"
+        actions={<Badge tone="muted">{sources?.length ?? 0} 份资料</Badge>}
       />
 
-      <Card className="mb-6 p-5">
-        <div className="mb-4 flex gap-1 rounded-lg bg-[#f3f3ef] p-1">
+      <Card className="mb-6 p-4">
+        <div className="mb-6 flex gap-1 rounded-sm border border-line bg-surfaceAlt p-1">
           {TABS.map((t) => {
             const Icon = t.icon;
             return (
@@ -200,8 +201,8 @@ export default function SourcesPage() {
                 key={t.key}
                 onClick={() => setTab(t.key)}
                 className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[14px] transition",
-                  tab === t.key ? "bg-white font-medium text-ink shadow-sm" : "text-muted"
+                  "flex flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-small transition",
+                  tab === t.key ? "bg-surface font-medium text-ink shadow-soft" : "text-muted"
                 )}
               >
                 <Icon size={13} />
@@ -219,7 +220,7 @@ export default function SourcesPage() {
               onFiles={(files) => void uploadImages(files)}
             />
             {(sources?.length ?? 0) > 0 ? (
-              <p className="mt-2 text-[14px] text-muted">
+              <p className="mt-2 text-small text-muted">
                 已导入 {sources?.length} 份资料。图片多时建议分批导入，识别更快。
               </p>
             ) : null}
@@ -233,7 +234,7 @@ export default function SourcesPage() {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="例如：第一天可以去清水寺，附近有很多抹茶店，晚上可以去鸭川附近吃饭。"
-                className="min-h-[140px]"
+                className="min-h-[144px]"
               />
             </Field>
             <div className="flex justify-end">
@@ -276,7 +277,7 @@ export default function SourcesPage() {
         <div className="space-y-2">
           {sources.map((s) => (
             <Card key={s.id} className="flex items-start gap-3 p-4">
-              <div className="mt-0.5 rounded-lg bg-[#f3f3ef] p-2 text-muted">
+              <div className="mt-1 rounded-sm bg-surfaceAlt p-2 text-muted">
                 {s.sourceType === "image" ? (
                   <ImageIcon size={14} />
                 ) : s.sourceType === "url" ? (
@@ -288,13 +289,13 @@ export default function SourcesPage() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-[15px] font-medium">{s.title}</span>
+                  <span className="truncate text-body font-medium">{s.title}</span>
                   <Badge tone={statusTone[s.status]}>{sourceStatusLabel(s.status)}</Badge>
                   {s.status === "done" ? (
-                    <span className="text-[13px] text-muted">{s.resourceCount} 个资源</span>
+                    <span className="text-small text-muted">{s.resourceCount} 个资源</span>
                   ) : null}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-muted">
                   <span>
                     {s.sourceType === "image" ? "图片" : s.sourceType === "url" ? "网页" : "文字"}
                   </span>
@@ -304,14 +305,14 @@ export default function SourcesPage() {
                   ) : null}
                 </div>
                 {s.errorMessage ? (
-                  <div className="mt-2 flex items-start gap-1.5 rounded-md bg-dangerSoft px-2 py-1.5 text-[13px] text-danger">
-                    <AlertCircle size={12} className="mt-0.5 shrink-0" />
+                  <div className="mt-2 flex items-start gap-2 rounded-sm bg-dangerSoft px-2 py-2 text-small text-danger">
+                    <AlertCircle size={12} className="mt-1 shrink-0" />
                     <span>{s.errorMessage}</span>
                   </div>
                 ) : null}
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-2">
                 {s.status === "reviewing" ? (
                   <Link href={`/travels/${params.id}/sources/${s.id}`}>
                     <Button size="sm" variant="subtle">
@@ -324,7 +325,7 @@ export default function SourcesPage() {
                     <Button size="sm">查看资源</Button>
                   </Link>
                 ) : s.status === "failed" && !s.rawText && !s.filePath ? (
-                  <span className="text-[13px] text-muted">无正文，请重新导入</span>
+                  <span className="text-small text-muted">无正文，请重新导入</span>
                 ) : (
                   <Button
                     size="sm"

@@ -3,15 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  CalendarDays,
-  FolderInput,
-  MapPin,
-  Plane,
-  Plus,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { FolderInput, MapPin, Plane, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/client";
 import { formatDateCN, tripDays, weekdayCN } from "@/lib/utils";
@@ -214,7 +206,7 @@ export default function HomePage() {
       />
 
       <div className="min-w-0 flex-1">
-        <div className="mx-auto max-w-[1160px] px-8 py-9">
+        <div className="mx-auto max-w-content px-12 py-10">
           <PageHeader
             eyebrow={
               <>
@@ -232,7 +224,7 @@ export default function HomePage() {
             }
             actions={
               <Link href="/travels/new">
-                <Button variant="primary">
+                <Button variant="primary" size="lg">
                   <Plus size={15} />
                   新建旅行
                 </Button>
@@ -261,7 +253,7 @@ export default function HomePage() {
                   }
                   action={
                     <Link href="/travels/new">
-                      <Button variant="primary">
+                      <Button>
                         <Plus size={15} />
                         新建旅行
                       </Button>
@@ -269,7 +261,7 @@ export default function HomePage() {
                   }
                 />
               ) : selected === null ? (
-                <div className="space-y-9">
+                <div className="space-y-8">
                   {groups.map((g) => {
                     const items = travels.filter((t) => t.groupId === g.id);
                     if (items.length === 0) return null;
@@ -374,7 +366,7 @@ export default function HomePage() {
           </>
         }
       >
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <MoveOption
             active={moveTarget === ""}
             label="未分组"
@@ -391,7 +383,7 @@ export default function HomePage() {
             />
           ))}
           {groups.length === 0 ? (
-            <p className="px-1 py-2 text-[15px] text-muted">
+            <p className="px-1 py-2 text-body text-muted">
               还没有分组，先在左侧新建一个。
             </p>
           ) : null}
@@ -436,18 +428,17 @@ function GroupSection({
   const summary = summarizeTravels(items);
   return (
     <section>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accentSoft text-accent">
-          <GroupIcon name={group.icon} size={14} />
+      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-sm bg-surface text-accent shadow-soft">
+          <GroupIcon name={group.icon} size={13} />
         </span>
-        <h2 className="text-[18px] font-semibold tracking-display text-ink">{group.name}</h2>
+        <h2 className="text-heading font-semibold text-ink">{group.name}</h2>
         {/* 每组自己的汇总：只有这一组的数，且不含「分组」项 */}
-        <span className="flex items-center gap-2 text-[14px] text-faint">
-          <span>{summary.total} 个旅行</span>
-          <span className="text-[#dde1da]">|</span>
+        <span className="text-meta text-faint">
+          {summary.total} 个旅行 <span className="px-1 text-lineStrong">/</span>
           <span className="text-ok">{summary.planned} 个已有行程</span>
-          <span className="text-[#dde1da]">|</span>
-          <span>{summary.pending} 个待规划</span>
+          <span className="px-1 text-lineStrong">/</span>
+          {summary.pending} 个待规划
         </span>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -478,57 +469,43 @@ function TravelCard({
   const days = tripDays(travel.startDate, travel.endDate);
   return (
     <Card hoverable className="group relative">
-      <Link href={`/travels/${travel.id}`} className="block p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[18px] font-semibold leading-6 tracking-display text-ink">
-            {travel.name}
-          </h3>
-          <span className="shrink-0 rounded-lg bg-[#f0f0ec] px-2 py-0.5 text-[14px] text-muted">
-            {days} 天
-          </span>
+      <Link href={`/travels/${travel.id}`} className="block p-6">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 truncate text-heading font-semibold text-ink">{travel.name}</h3>
+          <span className="shrink-0 text-meta text-faint transition-opacity group-hover:opacity-0">{days} 天</span>
         </div>
 
-        {groupName ? <div className="mt-1.5 text-[14px] text-faint">{groupName}</div> : null}
+        <div className="mt-2 flex items-center gap-1 text-small text-muted">
+          <MapPin size={12} className="shrink-0 text-faint" />
+          <span className="truncate">{travel.destination}</span>
+          <span className="px-1 text-lineStrong">·</span>
+          <span className="shrink-0">{formatDateCN(travel.startDate)}起</span>
+        </div>
 
-        <div className="mt-3 space-y-1.5 text-[15px] text-muted">
-          <div className="flex items-center gap-1.5">
-            <MapPin size={13} className="shrink-0 text-faint" />
-            <span className="truncate">{travel.destination}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CalendarDays size={13} className="shrink-0 text-faint" />
-            {formatDateCN(travel.startDate)} — {formatDateCN(travel.endDate)}
-            <span className="text-faint">· {weekdayCN(travel.startDate)}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Users size={13} className="shrink-0 text-faint" />
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
+          <span className="truncate text-meta text-faint">
             {travel.travelerCount} 人
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center gap-3 border-t border-line pt-3 text-[14px] text-muted">
-          <span>{travel.sourceCount} 份资料</span>
-          <span className="text-[#dde1da]">|</span>
-          <span>{travel.resourceCount} 个资源</span>
+            <span className="px-1 text-lineStrong">/</span>
+            {travel.sourceCount} 份资料
+            <span className="px-1 text-lineStrong">/</span>
+            {travel.resourceCount} 个资源
+            {groupName ? <span className="px-1">· {groupName}</span> : null}
+          </span>
           {travel.hasActiveItinerary ? (
-            <Badge tone="ok" className="ml-auto">
-              已有行程
-            </Badge>
+            <Badge tone="ok">已有行程</Badge>
           ) : (
-            <Badge tone="muted" className="ml-auto">
-              未生成行程
-            </Badge>
+            <Badge tone="muted">未生成</Badge>
           )}
         </div>
       </Link>
 
-      <div className="absolute right-3 top-3 hidden gap-1 group-hover:flex">
+      <div className="absolute right-4 top-4 hidden gap-1 group-hover:flex">
         <button
           onClick={(e) => {
             e.stopPropagation();
             onMove();
           }}
-          className="rounded-lg bg-white/90 p-1.5 text-muted shadow-soft transition hover:bg-white hover:text-accent"
+          className="rounded-sm border border-line bg-surface p-1 text-muted transition-colors hover:text-accent"
           aria-label={`移动 ${travel.name}`}
         >
           <FolderInput size={13} />
@@ -538,7 +515,7 @@ function TravelCard({
             e.stopPropagation();
             onDelete();
           }}
-          className="rounded-lg bg-white/90 p-1.5 text-muted shadow-soft transition hover:bg-dangerSoft hover:text-danger"
+          className="rounded-sm border border-line bg-surface p-1 text-muted transition-colors hover:border-dangerSoft hover:bg-dangerSoft hover:text-danger"
           aria-label={`删除 ${travel.name}`}
         >
           <Trash2 size={13} />
@@ -564,8 +541,8 @@ function MoveOption({
       onClick={onClick}
       className={
         active
-          ? "flex w-full items-center gap-2.5 rounded-xl border border-accent bg-accentSoft px-3 py-2 text-left text-[15px] text-accent"
-          : "flex w-full items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2 text-left text-[15px] text-ink transition hover:border-[#c6d2c9]"
+          ? "flex w-full items-center gap-2 rounded-sm border border-accent bg-accentSoft px-3 py-2 text-left text-body text-accent"
+          : "flex w-full items-center gap-2 rounded-sm border border-line bg-surface px-3 py-2 text-left text-body text-ink transition hover:border-lineStrong"
       }
     >
       {icon}

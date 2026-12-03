@@ -46,40 +46,40 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-rail text-railText">
-        <div className="px-4 pb-4 pt-5">
+      <aside className="sticky top-0 flex h-screen w-[256px] shrink-0 flex-col border-r border-line bg-paperDeep">
+        <div className="px-6 pb-6 pt-6">
           <Link
             href="/"
-            className="mb-5 inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-[14px] text-[#8f9c94] transition hover:text-white"
+            className="inline-flex items-center gap-1 text-meta text-muted transition-colors hover:text-ink"
           >
-            <ArrowLeft size={13} />
+            <ArrowLeft size={12} />
             我的旅行
           </Link>
 
-          <div className="rounded-xl bg-white/[0.06] p-3">
-            <div className="truncate text-[17px] font-medium leading-6 text-white">
+          <div className="mt-6">
+            <div className="font-display text-heading font-semibold tracking-display text-ink">
               {travel?.name ?? "载入中…"}
             </div>
             {travel ? (
-              <>
-                <div className="mt-1 flex items-center gap-1 text-[14px] leading-5 text-[#9aa79f]">
+              <div className="mt-2 flex flex-col gap-1 text-meta text-muted">
+                <span className="flex items-center gap-1">
                   <MapPin size={11} className="shrink-0" />
                   <span className="truncate">{travel.destination}</span>
-                </div>
-                <div className="mt-0.5 text-[14px] leading-5 text-[#8f9c94]">
+                </span>
+                <span>
                   {formatDateCN(travel.startDate)} — {formatDateCN(travel.endDate)} ·{" "}
                   {travel.travelerCount} 人
-                </div>
-              </>
+                </span>
+              </div>
             ) : null}
           </div>
         </div>
 
-        <div className="px-4 pb-1.5 text-[13px] font-medium uppercase tracking-[0.1em] text-[#6f7d75]">
+        <div className="px-6 pb-2 text-meta font-medium uppercase tracking-eyebrow text-faint">
           工作台
         </div>
 
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-3 scroll-thin">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3 scroll-thin">
           {NAV.map((item) => {
             const href = `${base}${item.href}`;
             const active =
@@ -92,34 +92,26 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
                 key={item.href}
                 href={href}
                 className={cn(
-                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[16px] transition",
+                  "flex h-10 items-center gap-2 rounded-sm px-3 text-small transition-colors",
                   active
-                    ? "bg-railActive font-medium text-white"
-                    : "text-[#a6b3ab] hover:bg-railHover hover:text-white"
+                    ? "bg-surface font-medium text-ink shadow-soft"
+                    : "text-inkSoft hover:bg-paperHover"
                 )}
               >
-                {active ? (
-                  <span className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-[#57c39a]" />
-                ) : null}
-                <Icon
-                  size={15}
-                  className={active ? "text-[#57c39a]" : "text-[#7d8b83] group-hover:text-white"}
-                />
+                <Icon size={15} className={active ? "text-accent" : "text-faint"} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-white/[0.07] px-4 py-4 text-[13px] leading-5 text-[#6f7d75]">
-          所有模块都可以自由切换，
-          <br />
-          不必按顺序完成。
+        <div className="border-t border-line px-6 py-4 text-meta text-faint">
+          所有模块都可以自由切换，不必按顺序完成。
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <div className="mx-auto max-w-[1160px] px-8 py-9">{children}</div>
+        <div className="mx-auto max-w-content px-12 py-10">{children}</div>
       </div>
     </div>
   );
