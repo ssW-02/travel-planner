@@ -162,7 +162,7 @@ export default function SourcesPage() {
       />
 
       <Card className="mb-6 p-5">
-        <div className="mb-4 flex gap-1 rounded-lg bg-[#f4f2ec] p-1">
+        <div className="mb-4 flex gap-1 rounded-lg bg-[#f3f3ef] p-1">
           {TABS.map((t) => {
             const Icon = t.icon;
             return (
@@ -189,9 +189,9 @@ export default function SourcesPage() {
               const f = e.dataTransfer.files?.[0];
               if (f) void uploadImage(f);
             }}
-            className="rounded-xl border border-dashed border-[#dcd9d0] bg-[#fcfbf8] px-6 py-9 text-center"
+            className="rounded-xl border border-dashed border-[#d8dcd6] bg-[#fcfcfa] px-6 py-9 text-center"
           >
-            <UploadCloud className="mx-auto mb-2 text-[#b5b3aa]" size={22} />
+            <UploadCloud className="mx-auto mb-2 text-[#9aa199]" size={22} />
             <p className="text-[13px]">拖拽图片到这里，或点击选择</p>
             <p className="mt-1 text-[11px] text-muted">
               支持 JPG / PNG / WebP，单张不超过 10MB。攻略截图、社交媒体截图都可以。
@@ -267,7 +267,7 @@ export default function SourcesPage() {
         <div className="space-y-2">
           {sources.map((s) => (
             <Card key={s.id} className="flex items-start gap-3 p-4">
-              <div className="mt-0.5 rounded-lg bg-[#f4f2ec] p-2 text-muted">
+              <div className="mt-0.5 rounded-lg bg-[#f3f3ef] p-2 text-muted">
                 {s.sourceType === "image" ? (
                   <ImageIcon size={14} />
                 ) : s.sourceType === "url" ? (

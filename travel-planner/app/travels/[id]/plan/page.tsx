@@ -263,7 +263,7 @@ export default function PlanPage() {
       {result ? (
         <>
           {result.warnings.length > 0 ? (
-            <div className="mb-4 rounded-xl border border-[#f0dcc0] bg-warnSoft px-4 py-3">
+            <div className="mb-4 rounded-xl border border-[#ecd8b4] bg-warnSoft px-4 py-3">
               <div className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-warn">
                 <AlertCircle size={13} />
                 生成时发现的问题
@@ -294,7 +294,7 @@ export default function PlanPage() {
                 }}
                 className={cn(
                   "cursor-pointer p-4 transition",
-                  activeIndex === i ? "border-[#9dc0e2] ring-2 ring-[#e6f1fb]" : "hover:border-[#d8d5cc]"
+                  activeIndex === i ? "border-[#8fc4ab] ring-2 ring-[#e8f3ec]" : "hover:border-[#d3d8d1]"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -342,12 +342,12 @@ export default function PlanPage() {
                 <div className="max-h-[560px] overflow-y-auto scroll-thin">
                   {preview.diff.byDate.map((group) => (
                     <div key={group.date}>
-                      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-[#faf8f3] px-4 py-1.5 text-[11px] font-medium text-muted">
+                      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-[#fafaf6] px-4 py-1.5 text-[11px] font-medium text-muted">
                         {formatDateCN(group.date)}
-                        <span className="text-[#c4c1b8]">{weekdayCN(group.date)}</span>
+                        <span className="text-[#b6bcb3]">{weekdayCN(group.date)}</span>
                       </div>
                       {group.entries.length === 0 ? (
-                        <div className="px-4 py-3 text-[11px] text-[#b5b3aa]">这天没有安排</div>
+                        <div className="px-4 py-3 text-[11px] text-[#9aa199]">这天没有安排</div>
                       ) : (
                         group.entries.map((e) => {
                           const meta = DIFF_LABEL[e.type];
@@ -357,12 +357,12 @@ export default function PlanPage() {
                               key={e.changeId}
                               className={cn(
                                 "flex items-start gap-2.5 border-b border-line/60 px-4 py-2.5 last:border-0",
-                                e.blocked ? "bg-[#fcfaf5]" : "",
+                                e.blocked ? "bg-[#fcfcf9]" : "",
                                 e.type === "unchanged" ? "opacity-60" : ""
                               )}
                             >
                               {e.type === "unchanged" ? (
-                                <span className="mt-1 h-3.5 w-3.5 shrink-0 text-center text-[10px] text-[#c4c1b8]">
+                                <span className="mt-1 h-3.5 w-3.5 shrink-0 text-center text-[10px] text-[#b6bcb3]">
                                   –
                                 </span>
                               ) : (
@@ -371,7 +371,7 @@ export default function PlanPage() {
                                   checked={checked}
                                   disabled={e.blocked}
                                   onChange={() => toggle(e.changeId)}
-                                  className="mt-1 h-3.5 w-3.5 shrink-0 accent-[#185fa5] disabled:opacity-40"
+                                  className="mt-1 h-3.5 w-3.5 shrink-0 accent-[#14664b] disabled:opacity-40"
                                 />
                               )}
                               <div className="min-w-0 flex-1">
@@ -392,7 +392,7 @@ export default function PlanPage() {
                                       ? ` - ${e.after?.end_time ?? e.before?.endTime}`
                                       : ""}
                                   </span>
-                                  <span className="text-[10px] text-[#b5b3aa]">
+                                  <span className="text-[10px] text-[#9aa199]">
                                     {categoryLabel(e.after?.category ?? e.before?.category ?? "other")}
                                   </span>
                                 </div>
@@ -422,7 +422,7 @@ export default function PlanPage() {
                                   </div>
                                 ) : null}
                                 {e.after?.reason ? (
-                                  <div className="mt-1 text-[11px] leading-5 text-[#8a8880]">
+                                  <div className="mt-1 text-[11px] leading-5 text-[#6c736c]">
                                     {e.after.reason}
                                   </div>
                                 ) : null}
@@ -472,7 +472,7 @@ export default function PlanPage() {
                   <ul className="space-y-1.5 text-[11px] leading-5 text-muted">
                     {pendingQuestions.map((q, i) => (
                       <li key={i} className="flex gap-1.5">
-                        <span className="text-[#c4c1b8]">·</span>
+                        <span className="text-[#b6bcb3]">·</span>
                         {q}
                       </li>
                     ))}
@@ -490,7 +490,7 @@ export default function PlanPage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-2 border-t border-line pt-2 text-[10px] text-[#b5b3aa]">
+                  <p className="mt-2 border-t border-line pt-2 text-[10px] text-[#9aa199]">
                     AI 不会强行安排全部资源。被跳过的通常是动线或节奏上不合适的。
                   </p>
                 </Card>

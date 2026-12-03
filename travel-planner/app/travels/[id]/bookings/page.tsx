@@ -157,7 +157,7 @@ export default function BookingsPage() {
         }
       />
 
-      <div className="mb-4 flex gap-1 rounded-lg bg-[#f4f2ec] p-1 sm:w-[320px]">
+      <div className="mb-4 flex gap-1 rounded-lg bg-[#f3f3ef] p-1 sm:w-[320px]">
         <button
           onClick={() => setTab("transport")}
           className={cn(
@@ -213,13 +213,13 @@ export default function BookingsPage() {
                     <ArrowRight size={10} />
                     <span>{b.arrivalLocation ?? "—"}</span>
                     {b.departureTime ? (
-                      <span className="text-[#b5b3aa]">
+                      <span className="text-[#9aa199]">
                         · {b.departureTime}
                         {b.arrivalTime ? ` → ${b.arrivalTime}` : ""}
                       </span>
                     ) : null}
                   </div>
-                  {b.notes ? <div className="mt-1 text-[11px] text-[#b5b3aa]">{b.notes}</div> : null}
+                  {b.notes ? <div className="mt-1 text-[11px] text-[#9aa199]">{b.notes}</div> : null}
                 </div>
                 <div className="flex gap-0.5">
                   <Button size="sm" variant="ghost" onClick={() => openEdit(b)}>
@@ -232,7 +232,7 @@ export default function BookingsPage() {
               </Card>
             ) : (
               <Card key={b.id} className="flex items-center gap-3 p-4">
-                <div className="rounded-lg bg-[#f4f2ec] p-2 text-muted">
+                <div className="rounded-lg bg-[#f3f3ef] p-2 text-muted">
                   <BedDouble size={15} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -241,7 +241,7 @@ export default function BookingsPage() {
                     {b.checkInDate ?? "—"} 入住 · {b.checkOutDate ?? "—"} 退房
                     {b.address ? ` · ${b.address}` : ""}
                   </div>
-                  {b.notes ? <div className="mt-1 text-[11px] text-[#b5b3aa]">{b.notes}</div> : null}
+                  {b.notes ? <div className="mt-1 text-[11px] text-[#9aa199]">{b.notes}</div> : null}
                 </div>
                 <div className="flex gap-0.5">
                   <Button size="sm" variant="ghost" onClick={() => openEdit(b)}>

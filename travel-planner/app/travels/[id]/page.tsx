@@ -11,10 +11,11 @@ import {
   ArrowRight,
   AlertCircle,
   Sparkles,
+  MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/client";
-import { Badge, Card, Progress, SectionTitle, Spinner } from "@/components/ui";
+import { Badge, Card, PageHeader, Progress, SectionTitle, Spinner, StatCard } from "@/components/ui";
 import { formatDateCN, weekdayCN } from "@/lib/utils";
 import { paceLabel } from "@/lib/constants";
 import type { OverviewData } from "@/lib/types";
@@ -50,12 +51,18 @@ export default function OverviewPage() {
 
   return (
     <div>
-      <SectionTitle
+      <PageHeader
+        eyebrow={
+          <>
+            <MapPin size={12} />
+            旅行工作台
+          </>
+        }
         title={travel.name}
-        desc={`${travel.destination} · ${formatDateCN(travel.startDate)} — ${formatDateCN(
+        description={`${travel.destination} · ${formatDateCN(travel.startDate)} — ${formatDateCN(
           travel.endDate
         )} · ${travel.travelerCount} 人`}
-        right={
+        actions={
           data.hasActiveItinerary ? (
             <Badge tone="ok">已有正式行程</Badge>
           ) : (
@@ -65,23 +72,11 @@ export default function OverviewPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {statCards.map((s) => {
-          const Icon = s.icon;
-          return (
-            <Link key={s.label} href={s.href}>
-              <Card className="p-4 transition hover:border-[#cfd9e4]">
-                <div className="flex items-center gap-1.5 text-[11px] text-muted">
-                  <Icon size={12} />
-                  {s.label}
-                </div>
-                <div className="mt-2 flex items-baseline gap-1">
-                  <span className="text-[22px] font-medium leading-none">{s.value}</span>
-                  <span className="text-[11px] text-muted">{s.unit}</span>
-                </div>
-              </Card>
-            </Link>
-          );
-        })}
+        {statCards.map((s) => (
+          <Link key={s.label} href={s.href} className="block">
+            <StatCard label={s.label} value={s.value} unit={s.unit} icon={<s.icon size={16} />} />
+          </Link>
+        ))}
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -98,7 +93,7 @@ export default function OverviewPage() {
                   className={
                     s.done
                       ? "flex h-4 w-4 items-center justify-center rounded-full bg-okSoft text-[9px] text-ok"
-                      : "flex h-4 w-4 items-center justify-center rounded-full bg-[#f1efe8] text-[9px] text-muted"
+                      : "flex h-4 w-4 items-center justify-center rounded-full bg-[#f0f0ec] text-[9px] text-muted"
                   }
                 >
                   {s.done ? "✓" : i + 1}
@@ -124,19 +119,19 @@ export default function OverviewPage() {
                 <span className="w-[76px] shrink-0 text-muted">
                   {formatDateCN(d.date)} {weekdayCN(d.date)}
                 </span>
-                <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#eeece5]">
+                <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#edefe9]">
                   <div
                     className={
                       d.score >= 100
                         ? "h-full bg-ok"
                         : d.score > 0
-                          ? "h-full bg-[#ef9f27]"
+                          ? "h-full bg-[#d98324]"
                           : "h-full bg-transparent"
                     }
                     style={{ width: `${d.score}%` }}
                   />
                 </div>
-                <span className="w-8 shrink-0 text-right text-[#b5b3aa]">{d.score}</span>
+                <span className="w-8 shrink-0 text-right text-[#9aa199]">{d.score}</span>
               </div>
             ))}
           </div>
@@ -178,7 +173,7 @@ export default function OverviewPage() {
       </div>
 
       {stats.unscheduledWants > 0 ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#f0dcc0] bg-warnSoft px-4 py-3 text-[12px] text-warn">
+        <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#ecd8b4] bg-warnSoft px-4 py-3 text-[12px] text-warn">
           <AlertCircle size={14} className="mt-0.5 shrink-0" />
           <span>
             还有 {stats.unscheduledWants} 个「想去」的资源没有安排进行程。
@@ -201,7 +196,7 @@ export default function OverviewPage() {
             const Icon = q.icon;
             return (
               <Link key={q.label} href={q.href}>
-                <Card className="group flex h-full items-start gap-3 p-4 transition hover:border-[#cfd9e4]">
+                <Card className="group flex h-full items-start gap-3 p-4 transition hover:border-[#cfdcd3]">
                   <div className="rounded-lg bg-accentSoft p-2 text-accent">
                     <Icon size={15} />
                   </div>
@@ -210,7 +205,7 @@ export default function OverviewPage() {
                       {q.label}
                       <ArrowRight
                         size={12}
-                        className="text-[#c4c1b8] transition group-hover:translate-x-0.5 group-hover:text-accent"
+                        className="text-[#b6bcb3] transition group-hover:translate-x-0.5 group-hover:text-accent"
                       />
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-muted">{q.desc}</div>
@@ -228,7 +223,7 @@ export default function OverviewPage() {
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[11px] text-[#a8a69e]">{label}</div>
+      <div className="text-[11px] text-[#9aa199]">{label}</div>
       <div className="mt-0.5 text-[12px] text-ink">{value}</div>
     </div>
   );

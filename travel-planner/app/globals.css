@@ -5,6 +5,16 @@
 :root {
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system,
     "Segoe UI", sans-serif;
+
+  /* 与 tailwind.config.ts 保持一致，供纯 CSS 使用 */
+  --ink: #161a17;
+  --muted: #6c736c;
+  --line: #e5e7e2;
+  --paper: #f7f7f4;
+  --surface: #ffffff;
+  --accent: #14664b;
+  --accent-soft: #e8f3ec;
+  --rail: #131a16;
 }
 
 html,
@@ -13,11 +23,17 @@ body {
 }
 
 body {
-  background: #fbfaf7;
-  color: #1c1c1a;
+  background:
+    radial-gradient(1100px 520px at 12% -12%, rgba(20, 102, 75, 0.06), transparent 62%),
+    radial-gradient(900px 480px at 92% -8%, rgba(217, 152, 60, 0.06), transparent 60%),
+    var(--paper);
+  background-attachment: fixed;
+  color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  font-size: 14px;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 * {
@@ -25,19 +41,25 @@ body {
 }
 
 ::selection {
-  background: #cfe3f7;
+  background: #cfe6da;
 }
 
 input,
 textarea,
-select {
+select,
+button {
   font-family: inherit;
-  font-size: 14px;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #a8a69e;
+  color: #a6ada4;
+}
+
+/* 键盘可达性：鼠标点击不出现，键盘 Tab 才出现 */
+:focus-visible {
+  outline: 2px solid rgba(20, 102, 75, 0.45);
+  outline-offset: 2px;
 }
 
 .scroll-thin::-webkit-scrollbar {
@@ -45,41 +67,61 @@ textarea::placeholder {
   height: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #dedbd2;
+  background: #d8dcd6;
   border-radius: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: #c4cabf;
 }
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.fade-up {
+  animation: fade-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-.fade-up {
-  animation: fade-up 0.18s ease-out;
+
+/* 卡片悬浮：只在可点击卡片上叠加，静态卡片保持安静 */
+.card-lift {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 10px 26px -14px rgba(22, 26, 23, 0.22),
+    0 2px 6px rgba(22, 26, 23, 0.04);
+  border-color: #cfdcd3;
 }
 
-.card-shadow {
-  box-shadow: 0 1px 2px rgba(28, 28, 26, 0.04);
+/* 标题字距：中文大标题收紧一点更精神 */
+.tracking-display {
+  letter-spacing: -0.015em;
 }
 
 /* 窄窗口兜底提示（PRD 9.3）：默认隐藏，<1024 出现 */
 .narrow-hint {
   display: none;
   padding: 8px 16px;
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 20px;
   text-align: center;
-  color: #8a6a2f;
-  background: #fdf6e3;
-  border-bottom: 1px solid #f0e3c7;
+  color: #8a5a12;
+  background: #fbf0dc;
+  border-bottom: 1px solid #ecd8b4;
 }
 
 @media (max-width: 1023px) {

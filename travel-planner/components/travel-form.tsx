@@ -189,8 +189,8 @@ export function TravelForm({
                 className={cn(
                   "rounded-lg border px-2.5 py-1.5 text-[12px] transition",
                   active
-                    ? "border-[#9dc0e2] bg-accentSoft text-accent"
-                    : "border-line bg-white text-muted hover:border-[#d8d5cc]"
+                    ? "border-[#8fc4ab] bg-accentSoft text-accent"
+                    : "border-line bg-white text-muted hover:border-[#d3d8d1]"
                 )}
               >
                 {p}
@@ -209,7 +209,7 @@ export function TravelForm({
       </Field>
 
       {error ? (
-        <div className="rounded-lg border border-[#f0c4c4] bg-dangerSoft px-3 py-2 text-[12px] text-danger">
+        <div className="rounded-lg border border-[#efc7c3] bg-dangerSoft px-3 py-2 text-[12px] text-danger">
           {error}
         </div>
       ) : null}

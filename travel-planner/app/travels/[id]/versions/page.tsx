@@ -186,7 +186,7 @@ export default function VersionsPage() {
             return (
               <Card
                 key={v.id}
-                className={cn("flex items-center gap-3 p-4", checked ? "border-[#9dc0e2]" : "")}
+                className={cn("flex items-center gap-3 p-4", checked ? "border-[#8fc4ab]" : "")}
               >
                 <input
                   type="checkbox"
@@ -200,9 +200,9 @@ export default function VersionsPage() {
                           : [...s, v.id]
                     )
                   }
-                  className="h-3.5 w-3.5 accent-[#185fa5]"
+                  className="h-3.5 w-3.5 accent-[#14664b]"
                 />
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f4f2ec] text-[12px] font-medium text-muted">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f3f3ef] text-[12px] font-medium text-muted">
                   v{v.versionNumber}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -236,7 +236,7 @@ export default function VersionsPage() {
       )}
 
       {detail ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1c1a]/30 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#161a17]/30 p-4">
           <div className="fade-up max-h-[80vh] w-full max-w-[720px] overflow-hidden rounded-2xl border border-line bg-white">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
               <div>
@@ -269,7 +269,7 @@ export default function VersionsPage() {
                         .map((a) => (
                           <div
                             key={a.id}
-                            className="flex items-center gap-2 rounded-md bg-[#faf8f3] px-2.5 py-1.5 text-[12px]"
+                            className="flex items-center gap-2 rounded-md bg-[#fafaf6] px-2.5 py-1.5 text-[12px]"
                           >
                             <span className="w-[80px] shrink-0 text-[11px] tabular-nums text-muted">
                               {a.startTime ?? "—"}
@@ -294,7 +294,7 @@ export default function VersionsPage() {
       ) : null}
 
       {compare ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1c1a]/30 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#161a17]/30 p-4">
           <div className="fade-up max-h-[80vh] w-full max-w-[680px] overflow-hidden rounded-2xl border border-line bg-white">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
               <div className="text-[14px] font-medium">

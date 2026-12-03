@@ -13,6 +13,7 @@ import {
   TrainFront,
   History,
   ArrowLeft,
+  MapPin,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn, formatDateCN } from "@/lib/utils";
@@ -45,29 +46,40 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-[228px] shrink-0 flex-col border-r border-line bg-[#f7f5f0]">
+      <aside className="sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-rail text-railText">
         <div className="px-4 pb-4 pt-5">
           <Link
             href="/"
-            className="mb-4 inline-flex items-center gap-1 text-[11px] text-muted hover:text-ink"
+            className="mb-5 inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-[12px] text-[#8f9c94] transition hover:text-white"
           >
-            <ArrowLeft size={12} />
+            <ArrowLeft size={13} />
             我的旅行
           </Link>
-          <div className="text-[14px] font-medium leading-5">
-            {travel?.name ?? "载入中…"}
-          </div>
-          {travel ? (
-            <div className="mt-1 text-[11px] leading-4 text-muted">
-              {travel.destination}
-              <br />
-              {formatDateCN(travel.startDate)} — {formatDateCN(travel.endDate)} ·{" "}
-              {travel.travelerCount} 人
+
+          <div className="rounded-xl bg-white/[0.06] p-3">
+            <div className="truncate text-[15px] font-medium leading-6 text-white">
+              {travel?.name ?? "载入中…"}
             </div>
-          ) : null}
+            {travel ? (
+              <>
+                <div className="mt-1 flex items-center gap-1 text-[12px] leading-5 text-[#9aa79f]">
+                  <MapPin size={11} className="shrink-0" />
+                  <span className="truncate">{travel.destination}</span>
+                </div>
+                <div className="mt-0.5 text-[12px] leading-5 text-[#8f9c94]">
+                  {formatDateCN(travel.startDate)} — {formatDateCN(travel.endDate)} ·{" "}
+                  {travel.travelerCount} 人
+                </div>
+              </>
+            ) : null}
+          </div>
         </div>
 
-        <nav className="flex-1 space-y-0.5 px-2">
+        <div className="px-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[#6f7d75]">
+          工作台
+        </div>
+
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-3 scroll-thin">
           {NAV.map((item) => {
             const href = `${base}${item.href}`;
             const active =
@@ -80,20 +92,26 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
                 key={item.href}
                 href={href}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition",
+                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] transition",
                   active
-                    ? "bg-white font-medium text-ink shadow-sm"
-                    : "text-muted hover:bg-white/70 hover:text-ink"
+                    ? "bg-railActive font-medium text-white"
+                    : "text-[#a6b3ab] hover:bg-railHover hover:text-white"
                 )}
               >
-                <Icon size={15} className={active ? "text-accent" : "text-[#a8a69e]"} />
+                {active ? (
+                  <span className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-[#57c39a]" />
+                ) : null}
+                <Icon
+                  size={15}
+                  className={active ? "text-[#57c39a]" : "text-[#7d8b83] group-hover:text-white"}
+                />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="px-4 py-4 text-[10px] leading-4 text-[#b5b3aa]">
+        <div className="border-t border-white/[0.07] px-4 py-4 text-[11px] leading-5 text-[#6f7d75]">
           所有模块都可以自由切换，
           <br />
           不必按顺序完成。
@@ -101,7 +119,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
       </aside>
 
       <div className="min-w-0 flex-1">
-        <div className="mx-auto max-w-[1120px] px-7 py-8">{children}</div>
+        <div className="mx-auto max-w-[1160px] px-8 py-9">{children}</div>
       </div>
     </div>
   );

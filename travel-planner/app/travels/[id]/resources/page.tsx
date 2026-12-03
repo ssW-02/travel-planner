@@ -220,7 +220,7 @@ export default function ResourcesPage() {
       />
 
       {duplicates.length > 0 ? (
-        <div className="mb-4 rounded-xl border border-[#f0dcc0] bg-warnSoft px-4 py-3">
+        <div className="mb-4 rounded-xl border border-[#ecd8b4] bg-warnSoft px-4 py-3">
           <div className="flex items-start gap-2 text-[12px] text-warn">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             <div className="flex-1">
@@ -275,7 +275,7 @@ export default function ResourcesPage() {
             ))}
           </Select>
           <div className="relative">
-            <Search size={13} className="absolute left-2.5 top-2.5 text-[#b5b3aa]" />
+            <Search size={13} className="absolute left-2.5 top-2.5 text-[#9aa199]" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -312,7 +312,7 @@ export default function ResourcesPage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <Layers size={12} className="shrink-0 text-[#b5b3aa]" />
+                    <Layers size={12} className="shrink-0 text-[#9aa199]" />
                     <h3 className="truncate text-[14px] font-medium">{r.name}</h3>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
@@ -346,19 +346,19 @@ export default function ResourcesPage() {
               ) : null}
 
               {r.description ? (
-                <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-[#55534e]">
+                <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-[#4b524c]">
                   {r.description}
                 </p>
               ) : null}
 
               {r.recommendationReason ? (
-                <p className="mt-1.5 rounded-md bg-[#f9f7f2] px-2 py-1 text-[11px] leading-5 text-muted">
+                <p className="mt-1.5 rounded-md bg-[#f8f8f5] px-2 py-1 text-[11px] leading-5 text-muted">
                   推荐：{r.recommendationReason}
                 </p>
               ) : null}
 
               <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-2.5">
-                <div className="flex rounded-md bg-[#f4f2ec] p-0.5">
+                <div className="flex rounded-md bg-[#f3f3ef] p-0.5">
                   {USER_STATUSES.map((s) => (
                     <button
                       key={s.value}
@@ -387,14 +387,14 @@ export default function ResourcesPage() {
                     {r.sourceLinks.length} 个来源
                   </span>
                 ) : (
-                  <span className="ml-auto text-[11px] text-[#b5b3aa]">手动添加</span>
+                  <span className="ml-auto text-[11px] text-[#9aa199]">手动添加</span>
                 )}
               </div>
 
               {r.sourceLinks.length > 0 ? (
                 <div className="mt-1.5 space-y-1">
                   {r.sourceLinks.slice(0, 2).map((s) => (
-                    <div key={s.sourceId} className="truncate text-[10px] text-[#b5b3aa]">
+                    <div key={s.sourceId} className="truncate text-[10px] text-[#9aa199]">
                       来源：{s.title}
                       {s.quote ? ` · “${s.quote.slice(0, 24)}…”` : ""}
                     </div>
@@ -510,14 +510,14 @@ export default function ResourcesPage() {
               key={r.id}
               className={cn(
                 "flex cursor-pointer items-start gap-2 rounded-lg border px-3 py-2",
-                mergePrimary === r.id ? "border-[#9dc0e2] bg-accentSoft" : "border-line"
+                mergePrimary === r.id ? "border-[#8fc4ab] bg-accentSoft" : "border-line"
               )}
             >
               <input
                 type="radio"
                 checked={mergePrimary === r.id}
                 onChange={() => setMergePrimary(r.id)}
-                className="mt-1 accent-[#185fa5]"
+                className="mt-1 accent-[#14664b]"
               />
               <div className="min-w-0">
                 <div className="text-[13px] font-medium">{r.name}</div>

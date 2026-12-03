@@ -7,7 +7,7 @@ import { Plus, MapPin, Users, CalendarDays, Trash2, Plane } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/client";
 import { formatDateCN, weekdayCN } from "@/lib/utils";
-import { Button, Card, Empty, ConfirmDialog, Spinner } from "@/components/ui";
+import { Button, Card, Empty, ConfirmDialog, PageHeader, Spinner } from "@/components/ui";
 import type { TravelItem } from "@/lib/types";
 
 export default function HomePage() {
@@ -46,24 +46,24 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto max-w-[1080px] px-6 py-12">
-      <header className="mb-9 flex items-end justify-between">
-        <div>
-          <div className="mb-2 flex items-center gap-2 text-[12px] text-muted">
-            <Plane size={13} />
+      <PageHeader
+        eyebrow={
+          <>
+            <Plane size={12} />
             本地旅行计划工作台
-          </div>
-          <h1 className="text-[26px] font-medium tracking-tight">我的旅行</h1>
-          <p className="mt-1.5 text-[13px] text-muted">
-            把零散的攻略整理成一份可以持续修改、维护和更新的计划。
-          </p>
-        </div>
-        <Link href="/travels/new">
-          <Button variant="primary">
-            <Plus size={15} />
-            创建旅行
-          </Button>
-        </Link>
-      </header>
+          </>
+        }
+        title="我的旅行"
+        description="把零散的攻略整理成一份可以持续修改、维护和更新的计划。"
+        actions={
+          <Link href="/travels/new">
+            <Button variant="primary">
+              <Plus size={15} />
+              创建旅行
+            </Button>
+          </Link>
+        }
+      />
 
       {travels === null ? (
         <Spinner label="正在读取旅行…" />
@@ -85,12 +85,12 @@ export default function HomePage() {
           {travels.map((t) => (
             <Card
               key={t.id}
-              className="group relative cursor-pointer p-5 transition hover:border-[#cfd9e4] hover:shadow-sm"
+              className="group relative cursor-pointer p-5 transition hover:border-[#cfdcd3] hover:shadow-sm"
             >
               <Link href={`/travels/${t.id}`} className="block">
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="text-[15px] font-medium leading-6">{t.name}</h2>
-                  <span className="shrink-0 rounded-md bg-[#f1efe8] px-1.5 py-0.5 text-[11px] text-muted">
+                  <span className="shrink-0 rounded-md bg-[#f0f0ec] px-1.5 py-0.5 text-[11px] text-muted">
                     {t.days} 天
                   </span>
                 </div>
@@ -102,7 +102,7 @@ export default function HomePage() {
                   <div className="flex items-center gap-1.5">
                     <CalendarDays size={12} />
                     {formatDateCN(t.startDate)} — {formatDateCN(t.endDate)}
-                    <span className="text-[#bdbab1]">· {weekdayCN(t.startDate)}</span>
+                    <span className="text-[#b6bcb3]">· {weekdayCN(t.startDate)}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Users size={12} />
@@ -111,12 +111,12 @@ export default function HomePage() {
                 </div>
                 <div className="mt-4 flex items-center gap-3 border-t border-line pt-3 text-[11px] text-muted">
                   <span>{t.sourceCount ?? 0} 份资料</span>
-                  <span className="text-[#dcd9d0]">|</span>
+                  <span className="text-[#d8dcd6]">|</span>
                   <span>{t.resourceCount ?? 0} 个资源</span>
                   {t.hasActiveItinerary ? (
                     <span className="ml-auto rounded bg-okSoft px-1.5 py-0.5 text-ok">已有行程</span>
                   ) : (
-                    <span className="ml-auto rounded bg-[#f1efe8] px-1.5 py-0.5">未生成行程</span>
+                    <span className="ml-auto rounded bg-[#f0f0ec] px-1.5 py-0.5">未生成行程</span>
                   )}
                 </div>
               </Link>

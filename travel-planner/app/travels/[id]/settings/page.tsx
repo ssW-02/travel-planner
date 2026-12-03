@@ -107,7 +107,7 @@ export default function SettingsPage() {
           </>
         }
       >
-        <div className="flex gap-2 rounded-lg border border-[#f0dcc0] bg-warnSoft px-3 py-2 text-[12px] text-warn">
+        <div className="flex gap-2 rounded-lg border border-[#ecd8b4] bg-warnSoft px-3 py-2 text-[12px] text-warn">
           <AlertTriangle size={14} className="mt-0.5 shrink-0" />
           <div>
             本次修改了

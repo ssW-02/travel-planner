@@ -192,8 +192,8 @@ export default function ReviewPage() {
                 key={index}
                 className={
                   selected.has(index)
-                    ? "border-[#cfd9e4] p-4"
-                    : "border-line bg-[#fcfbf8] p-4 opacity-80"
+                    ? "border-[#cfdcd3] p-4"
+                    : "border-line bg-[#fcfcfa] p-4 opacity-80"
                 }
               >
                 <div className="flex items-start gap-3">
@@ -201,7 +201,7 @@ export default function ReviewPage() {
                     type="checkbox"
                     checked={selected.has(index)}
                     onChange={() => toggle(index)}
-                    className="mt-2.5 h-4 w-4 accent-[#185fa5]"
+                    className="mt-2.5 h-4 w-4 accent-[#14664b]"
                   />
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex gap-2">
@@ -247,7 +247,7 @@ export default function ReviewPage() {
                       value={item.description ?? ""}
                       onChange={(e) => patchItem(index, { description: e.target.value || null })}
                       placeholder="描述"
-                      className="min-h-[56px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[12px] leading-5 outline-none focus:border-[#9dc0e2]"
+                      className="min-h-[56px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[12px] leading-5 outline-none focus:border-[#8fc4ab]"
                     />
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -259,12 +259,12 @@ export default function ReviewPage() {
                         placeholder="推荐理由（可留空）"
                       />
                       {item.quote ? (
-                        <div className="flex items-start gap-1.5 rounded-lg bg-[#f7f5f0] px-2 py-1.5 text-[11px] leading-5 text-muted">
+                        <div className="flex items-start gap-1.5 rounded-lg bg-[#f7f7f3] px-2 py-1.5 text-[11px] leading-5 text-muted">
                           <Quote size={11} className="mt-1 shrink-0" />
                           <span className="line-clamp-2">{item.quote}</span>
                         </div>
                       ) : (
-                        <div className="rounded-lg border border-dashed border-line px-2 py-1.5 text-[11px] text-[#b5b3aa]">
+                        <div className="rounded-lg border border-dashed border-line px-2 py-1.5 text-[11px] text-[#9aa199]">
                           无原文出处
                         </div>
                       )}
