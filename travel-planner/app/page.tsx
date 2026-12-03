@@ -17,7 +17,7 @@ import {
 import { toast } from "sonner";
 import { api } from "@/lib/client";
 import { formatDateCN, tripDays, weekdayCN } from "@/lib/utils";
-import { HomeSidebar } from "@/components/home-sidebar";
+import { HomeSidebar, UNGROUPED_ID } from "@/components/home-sidebar";
 import { GroupIcon, GroupIconPicker } from "@/components/group-icon";
 import {
   Badge,
@@ -34,7 +34,7 @@ import {
 } from "@/components/ui";
 import type { HomeData, HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
-const UNGROUPED = "__ungrouped__";
+const UNGROUPED = UNGROUPED_ID;
 
 function greetingOf(hour: number) {
   if (hour < 5) return "夜深了";
@@ -201,6 +201,7 @@ export default function HomePage() {
     <div className="flex min-h-screen">
       <HomeSidebar
         groups={groups}
+        travels={travels}
         totalCount={travels.length}
         ungroupedCount={ungrouped.length}
         selectedGroupId={selected}
