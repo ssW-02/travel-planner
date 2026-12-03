@@ -2,9 +2,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { nanoid } from "nanoid";
 import { Errors } from "@/lib/errors";
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/upload-limits";
 
-export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+export { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES };
 export const MAX_TEXT_LENGTH = 50000;
 
 const EXT_BY_MIME: Record<string, string> = {

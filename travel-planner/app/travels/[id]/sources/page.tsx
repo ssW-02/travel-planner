@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   Image as ImageIcon,
   Type,
   Link2,
-  UploadCloud,
   Trash2,
   RefreshCw,
   ScanText,
@@ -28,6 +27,8 @@ import {
   Spinner,
   Textarea,
 } from "@/components/ui";
+import { UploadZone, type UploadProgress } from "@/components/upload-zone";
+import { planUploadBatch, summarizeUpload } from "@/lib/upload-limits";
 import { sourceStatusLabel } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { SourceItem } from "@/lib/types";
@@ -56,7 +57,7 @@ export default function SourcesPage() {
   const [extractingId, setExtractingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<SourceItem | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploadProgress, setUploadProgress] = useState<UploadProgress | null>(null);
 
   async function load() {
     try {
@@ -71,20 +72,49 @@ export default function SourcesPage() {
     void load();
   }, [params.id]);
 
-  async function uploadImage(file: File) {
-    setBusy(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      await api.post(`/api/travels/${params.id}/sources`, fd);
-      toast.success("图片已导入，可以开始识别");
-      if (fileRef.current) fileRef.current.value = "";
-      await load();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "上传失败");
-    } finally {
-      setBusy(false);
+  /**
+   * 批量上传：先在本地过滤掉格式不对/超大/重复的文件，
+   * 再串行逐张上传（串行是为了进度可读、避免同时打爆本地服务）。
+   * 单张失败不影响后面的图片。
+   */
+  async function uploadImages(files: File[]) {
+    const { accepted, rejected } = planUploadBatch(files);
+
+    if (rejected.length > 0) {
+      toast.warning(`已跳过 ${rejected.length} 个文件：${rejected[0].reason}`, {
+        duration: 4000,
+      });
     }
+    if (accepted.length === 0) return;
+
+    setBusy(true);
+    setUploadProgress({ done: 0, total: accepted.length });
+    const failures: Array<{ name: string; reason: string }> = [];
+
+    for (let i = 0; i < accepted.length; i++) {
+      const file = accepted[i];
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        await api.post(`/api/travels/${params.id}/sources`, fd);
+      } catch (e) {
+        failures.push({
+          name: file.name,
+          reason: e instanceof Error ? e.message : "上传失败",
+        });
+      }
+      setUploadProgress({ done: i + 1, total: accepted.length });
+    }
+
+    setBusy(false);
+    setUploadProgress(null);
+
+    const result = summarizeUpload(accepted.length, failures);
+    if (result.tone === "success") toast.success(result.message);
+    else if (result.tone === "warn") toast.warning(result.message, { duration: 4000 });
+    else toast.error(result.message);
+
+    await load();
   }
 
   async function importText() {
@@ -182,38 +212,17 @@ export default function SourcesPage() {
         </div>
 
         {tab === "image" ? (
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const f = e.dataTransfer.files?.[0];
-              if (f) void uploadImage(f);
-            }}
-            className="rounded-xl border border-dashed border-[#d8dcd6] bg-[#fcfcfa] px-6 py-9 text-center"
-          >
-            <UploadCloud className="mx-auto mb-2 text-[#9aa199]" size={22} />
-            <p className="text-[13px]">拖拽图片到这里，或点击选择</p>
-            <p className="mt-1 text-[11px] text-muted">
-              支持 JPG / PNG / WebP，单张不超过 10MB。攻略截图、社交媒体截图都可以。
-            </p>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void uploadImage(f);
-              }}
+          <div>
+            <UploadZone
+              busy={busy}
+              progress={uploadProgress}
+              onFiles={(files) => void uploadImages(files)}
             />
-            <Button
-              className="mt-3"
-              variant="primary"
-              loading={busy}
-              onClick={() => fileRef.current?.click()}
-            >
-              选择图片
-            </Button>
+            {(sources?.length ?? 0) > 0 ? (
+              <p className="mt-2 text-[12px] text-muted">
+                已导入 {sources?.length} 份资料。图片多时建议分批导入，识别更快。
+              </p>
+            ) : null}
           </div>
         ) : null}
 
