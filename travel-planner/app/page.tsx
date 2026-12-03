@@ -11,13 +11,13 @@ import {
   Plus,
   Trash2,
   Users,
-  Compass,
-  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/client";
 import { formatDateCN, tripDays, weekdayCN } from "@/lib/utils";
+import { summarizeTravels, filterTravelsForGroup } from "@/lib/home-summary";
 import { HomeSidebar, UNGROUPED_ID } from "@/components/home-sidebar";
+import { HomeSummaryCards } from "@/components/home-summary-cards";
 import { GroupIcon, GroupIconPicker } from "@/components/group-icon";
 import {
   Badge,
@@ -30,7 +30,6 @@ import {
   Modal,
   PageHeader,
   Spinner,
-  StatCard,
 } from "@/components/ui";
 import type { HomeData, HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
@@ -86,18 +85,18 @@ export default function HomePage() {
   const travels = data?.travels ?? [];
   const ungrouped = useMemo(() => travels.filter((t) => !t.groupId), [travels]);
 
-  const visible = useMemo(() => {
-    if (selected === null) return travels;
-    if (selected === UNGROUPED) return ungrouped;
-    return travels.filter((t) => t.groupId === selected);
-  }, [travels, ungrouped, selected]);
+  const visible = useMemo(
+    () => filterTravelsForGroup(travels, selected),
+    [travels, selected]
+  );
 
   const now = new Date();
   const dateLabel = `${now.getMonth() + 1} 月 ${now.getDate()} 日 · ${weekdayCN(
     todayISO(now)
   )}`;
 
-  const plannedCount = travels.filter((t) => t.hasActiveItinerary).length;
+  // 汇总跟着当前视角走：看全部就是全局，看分组就是这一组
+  const summary = summarizeTravels(visible);
 
   function openCreateGroup() {
     setGroupName("");
@@ -245,35 +244,11 @@ export default function HomePage() {
             <Spinner label="正在读取旅行…" />
           ) : (
             <>
-              <div className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <StatCard
-                  label="旅行总数"
-                  value={travels.length}
-                  unit="个"
-                  icon={<Compass size={16} />}
-                />
-                <StatCard
-                  label="已有行程"
-                  value={plannedCount}
-                  unit="个"
-                  tone="ok"
-                  icon={<CalendarDays size={16} />}
-                />
-                <StatCard
-                  label="分组"
-                  value={groups.length}
-                  unit="组"
-                  tone="warn"
-                  icon={<FolderInput size={16} />}
-                />
-                <StatCard
-                  label="待规划"
-                  value={travels.length - plannedCount}
-                  unit="个"
-                  tone="muted"
-                  icon={<Sparkles size={16} />}
-                />
-              </div>
+              <HomeSummaryCards
+                summary={summary}
+                groupCount={groups.length}
+                showGroupCard={selected === null}
+              />
 
               {visible.length === 0 ? (
                 <Empty
@@ -458,14 +433,22 @@ function GroupSection({
   onDeleteTravel: (t: HomeTravelItem) => void;
   onMoveTravel: (t: HomeTravelItem) => void;
 }) {
+  const summary = summarizeTravels(items);
   return (
     <section>
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accentSoft text-accent">
           <GroupIcon name={group.icon} size={14} />
         </span>
         <h2 className="text-[18px] font-semibold tracking-display text-ink">{group.name}</h2>
-        <span className="text-[15px] text-faint">{items.length} 个旅行</span>
+        {/* 每组自己的汇总：只有这一组的数，且不含「分组」项 */}
+        <span className="flex items-center gap-2 text-[14px] text-faint">
+          <span>{summary.total} 个旅行</span>
+          <span className="text-[#dde1da]">|</span>
+          <span className="text-ok">{summary.planned} 个已有行程</span>
+          <span className="text-[#dde1da]">|</span>
+          <span>{summary.pending} 个待规划</span>
+        </span>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((t) => (

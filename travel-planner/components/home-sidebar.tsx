@@ -14,11 +14,12 @@ import {
   Sparkles,
 } from "lucide-react";
 import { cn, formatDateCN } from "@/lib/utils";
+import { UNGROUPED_GROUP_ID } from "@/lib/home-summary";
 import { GroupIcon } from "@/components/group-icon";
 import { Button } from "@/components/ui";
 import type { HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
-export const UNGROUPED_ID = "__ungrouped__";
+export const UNGROUPED_ID = UNGROUPED_GROUP_ID;
 
 export type HomeSidebarProps = {
   groups: TravelGroupItem[];
