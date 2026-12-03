@@ -15,7 +15,8 @@ import { Loader2, X } from "lucide-react";
  */
 
 const toneMap: Record<string, string> = {
-  primary: "bg-ink text-white hover:bg-inkSoft active:bg-ink disabled:bg-ink/40",
+  primary:
+    "bg-ink text-white hover:bg-inkSoft active:bg-ink disabled:bg-line disabled:text-faint disabled:opacity-100",
   outline:
     "border border-lineStrong bg-surface text-ink hover:border-ink/30 hover:bg-surfaceAlt disabled:text-faint",
   ghost: "text-muted hover:bg-surfaceAlt hover:text-ink",

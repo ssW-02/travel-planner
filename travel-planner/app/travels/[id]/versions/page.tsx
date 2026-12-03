@@ -59,6 +59,26 @@ const TYPE_LABEL: Record<string, string> = {
   manual: "手动操作",
 };
 
+/** 快照时间：统一成中文日期 + 24 小时制，避免出现 2026/12/2 这类混用分隔符 */
+function formatStamp(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("zh-CN", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** 快照里的行程范围是 "2026-04-01 → 2026-04-05"，展示时跟其他页保持一致 */
+function formatRange(range: string): string {
+  const [start, end] = range.split(/[→~～—–]/).map((s) => s.trim());
+  if (!start || !end) return range;
+  return `${formatDateCN(start)} → ${formatDateCN(end)}`;
+}
+
 const TYPE_TONE: Record<string, "accent" | "ok" | "warn" | "muted"> = {
   initial: "ok",
   ai_regenerate: "accent",
@@ -215,9 +235,9 @@ export default function VersionsPage() {
                     {!v.readable ? <Badge tone="danger">快照损坏</Badge> : null}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-3 text-small text-muted">
-                    <span>{new Date(v.createdAt).toLocaleString("zh-CN")}</span>
+                    <span>{formatStamp(v.createdAt)}</span>
                     <span>{v.activityCount} 个项目</span>
-                    {v.travelRange ? <span>{v.travelRange}</span> : null}
+                    {v.travelRange ? <span>{formatRange(v.travelRange)}</span> : null}
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
