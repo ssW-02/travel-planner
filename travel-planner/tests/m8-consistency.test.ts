@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/db";
 import { checkConsistency, ISSUE_LABELS } from "@/lib/services/consistency";
+import { buildSnapshot } from "@/lib/services/version";
 import { resetDb, seedTravel } from "./helpers";
 
 /**
@@ -113,16 +114,17 @@ describe("M8 · 巡检：坏数据能定位到具体记录", () => {
         itineraryId: it.id,
         versionNumber: 2,
         snapshotData: JSON.stringify({ noDays: true }),
-        changeDescription: "缺 days",
+        changeDescription: "缺结构",
         changeType: "manual",
       },
     });
+    // 正常版本必须用真实快照结构，不能手写一个假结构充数
     const good = await prisma.planVersion.create({
       data: {
         travelId: t.id,
         itineraryId: it.id,
         versionNumber: 3,
-        snapshotData: JSON.stringify({ days: [], travel: { id: t.id } }),
+        snapshotData: JSON.stringify(await buildSnapshot(t.id, it.id)),
         changeDescription: "正常",
         changeType: "manual",
       },

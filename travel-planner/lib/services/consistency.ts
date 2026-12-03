@@ -84,6 +84,31 @@ async function checkMultipleActiveItineraries(): Promise<ConsistencyIssue[]> {
   }));
 }
 
+/**
+ * 快照是否可读：必须能解析成对象，且具备 travel / itinerary / activities 三段。
+ * 这里刻意跟 buildSnapshot 的实际结构对齐——早前按 days 判断，
+ * 把所有健康快照都误报成「已损坏」。
+ */
+export function isSnapshotReadable(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return false;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+  const snap = parsed as {
+    travel?: { id?: unknown };
+    itinerary?: { id?: unknown };
+    activities?: unknown;
+  };
+  const hasTravel = !!snap.travel && typeof snap.travel === "object" && typeof snap.travel.id === "string";
+  const hasItinerary =
+    !!snap.itinerary && typeof snap.itinerary === "object" && typeof snap.itinerary.id === "string";
+  return hasTravel && hasItinerary && Array.isArray(snap.activities);
+}
+
 /** 版本快照无法解析 */
 async function checkUnparseableVersions(): Promise<ConsistencyIssue[]> {
   const versions = await prisma.planVersion.findMany({
@@ -91,15 +116,7 @@ async function checkUnparseableVersions(): Promise<ConsistencyIssue[]> {
   });
   const issues: ConsistencyIssue[] = [];
   for (const v of versions) {
-    let broken = false;
-    try {
-      const parsed = JSON.parse(v.snapshotData);
-      if (!parsed || typeof parsed !== "object") broken = true;
-      else if (!Array.isArray((parsed as { days?: unknown }).days)) broken = true;
-    } catch {
-      broken = true;
-    }
-    if (broken) {
+    if (!isSnapshotReadable(v.snapshotData)) {
       issues.push({
         code: "unparseable_version",
         severity: "error",
