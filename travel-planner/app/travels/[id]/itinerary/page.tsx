@@ -56,19 +56,15 @@ import {
   categoryLabel,
 } from "@/lib/constants";
 import { cn, formatDateCN, formatDuration, weekdayCN } from "@/lib/utils";
+import {
+  emptyActivityDraft,
+  linkResource,
+  type ActivityDraft,
+  type ResourceLite,
+} from "@/lib/activity-draft";
 import type { ActivityItem, BookingItem, ItineraryView, ResourceItem } from "@/lib/types";
 
-const emptyDraft = {
-  title: "",
-  category: "attraction",
-  travelDate: "",
-  startTime: "",
-  endTime: "",
-  address: "",
-  notes: "",
-  status: "pending",
-  resourceId: "",
-};
+const emptyDraft: ActivityDraft = { ...emptyActivityDraft };
 
 export default function ItineraryPage() {
   const params = useParams<{ id: string }>();
@@ -175,6 +171,20 @@ export default function ItineraryPage() {
 
   function set<K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) {
     setDraft((d) => ({ ...d, [key]: value }));
+    setDirty(true);
+  }
+
+  function resourceLite(id: string): ResourceLite | null {
+    const r = resources.find((x) => x.id === id);
+    if (!r) return null;
+    return { id: r.id, name: r.name, category: r.category, address: r.address };
+  }
+
+  /** 选中关联资源时自动带出名称、类型、地址；用户手写的名称不会被覆盖 */
+  function chooseResource(id: string) {
+    const next = resourceLite(id);
+    const prev = draft.resourceId ? resourceLite(draft.resourceId) : null;
+    setDraft((d) => linkResource(d, next, prev));
     setDirty(true);
   }
 
@@ -555,7 +565,7 @@ export default function ItineraryPage() {
                   <Field label="关联资源">
                     <Select
                       value={draft.resourceId}
-                      onChange={(e) => set("resourceId", e.target.value)}
+                      onChange={(e) => chooseResource(e.target.value)}
                     >
                       <option value="">不关联</option>
                       {resources.map((r) => (
@@ -564,6 +574,9 @@ export default function ItineraryPage() {
                         </option>
                       ))}
                     </Select>
+                    <span className="mt-1 block text-[12px] text-faint">
+                      选择后自动带出名称、类型与地址，仍可手动修改。
+                    </span>
                   </Field>
                   <Field label="备注">
                     <Textarea
@@ -672,7 +685,7 @@ export default function ItineraryPage() {
                   <Field label="关联资源（可选）">
                     <Select
                       value={draft.resourceId}
-                      onChange={(e) => set("resourceId", e.target.value)}
+                      onChange={(e) => chooseResource(e.target.value)}
                     >
                       <option value="">不关联</option>
                       {resources.map((r) => (
@@ -681,6 +694,9 @@ export default function ItineraryPage() {
                         </option>
                       ))}
                     </Select>
+                    <span className="mt-1 block text-[12px] text-faint">
+                      选中后名称、类型会自动填好，你不用再敲一遍。
+                    </span>
                   </Field>
                   <Field label="备注">
                     <Textarea
