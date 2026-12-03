@@ -291,6 +291,13 @@ export default function ItineraryPage() {
         });
         setSelectedDate(targetDate);
       } else if (overId !== id && currentDay) {
+        const dragged = currentDay.activities.find((a) => a.id === id);
+        const target = currentDay.activities.find((a) => a.id === overId);
+        // 填了时间的项目，顺序由时间决定；拖动改不了，直接说明白
+        if (dragged?.startTime || target?.startTime) {
+          toast.message("已填开始时间的项目按时间先后排列，改时间即可调整顺序");
+          return;
+        }
         const ids = currentDay.activities.map((a) => a.id);
         const from = ids.indexOf(id);
         const to = ids.indexOf(overId);
@@ -335,7 +342,7 @@ export default function ItineraryPage() {
     <div>
       <SectionTitle
         title="每日行程"
-        desc={`${view.itinerary.name} · 共 ${view.dates.length} 天。拖动左侧圆点可跨天移动项目。`}
+        desc={`${view.itinerary.name} · 共 ${view.dates.length} 天。填了开始时间的项目会按时间自动排列；未填时间的可拖动排序，拖动左侧圆点可跨天移动。`}
         right={
           <div className="flex items-center gap-2">
             <Badge tone={view.itinerary.status === "active" ? "ok" : "muted"}>

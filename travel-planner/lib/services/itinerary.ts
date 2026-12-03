@@ -7,15 +7,16 @@ import {
   timeToMinutes,
 } from "@/lib/utils";
 import { parseOrThrow, activityInputSchema } from "@/lib/validation";
+import { orderDayActivities, sortActivitiesByDateThenTime } from "@/lib/activity-order";
 import { getTravelOrThrow } from "./travel";
 
 export async function getActiveItinerary(travelId: string) {
-  return prisma.itinerary.findFirst({
+  const itinerary = await prisma.itinerary.findFirst({
     where: { travelId, status: "active" },
-    include: {
-      activities: { orderBy: [{ travelDate: "asc" }, { sortOrder: "asc" }] },
-    },
+    include: { activities: true },
   });
+  if (!itinerary) return null;
+  return { ...itinerary, activities: sortActivitiesByDateThenTime(itinerary.activities) };
 }
 
 /**
@@ -72,13 +73,10 @@ export async function activateItinerary(id: string) {
 export async function getItineraryOrThrow(id: string) {
   const itinerary = await prisma.itinerary.findUnique({
     where: { id },
-    include: {
-      activities: { orderBy: [{ travelDate: "asc" }, { sortOrder: "asc" }] },
-      travel: true,
-    },
+    include: { activities: true, travel: true },
   });
   if (!itinerary) throw Errors.notFound("行程");
-  return itinerary;
+  return { ...itinerary, activities: sortActivitiesByDateThenTime(itinerary.activities) };
 }
 
 export type DayWarning = {
@@ -205,7 +203,7 @@ export async function getItinerary(id: string) {
 
   const days = dates.map((date) => ({
     date,
-    activities: itinerary.activities.filter((a) => a.travelDate === date),
+    activities: orderDayActivities(itinerary.activities.filter((a) => a.travelDate === date)),
   }));
 
   return {
@@ -289,7 +287,11 @@ export async function createActivity(itineraryId: string, raw: unknown) {
   });
 
   if (input.resourceId) await markResourceScheduled(input.resourceId);
-  return activity;
+
+  // 插进来的项目可能比已有项目更早，落库后立刻按时间重排当天
+  await renumberDay(itineraryId, input.travelDate);
+  const saved = await prisma.activity.findUnique({ where: { id: activity.id } });
+  return saved ?? activity;
 }
 
 async function markResourceScheduled(resourceId: string) {
@@ -339,13 +341,16 @@ export async function updateActivity(id: string, raw: unknown) {
 
   const activity = await prisma.activity.update({ where: { id }, data });
 
-  if (patch.travelDate && patch.travelDate !== current.travelDate) {
-    await renumberDay(current.itineraryId, current.travelDate);
-    await renumberDay(current.itineraryId, patch.travelDate);
+  // 改了时间或换了日期，两天的顺序都可能变，各自重排一次
+  const timeTouched = patch.startTime !== undefined || patch.endTime !== undefined;
+  const dateChanged = !!patch.travelDate && patch.travelDate !== current.travelDate;
+  if (timeTouched || dateChanged) {
+    await renumberDay(current.itineraryId, nextDate);
+    if (dateChanged) await renumberDay(current.itineraryId, current.travelDate);
   }
   if (patch.resourceId) await markResourceScheduled(patch.resourceId);
 
-  return activity;
+  return (await prisma.activity.findUnique({ where: { id } })) ?? activity;
 }
 
 export async function deleteActivity(id: string) {
@@ -396,7 +401,7 @@ export async function moveActivity(
   const orderedIds = targetList.map((a) => a.id);
   orderedIds.splice(index, 0, id);
 
-  const result = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     await tx.activity.update({
       where: { id },
       data: { travelDate: input.travelDate },
@@ -407,29 +412,36 @@ export async function moveActivity(
         data: { sortOrder: i * 100 },
       });
     }
-    return tx.activity.findUnique({ where: { id } });
   });
 
   if (current.travelDate !== input.travelDate) {
     await renumberDay(current.itineraryId, current.travelDate);
   }
-  return result;
+  // 目标日再按时间收一次，避免拖进来的项目落在错误位置
+  await renumberDay(current.itineraryId, input.travelDate);
+  return prisma.activity.findUnique({ where: { id } });
 }
 
+/**
+ * 按「开始时间优先」重排当天并回写 sortOrder。
+ * 有时间的项目按时间走，没时间的留在末尾按原手动顺序，序号统一成 0/100/200…
+ */
 export async function renumberDay(itineraryId: string, travelDate: string) {
-  const list = await prisma.activity.findMany({
+  const rows = await prisma.activity.findMany({
     where: { itineraryId, travelDate },
-    orderBy: [{ sortOrder: "asc" }, { startTime: "asc" }],
+    orderBy: [{ sortOrder: "asc" }],
   });
-  for (let i = 0; i < list.length; i++) {
+  const ordered = orderDayActivities(rows);
+  for (let i = 0; i < ordered.length; i++) {
     const next = i * 100;
-    if (list[i].sortOrder !== next) {
+    if (ordered[i].sortOrder !== next) {
       await prisma.activity.update({
-        where: { id: list[i].id },
+        where: { id: ordered[i].id },
         data: { sortOrder: next },
       });
     }
   }
+  return ordered.map((a, i) => ({ id: a.id, sortOrder: i * 100 }));
 }
 
 /** 供 UI 展示「结束时间」建议（开始时间 + 时长） */
