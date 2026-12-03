@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/client";
 import { Badge, Card, PageHeader, Progress, SectionTitle, Spinner, StatCard } from "@/components/ui";
 import { formatDateCN, weekdayCN } from "@/lib/utils";
+import { formatAmount, splitBudget } from "@/lib/money";
 import { paceLabel } from "@/lib/constants";
 import type { OverviewData } from "@/lib/types";
 
@@ -154,7 +155,14 @@ export default function OverviewPage() {
               label="预算"
               value={
                 travel.budget != null
-                  ? `${travel.budget} 元${travel.budgetType === "per_person" ? " / 人" : ""}`
+                  ? (() => {
+                      const s = splitBudget(
+                        travel.budget,
+                        travel.budgetType === "per_person" ? "per_person" : "total",
+                        travel.travelerCount
+                      );
+                      return `合计 ¥${formatAmount(s.total)} · 人均 ¥${formatAmount(s.perPerson)}`;
+                    })()
                   : "未填写"
               }
             />

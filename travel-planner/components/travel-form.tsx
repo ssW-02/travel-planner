@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
+import { BudgetField } from "@/components/budget-field";
 import { PREFERENCE_OPTIONS, TRAVEL_PACES } from "@/lib/constants";
 import { cn, tripDays } from "@/lib/utils";
 
@@ -41,9 +42,6 @@ export function TravelForm({
   onSubmit: (values: TravelFormValues) => Promise<void>;
 }) {
   const [values, setValues] = useState<TravelFormValues>({ ...emptyValues, ...initial });
-  const [budgetText, setBudgetText] = useState(
-    initial?.budget != null ? String(initial.budget) : ""
-  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,7 +77,6 @@ export function TravelForm({
         ...values,
         name: values.name.trim(),
         destination: values.destination.trim(),
-        budget: budgetText.trim() === "" ? null : Number(budgetText),
         specialRequirements: values.specialRequirements?.trim() || null,
       });
     } catch (e) {
@@ -140,27 +137,17 @@ export function TravelForm({
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="预算（可选）" hint="留空表示暂不确定">
-          <div className="flex gap-2">
-            <Input
-              type="number"
-              min={0}
-              value={budgetText}
-              onChange={(e) => setBudgetText(e.target.value)}
-              placeholder="例如 12000"
-            />
-            <Select
-              className="w-[112px] shrink-0"
-              value={values.budgetType ?? "total"}
-              onChange={(e) => set("budgetType", e.target.value as "total" | "per_person")}
-            >
-              <option value="total">总预算</option>
-              <option value="per_person">人均</option>
-            </Select>
-          </div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field label="预算（可选）">
+          <BudgetField
+            value={values.budget}
+            type={values.budgetType ?? "total"}
+            travelerCount={values.travelerCount}
+            onChange={(budget) => set("budget", budget)}
+            onTypeChange={(budgetType) => set("budgetType", budgetType)}
+          />
         </Field>
-        <Field label="行程节奏（可选）">
+        <Field label="行程节奏（可选）" hint="影响每天安排的强度">
           <Select
             value={values.travelPace ?? ""}
             onChange={(e) =>
