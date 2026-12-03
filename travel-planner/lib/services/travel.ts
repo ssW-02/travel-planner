@@ -58,7 +58,8 @@ export async function listTravels() {
     orderBy: { updatedAt: "desc" },
     include: {
       _count: { select: { sources: true, resources: true } },
-      itineraries: { where: { status: "active" }, select: { id: true } },
+      // 空行程（项目被删光）不算「有正式行程」
+      itineraries: { where: { status: "active", activities: { some: {} } }, select: { id: true } },
     },
   });
   return travels.map((t) => ({
@@ -186,6 +187,7 @@ export async function getOverview(travelId: string) {
 
   const activities = activeItinerary?.activities ?? [];
   const completeness = computeCompleteness(dates, activities, bookings);
+  const hasActive = activities.length > 0;
 
   const byDate = new Map<string, typeof activities>();
   for (const a of activities) {
@@ -200,7 +202,7 @@ export async function getOverview(travelId: string) {
   const planning = computePlanningProgress({
     doneSourceCount,
     resourceCount,
-    hasActiveItinerary: !!activeItinerary,
+    hasActiveItinerary: hasActive,
   });
 
   const unscheduledWants = await prisma.resource.count({
@@ -224,7 +226,7 @@ export async function getOverview(travelId: string) {
     },
     planning,
     completeness,
-    hasActiveItinerary: !!activeItinerary,
+    hasActiveItinerary: hasActive,
     activeItineraryId: activeItinerary?.id ?? null,
   };
 }

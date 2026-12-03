@@ -18,6 +18,19 @@ export async function getActiveItinerary(travelId: string) {
   });
 }
 
+/**
+ * 「有正式行程」的口径 = 有条目。
+ *
+ * 用户把项目全删光后，行程记录还在（里面还要能继续加项目），
+ * 但对用户来说这已经不是一份行程了；各处状态都必须按这个口径判断，
+ * 否则会出现「行程页空了，AI 页还说已有正式行程」。
+ */
+export function hasPlannedContent(
+  itinerary: { activities: unknown[] } | null | undefined
+): boolean {
+  return !!itinerary && itinerary.activities.length > 0;
+}
+
 export async function listItineraries(travelId: string) {
   await getTravelOrThrow(travelId);
   return prisma.itinerary.findMany({

@@ -26,7 +26,7 @@ import {
 } from "@/lib/ai/diff";
 import { createSnapshot, ensureSnapshotCurrent } from "./version";
 import { getTravelOrThrow, serializeTravel } from "./travel";
-import { getActiveItinerary } from "./itinerary";
+import { getActiveItinerary, hasPlannedContent } from "./itinerary";
 
 const PACE_LIMIT: Record<string, number> = { relaxed: 3, normal: 5, packed: 8 };
 
@@ -88,7 +88,7 @@ export async function generatePlan(
     getActiveItinerary(travelId),
   ]);
 
-  if (wantResources.length === 0 && !active) {
+  if (wantResources.length === 0 && !hasPlannedContent(active)) {
     throw Errors.invalid("还没有标记为「想去」的资源，请先在资源库中标记后再生成行程");
   }
 
@@ -215,7 +215,7 @@ export async function generatePlan(
     proposals,
     warnings: allWarnings,
     dates,
-    hasActiveItinerary: !!active,
+    hasActiveItinerary: hasPlannedContent(active),
   };
 }
 
@@ -425,7 +425,7 @@ export async function getProposalDiff(taskId: string, proposalIndex = 0) {
     proposal,
     diff,
     defaultAccepted: defaultAcceptedIds(diff),
-    hasActiveItinerary: !!active,
+    hasActiveItinerary: hasPlannedContent(active),
     itineraryId: active?.id ?? null,
   };
 }
@@ -473,17 +473,28 @@ export async function applyProposal(
 
   const notesJson = JSON.stringify(proposal.pending_questions ?? []);
 
-  if (!active) {
+  // 「空行程」按没有内容对待：直接往里写，并且复用同一条记录，
+  // 否则会凭空多出一条 active 行程，违反「同一旅行只有一个正式行程」。
+  if (!hasPlannedContent(active)) {
     const result = await prisma.$transaction(async (tx) => {
-      const itinerary = await tx.itinerary.create({
-        data: {
-          travelId: task.travelId,
-          name: proposal.name,
-          description: proposal.description ?? null,
-          status: "active",
-          planNotes: notesJson,
-        },
-      });
+      const itinerary = active
+        ? await tx.itinerary.update({
+            where: { id: active.id },
+            data: {
+              name: proposal.name,
+              description: proposal.description ?? null,
+              planNotes: notesJson,
+            },
+          })
+        : await tx.itinerary.create({
+            data: {
+              travelId: task.travelId,
+              name: proposal.name,
+              description: proposal.description ?? null,
+              status: "active",
+              planNotes: notesJson,
+            },
+          });
 
       let order = 0;
       for (const day of proposal.days) {
@@ -531,6 +542,9 @@ export async function applyProposal(
       acceptedCount: proposed.length,
     };
   }
+
+  // 走到这里说明已有正式行程且有条目；显式收窄，避免后续误以为可能为空
+  if (!active) throw Errors.invalid("行程状态异常，请刷新后重试");
 
   if (toApply.length === 0) {
     return {

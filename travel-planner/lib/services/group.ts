@@ -132,7 +132,8 @@ export async function getHomeGroups() {
       orderBy: { updatedAt: "desc" },
       include: {
         _count: { select: { sources: true, resources: true } },
-        itineraries: { where: { status: "active" }, select: { id: true } },
+        // 空行程不算「已有行程」，与概览页口径保持一致
+        itineraries: { where: { status: "active", activities: { some: {} } }, select: { id: true } },
       },
     }),
   ]);

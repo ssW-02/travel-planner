@@ -252,8 +252,17 @@ describe("M1 · 概览双维度进度", () => {
         category: "attraction",
       },
     });
-    await prisma.itinerary.create({
+    const itinerary = await prisma.itinerary.create({
       data: { travelId: t.id, name: "行程", status: "active" },
+    });
+    // 空行程不算「有行程」（见 m13），这里补一条项目才是真的齐备
+    await prisma.activity.create({
+      data: {
+        itineraryId: itinerary.id,
+        title: "清水寺",
+        category: "attraction",
+        travelDate: t.startDate,
+      },
     });
     const o = await getOverview(t.id);
     expect(o.planning.percent).toBe(100);
