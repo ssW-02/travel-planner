@@ -202,18 +202,18 @@ export default function VersionsPage() {
                   }
                   className="h-3.5 w-3.5 accent-[#14664b]"
                 />
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f3f3ef] text-[12px] font-medium text-muted">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f3f3ef] text-[14px] font-medium text-muted">
                   v{v.versionNumber}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[13px]">{v.changeDescription}</span>
+                    <span className="text-[15px]">{v.changeDescription}</span>
                     <Badge tone={TYPE_TONE[v.changeType] ?? "muted"}>
                       {TYPE_LABEL[v.changeType] ?? v.changeType}
                     </Badge>
                     {!v.readable ? <Badge tone="danger">快照损坏</Badge> : null}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-[13px] text-muted">
                     <span>{new Date(v.createdAt).toLocaleString("zh-CN")}</span>
                     <span>{v.activityCount} 个项目</span>
                     {v.travelRange ? <span>{v.travelRange}</span> : null}
@@ -240,10 +240,10 @@ export default function VersionsPage() {
           <div className="fade-up max-h-[80vh] w-full max-w-[720px] overflow-hidden rounded-2xl border border-line bg-white">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
               <div>
-                <div className="text-[14px] font-medium">
+                <div className="text-[16px] font-medium">
                   v{detail.versionNumber} · {detail.changeDescription}
                 </div>
-                <div className="text-[11px] text-muted">
+                <div className="text-[13px] text-muted">
                   快照时间 {new Date(detail.snapshot.capturedAt).toLocaleString("zh-CN")}
                 </div>
               </div>
@@ -251,7 +251,7 @@ export default function VersionsPage() {
             </div>
             <div className="max-h-[64vh] overflow-y-auto scroll-thin px-5 py-4">
               {detail.snapshot.itinerary.planNotes.length > 0 ? (
-                <div className="mb-3 rounded-lg bg-warnSoft px-3 py-2 text-[11px] leading-5 text-warn">
+                <div className="mb-3 rounded-lg bg-warnSoft px-3 py-2 text-[13px] leading-5 text-warn">
                   {detail.snapshot.itinerary.planNotes.map((n, i) => (
                     <div key={i}>· {n}</div>
                   ))}
@@ -260,7 +260,7 @@ export default function VersionsPage() {
               {Array.from(new Set(detail.snapshot.activities.map((a) => a.travelDate))).map(
                 (date) => (
                   <div key={date} className="mb-3">
-                    <div className="mb-1 text-[11px] font-medium text-muted">
+                    <div className="mb-1 text-[13px] font-medium text-muted">
                       {formatDateCN(date)}
                     </div>
                     <div className="space-y-1">
@@ -269,15 +269,15 @@ export default function VersionsPage() {
                         .map((a) => (
                           <div
                             key={a.id}
-                            className="flex items-center gap-2 rounded-md bg-[#fafaf6] px-2.5 py-1.5 text-[12px]"
+                            className="flex items-center gap-2 rounded-md bg-[#fafaf6] px-2.5 py-1.5 text-[14px]"
                           >
-                            <span className="w-[80px] shrink-0 text-[11px] tabular-nums text-muted">
+                            <span className="w-[80px] shrink-0 text-[13px] tabular-nums text-muted">
                               {a.startTime ?? "—"}
                               {a.endTime ? `-${a.endTime}` : ""}
                             </span>
                             <span className="truncate">{a.title}</span>
                             {a.isLocked ? (
-                              <span className="text-[10px] text-warn">已锁定</span>
+                              <span className="text-[13px] text-warn">已锁定</span>
                             ) : null}
                           </div>
                         ))}
@@ -286,7 +286,7 @@ export default function VersionsPage() {
                 )
               )}
               {detail.snapshot.activities.length === 0 ? (
-                <div className="text-[12px] text-muted">这个版本没有行程项目。</div>
+                <div className="text-[14px] text-muted">这个版本没有行程项目。</div>
               ) : null}
             </div>
           </div>
@@ -297,7 +297,7 @@ export default function VersionsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#161a17]/30 p-4">
           <div className="fade-up max-h-[80vh] w-full max-w-[680px] overflow-hidden rounded-2xl border border-line bg-white">
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
-              <div className="text-[14px] font-medium">
+              <div className="text-[16px] font-medium">
                 版本对比：v{compare.a.versionNumber} → v{compare.b.versionNumber}
               </div>
               <Button onClick={() => setCompare(null)}>关闭</Button>
@@ -318,8 +318,8 @@ export default function VersionsPage() {
                       {e.type === "added" ? "新增" : e.type === "removed" ? "删除" : "变化"}
                     </Badge>
                     <div className="min-w-0">
-                      <div className="text-[12px]">{e.title}</div>
-                      <div className="text-[11px] text-muted">
+                      <div className="text-[14px]">{e.title}</div>
+                      <div className="text-[13px] text-muted">
                         {formatDateCN(e.date)}
                         {e.changedFields.length > 0 ? ` · ${e.changedFields.join("、")}` : ""}
                       </div>
@@ -327,7 +327,7 @@ export default function VersionsPage() {
                   </div>
                 ))}
               {compare.entries.filter((e) => e.type !== "unchanged").length === 0 ? (
-                <div className="py-6 text-center text-[12px] text-muted">
+                <div className="py-6 text-center text-[14px] text-muted">
                   这两个版本的行程内容一致。
                 </div>
               ) : null}

@@ -161,7 +161,7 @@ export default function BookingsPage() {
         <button
           onClick={() => setTab("transport")}
           className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[12px]",
+            "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[14px]",
             tab === "transport" ? "bg-white font-medium shadow-sm" : "text-muted"
           )}
         >
@@ -171,7 +171,7 @@ export default function BookingsPage() {
         <button
           onClick={() => setTab("hotel")}
           className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[12px]",
+            "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[14px]",
             tab === "hotel" ? "bg-white font-medium shadow-sm" : "text-muted"
           )}
         >
@@ -205,10 +205,10 @@ export default function BookingsPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-medium">{b.name}</span>
+                    <span className="text-[15px] font-medium">{b.name}</span>
                     {b.transportType ? <Badge tone="muted">{b.transportType}</Badge> : null}
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
                     <span>{b.departureLocation ?? "—"}</span>
                     <ArrowRight size={10} />
                     <span>{b.arrivalLocation ?? "—"}</span>
@@ -219,7 +219,7 @@ export default function BookingsPage() {
                       </span>
                     ) : null}
                   </div>
-                  {b.notes ? <div className="mt-1 text-[11px] text-[#9aa199]">{b.notes}</div> : null}
+                  {b.notes ? <div className="mt-1 text-[13px] text-[#9aa199]">{b.notes}</div> : null}
                 </div>
                 <div className="flex gap-0.5">
                   <Button size="sm" variant="ghost" onClick={() => openEdit(b)}>
@@ -236,12 +236,12 @@ export default function BookingsPage() {
                   <BedDouble size={15} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span className="text-[13px] font-medium">{b.name}</span>
-                  <div className="mt-1 text-[11px] text-muted">
+                  <span className="text-[15px] font-medium">{b.name}</span>
+                  <div className="mt-1 text-[13px] text-muted">
                     {b.checkInDate ?? "—"} 入住 · {b.checkOutDate ?? "—"} 退房
                     {b.address ? ` · ${b.address}` : ""}
                   </div>
-                  {b.notes ? <div className="mt-1 text-[11px] text-[#9aa199]">{b.notes}</div> : null}
+                  {b.notes ? <div className="mt-1 text-[13px] text-[#9aa199]">{b.notes}</div> : null}
                 </div>
                 <div className="flex gap-0.5">
                   <Button size="sm" variant="ghost" onClick={() => openEdit(b)}>

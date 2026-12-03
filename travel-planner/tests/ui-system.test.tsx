@@ -51,7 +51,8 @@ describe("问题一 · 设计令牌存在且可被 Tailwind 生成", () => {
   it("全局样式定义了背景、字号基准与键盘焦点样式", () => {
     const css = read("app/globals.css");
     expect(css).toMatch(/--accent:/);
-    expect(css).toMatch(/font-size:\s*15px/);
+    // 问题八把基准字号抬到 16px，这里守住新基准
+    expect(css).toMatch(/font-size:\s*16px/);
     expect(css).toMatch(/:focus-visible/);
     expect(css).toMatch(/card-lift/);
   });
@@ -141,8 +142,8 @@ describe("问题一 · 页面级组件", () => {
     expect(screen.getByText("旅行工作台")).toBeInTheDocument();
     const title = screen.getByRole("heading", { level: 1 });
     expect(title).toHaveTextContent("京都五日");
-    // 主标题要够大，视觉层级才成立
-    expect(title.className).toMatch(/text-\[28px\]/);
+    // 主标题要够大，视觉层级才成立（问题八后基准为 30px）
+    expect(title.className).toMatch(/text-\[30px\]/);
     expect(screen.getByText("4 月 1 日出发")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "创建" })).toBeInTheDocument();
   });

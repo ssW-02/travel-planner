@@ -50,23 +50,23 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
         <div className="px-4 pb-4 pt-5">
           <Link
             href="/"
-            className="mb-5 inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-[12px] text-[#8f9c94] transition hover:text-white"
+            className="mb-5 inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-[14px] text-[#8f9c94] transition hover:text-white"
           >
             <ArrowLeft size={13} />
             我的旅行
           </Link>
 
           <div className="rounded-xl bg-white/[0.06] p-3">
-            <div className="truncate text-[15px] font-medium leading-6 text-white">
+            <div className="truncate text-[17px] font-medium leading-6 text-white">
               {travel?.name ?? "载入中…"}
             </div>
             {travel ? (
               <>
-                <div className="mt-1 flex items-center gap-1 text-[12px] leading-5 text-[#9aa79f]">
+                <div className="mt-1 flex items-center gap-1 text-[14px] leading-5 text-[#9aa79f]">
                   <MapPin size={11} className="shrink-0" />
                   <span className="truncate">{travel.destination}</span>
                 </div>
-                <div className="mt-0.5 text-[12px] leading-5 text-[#8f9c94]">
+                <div className="mt-0.5 text-[14px] leading-5 text-[#8f9c94]">
                   {formatDateCN(travel.startDate)} — {formatDateCN(travel.endDate)} ·{" "}
                   {travel.travelerCount} 人
                 </div>
@@ -75,7 +75,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
           </div>
         </div>
 
-        <div className="px-4 pb-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-[#6f7d75]">
+        <div className="px-4 pb-1.5 text-[13px] font-medium uppercase tracking-[0.1em] text-[#6f7d75]">
           工作台
         </div>
 
@@ -92,7 +92,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
                 key={item.href}
                 href={href}
                 className={cn(
-                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] transition",
+                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[16px] transition",
                   active
                     ? "bg-railActive font-medium text-white"
                     : "text-[#a6b3ab] hover:bg-railHover hover:text-white"
@@ -111,7 +111,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
           })}
         </nav>
 
-        <div className="border-t border-white/[0.07] px-4 py-4 text-[11px] leading-5 text-[#6f7d75]">
+        <div className="border-t border-white/[0.07] px-4 py-4 text-[13px] leading-5 text-[#6f7d75]">
           所有模块都可以自由切换，
           <br />
           不必按顺序完成。

@@ -22,13 +22,13 @@ export default function NewTravelPage() {
     <main className="mx-auto max-w-[760px] px-6 py-10">
       <Link
         href="/"
-        className="mb-6 inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink"
+        className="mb-6 inline-flex items-center gap-1 text-[14px] text-muted hover:text-ink"
       >
         <ArrowLeft size={13} />
         返回我的旅行
       </Link>
-      <h1 className="text-[22px] font-medium tracking-tight">创建旅行</h1>
-      <p className="mt-1.5 mb-6 text-[13px] text-muted">
+      <h1 className="text-[24px] font-medium tracking-tight">创建旅行</h1>
+      <p className="mt-1.5 mb-6 text-[15px] text-muted">
         必填项只有名称、目的地、日期和人数。偏好可以稍后再补。
       </p>
       <Card className="p-6">

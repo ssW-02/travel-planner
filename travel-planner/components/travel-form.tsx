@@ -132,7 +132,7 @@ export function TravelForm({
       </div>
 
       {days > 0 ? (
-        <p className="-mt-1 text-[12px] text-muted">
+        <p className="-mt-1 text-[14px] text-muted">
           共 {days} 天，将按日期生成每日行程。
         </p>
       ) : null}
@@ -174,7 +174,7 @@ export function TravelForm({
                 type="button"
                 onClick={() => togglePreference(p)}
                 className={cn(
-                  "rounded-lg border px-2.5 py-1.5 text-[12px] transition",
+                  "rounded-lg border px-2.5 py-1.5 text-[14px] transition",
                   active
                     ? "border-[#8fc4ab] bg-accentSoft text-accent"
                     : "border-line bg-white text-muted hover:border-[#d3d8d1]"
@@ -196,7 +196,7 @@ export function TravelForm({
       </Field>
 
       {error ? (
-        <div className="rounded-lg border border-[#efc7c3] bg-dangerSoft px-3 py-2 text-[12px] text-danger">
+        <div className="rounded-lg border border-[#efc7c3] bg-dangerSoft px-3 py-2 text-[14px] text-danger">
           {error}
         </div>
       ) : null}

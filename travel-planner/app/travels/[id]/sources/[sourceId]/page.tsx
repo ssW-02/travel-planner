@@ -128,7 +128,7 @@ export default function ReviewPage() {
     <div>
       <Link
         href={`/travels/${params.id}/sources`}
-        className="mb-4 inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink"
+        className="mb-4 inline-flex items-center gap-1 text-[14px] text-muted hover:text-ink"
       >
         <ArrowLeft size={13} />
         返回资料收集
@@ -141,8 +141,8 @@ export default function ReviewPage() {
       />
 
       <Card className="mb-4 p-4">
-        <div className="text-[12px] font-medium">{data.source.title}</div>
-        <div className="mt-1 text-[11px] text-muted">
+        <div className="text-[14px] font-medium">{data.source.title}</div>
+        <div className="mt-1 text-[13px] text-muted">
           {data.source.sourceType === "image" ? "图片" : data.source.sourceType === "url" ? "网页" : "文字"}
           {" · 识别出 "}
           {items.length} 条内容
@@ -151,7 +151,7 @@ export default function ReviewPage() {
         {data.payload.warnings.length > 0 ? (
           <div className="mt-2 space-y-1">
             {data.payload.warnings.map((w, i) => (
-              <div key={i} className="flex items-start gap-1.5 text-[11px] text-warn">
+              <div key={i} className="flex items-start gap-1.5 text-[13px] text-warn">
                 <Info size={12} className="mt-0.5 shrink-0" />
                 {w}
               </div>
@@ -179,11 +179,11 @@ export default function ReviewPage() {
                   selected.size === items.length ? new Set() : new Set(items.map((_, i) => i))
                 )
               }
-              className="text-[12px] text-muted hover:text-ink"
+              className="text-[14px] text-muted hover:text-ink"
             >
               {selected.size === items.length ? "取消全选" : "全选"}
             </button>
-            <span className="text-[11px] text-muted">已选 {selected.size} / {items.length}</span>
+            <span className="text-[13px] text-muted">已选 {selected.size} / {items.length}</span>
           </div>
 
           <div className="space-y-3">
@@ -247,7 +247,7 @@ export default function ReviewPage() {
                       value={item.description ?? ""}
                       onChange={(e) => patchItem(index, { description: e.target.value || null })}
                       placeholder="描述"
-                      className="min-h-[56px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[12px] leading-5 outline-none focus:border-[#8fc4ab]"
+                      className="min-h-[56px] w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[14px] leading-5 outline-none focus:border-[#8fc4ab]"
                     />
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -259,12 +259,12 @@ export default function ReviewPage() {
                         placeholder="推荐理由（可留空）"
                       />
                       {item.quote ? (
-                        <div className="flex items-start gap-1.5 rounded-lg bg-[#f7f7f3] px-2 py-1.5 text-[11px] leading-5 text-muted">
+                        <div className="flex items-start gap-1.5 rounded-lg bg-[#f7f7f3] px-2 py-1.5 text-[13px] leading-5 text-muted">
                           <Quote size={11} className="mt-1 shrink-0" />
                           <span className="line-clamp-2">{item.quote}</span>
                         </div>
                       ) : (
-                        <div className="rounded-lg border border-dashed border-line px-2 py-1.5 text-[11px] text-[#9aa199]">
+                        <div className="rounded-lg border border-dashed border-line px-2 py-1.5 text-[13px] text-[#9aa199]">
                           无原文出处
                         </div>
                       )}
@@ -285,7 +285,7 @@ export default function ReviewPage() {
           </div>
 
           <div className="sticky bottom-0 mt-5 flex items-center justify-between gap-3 rounded-xl border border-line bg-white/95 px-4 py-3 backdrop-blur">
-            <div className="text-[11px] text-muted">
+            <div className="text-[13px] text-muted">
               确认后才进入资源库。同名资源不会重复创建，只会补充来源。
             </div>
             <div className="flex gap-2">

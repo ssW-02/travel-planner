@@ -200,7 +200,7 @@ export default function SourcesPage() {
                 key={t.key}
                 onClick={() => setTab(t.key)}
                 className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] transition",
+                  "flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[14px] transition",
                   tab === t.key ? "bg-white font-medium text-ink shadow-sm" : "text-muted"
                 )}
               >
@@ -219,7 +219,7 @@ export default function SourcesPage() {
               onFiles={(files) => void uploadImages(files)}
             />
             {(sources?.length ?? 0) > 0 ? (
-              <p className="mt-2 text-[12px] text-muted">
+              <p className="mt-2 text-[14px] text-muted">
                 已导入 {sources?.length} 份资料。图片多时建议分批导入，识别更快。
               </p>
             ) : null}
@@ -288,13 +288,13 @@ export default function SourcesPage() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-[13px] font-medium">{s.title}</span>
+                  <span className="truncate text-[15px] font-medium">{s.title}</span>
                   <Badge tone={statusTone[s.status]}>{sourceStatusLabel(s.status)}</Badge>
                   {s.status === "done" ? (
-                    <span className="text-[11px] text-muted">{s.resourceCount} 个资源</span>
+                    <span className="text-[13px] text-muted">{s.resourceCount} 个资源</span>
                   ) : null}
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted">
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
                   <span>
                     {s.sourceType === "image" ? "图片" : s.sourceType === "url" ? "网页" : "文字"}
                   </span>
@@ -304,7 +304,7 @@ export default function SourcesPage() {
                   ) : null}
                 </div>
                 {s.errorMessage ? (
-                  <div className="mt-2 flex items-start gap-1.5 rounded-md bg-dangerSoft px-2 py-1.5 text-[11px] text-danger">
+                  <div className="mt-2 flex items-start gap-1.5 rounded-md bg-dangerSoft px-2 py-1.5 text-[13px] text-danger">
                     <AlertCircle size={12} className="mt-0.5 shrink-0" />
                     <span>{s.errorMessage}</span>
                   </div>
@@ -324,7 +324,7 @@ export default function SourcesPage() {
                     <Button size="sm">查看资源</Button>
                   </Link>
                 ) : s.status === "failed" && !s.rawText && !s.filePath ? (
-                  <span className="text-[11px] text-muted">无正文，请重新导入</span>
+                  <span className="text-[13px] text-muted">无正文，请重新导入</span>
                 ) : (
                   <Button
                     size="sm"

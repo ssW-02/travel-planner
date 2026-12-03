@@ -15,9 +15,9 @@ const toneMap: Record<string, string> = {
 };
 
 const sizeMap = {
-  sm: "h-8 px-3 text-[13px] rounded-lg",
-  md: "h-10 px-4 text-[14px] rounded-xl",
-  lg: "h-11 px-5 text-[15px] rounded-xl",
+  sm: "h-8 px-3 text-[15px] rounded-lg",
+  md: "h-10 px-4 text-[16px] rounded-xl",
+  lg: "h-11 px-5 text-[17px] rounded-xl",
 };
 
 export function Button({
@@ -89,7 +89,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md px-2 py-[3px] text-[12px] font-medium leading-4",
+        "inline-flex items-center gap-1 rounded-md px-2 py-[3px] text-[14px] font-medium leading-4",
         badgeTone[tone],
         className
       )}
@@ -117,16 +117,16 @@ export function Field({
   return (
     <div className={cn("block", className)}>
       {label ? (
-        <div className="mb-1.5 flex items-center gap-1 text-[13px] font-medium text-inkSoft">
+        <div className="mb-1.5 flex items-center gap-1 text-[15px] font-medium text-inkSoft">
           {label}
           {required ? <span className="text-danger">*</span> : null}
         </div>
       ) : null}
       {children}
       {error ? (
-        <span className="mt-1 block text-[12px] text-danger">{error}</span>
+        <span className="mt-1 block text-[14px] text-danger">{error}</span>
       ) : hint ? (
-        <span className="mt-1 block text-[12px] leading-5 text-faint">{hint}</span>
+        <span className="mt-1 block text-[14px] leading-5 text-faint">{hint}</span>
       ) : null}
     </div>
   );
@@ -136,7 +136,7 @@ const controlCls =
   "w-full rounded-xl border border-lineStrong bg-white px-3 text-ink outline-none transition placeholder:text-[#a6ada4] hover:border-[#c6d2c9] focus:border-accent focus:ring-4 focus:ring-accentSoft disabled:bg-paper disabled:text-muted";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cn(controlCls, "h-10 text-[14px]", className)} />;
+  return <input {...props} className={cn(controlCls, "h-10 text-[16px]", className)} />;
 }
 
 export function Textarea({
@@ -146,7 +146,7 @@ export function Textarea({
   return (
     <textarea
       {...props}
-      className={cn(controlCls, "min-h-[96px] py-2 text-[14px] leading-6", className)}
+      className={cn(controlCls, "min-h-[96px] py-2 text-[16px] leading-6", className)}
     />
   );
 }
@@ -157,7 +157,7 @@ export function Select({
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...props} className={cn(controlCls, "h-10 pr-8 text-[14px]", className)}>
+    <select {...props} className={cn(controlCls, "h-10 pr-8 text-[16px]", className)}>
       {children}
     </select>
   );
@@ -199,7 +199,7 @@ export function Modal({
         aria-label={title}
       >
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <h3 className="text-[16px] font-semibold tracking-display">{title}</h3>
+          <h3 className="text-[18px] font-semibold tracking-display">{title}</h3>
           <button
             onClick={onClose}
             className="rounded-lg p-1.5 text-muted transition hover:bg-paper hover:text-ink"
@@ -257,7 +257,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-[14px] leading-7 text-muted">{description}</p>
+      <p className="text-[16px] leading-7 text-muted">{description}</p>
     </Modal>
   );
 }
@@ -280,9 +280,9 @@ export function Empty({
           {icon}
         </div>
       ) : null}
-      <p className="text-[15px] font-medium text-ink">{title}</p>
+      <p className="text-[17px] font-medium text-ink">{title}</p>
       {description ? (
-        <p className="mt-1.5 max-w-md text-[13px] leading-7 text-muted">{description}</p>
+        <p className="mt-1.5 max-w-md text-[15px] leading-7 text-muted">{description}</p>
       ) : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
@@ -291,7 +291,7 @@ export function Empty({
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-12 text-[14px] text-muted">
+    <div className="flex items-center justify-center gap-2 py-12 text-[16px] text-muted">
       <Loader2 size={16} className="animate-spin" />
       {label ?? "加载中…"}
     </div>
@@ -351,15 +351,15 @@ export function PageHeader({
     >
       <div className="min-w-0">
         {eyebrow ? (
-          <div className="mb-2 flex items-center gap-1.5 text-[12px] font-medium uppercase tracking-[0.08em] text-faint">
+          <div className="mb-2 flex items-center gap-1.5 text-[14px] font-medium uppercase tracking-[0.08em] text-faint">
             {eyebrow}
           </div>
         ) : null}
-        <h1 className="text-[28px] font-semibold leading-tight tracking-display text-ink">
+        <h1 className="text-[30px] font-semibold leading-tight tracking-display text-ink">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[14px] leading-7 text-muted">{description}</p>
+          <p className="mt-2 max-w-2xl text-[16px] leading-7 text-muted">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -410,12 +410,12 @@ export function StatCard({
         </span>
       ) : null}
       <span className="min-w-0">
-        <span className="block truncate text-[12px] text-muted">{label}</span>
+        <span className="block truncate text-[14px] text-muted">{label}</span>
         <span className="mt-0.5 flex items-baseline gap-1">
-          <span className="text-[24px] font-semibold leading-none tracking-display text-ink">
+          <span className="text-[26px] font-semibold leading-none tracking-display text-ink">
             {value}
           </span>
-          {unit ? <span className="text-[12px] text-faint">{unit}</span> : null}
+          {unit ? <span className="text-[14px] text-faint">{unit}</span> : null}
         </span>
       </span>
     </Card>
@@ -456,7 +456,7 @@ export function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "rounded-lg px-3 py-1.5 text-[13px] font-medium transition",
+            "rounded-lg px-3 py-1.5 text-[15px] font-medium transition",
             value === o.value
               ? "bg-white text-ink shadow-soft"
               : "text-muted hover:text-ink"
@@ -481,8 +481,8 @@ export function SectionTitle({
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
       <div>
-        <h2 className="text-[21px] font-semibold tracking-display text-ink">{title}</h2>
-        {desc ? <p className="mt-1.5 text-[13px] leading-6 text-muted">{desc}</p> : null}
+        <h2 className="text-[22px] font-semibold tracking-display text-ink">{title}</h2>
+        {desc ? <p className="mt-1.5 text-[15px] leading-6 text-muted">{desc}</p> : null}
       </div>
       {right}
     </div>

@@ -45,7 +45,7 @@ export function BudgetField({
     <div>
       <div className="flex items-stretch gap-2">
         <div className="flex min-w-0 flex-1 items-center rounded-xl border border-lineStrong bg-white px-3 transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accentSoft">
-          <span className="mr-1 shrink-0 text-[15px] text-faint">¥</span>
+          <span className="mr-1 shrink-0 text-[17px] text-faint">¥</span>
           <input
             ref={inputRef}
             aria-label="预算金额"
@@ -64,9 +64,9 @@ export function BudgetField({
                 commit((e.target as HTMLInputElement).value);
               }
             }}
-            className="h-10 w-full bg-transparent text-[15px] tabular-nums text-ink outline-none placeholder:text-[#a6ada4]"
+            className="h-10 w-full bg-transparent text-[17px] tabular-nums text-ink outline-none placeholder:text-[#a6ada4]"
           />
-          <span className="ml-1 shrink-0 text-[12px] text-faint">元</span>
+          <span className="ml-1 shrink-0 text-[14px] text-faint">元</span>
         </div>
 
         <Segmented
@@ -91,8 +91,8 @@ export function BudgetField({
             }}
             className={
               value === n
-                ? "rounded-lg border border-accent bg-accentSoft px-2.5 py-1 text-[12px] text-accent"
-                : "rounded-lg border border-line bg-white px-2.5 py-1 text-[12px] text-muted transition hover:border-[#c6d2c9] hover:text-ink"
+                ? "rounded-lg border border-accent bg-accentSoft px-2.5 py-1 text-[14px] text-accent"
+                : "rounded-lg border border-line bg-white px-2.5 py-1 text-[14px] text-muted transition hover:border-[#c6d2c9] hover:text-ink"
             }
           >
             ¥{formatAmount(n)}
@@ -105,14 +105,14 @@ export function BudgetField({
               setText("");
               onChange(null);
             }}
-            className="rounded-lg px-2 py-1 text-[12px] text-faint transition hover:text-danger"
+            className="rounded-lg px-2 py-1 text-[14px] text-faint transition hover:text-danger"
           >
             清空
           </button>
         ) : null}
       </div>
 
-      <p className="mt-1.5 text-[12px] leading-5 text-faint">
+      <p className="mt-1.5 text-[14px] leading-5 text-faint">
         {budgetHint(value, type, travelerCount)}
       </p>
     </div>

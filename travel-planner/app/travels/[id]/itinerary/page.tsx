@@ -350,11 +350,11 @@ export default function ItineraryPage() {
 
       {view.itinerary.planNotes.length > 0 ? (
         <Card className="mb-4 border-[#ecd8b4] bg-warnSoft p-3">
-          <div className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-warn">
+          <div className="mb-1 flex items-center gap-1.5 text-[14px] font-medium text-warn">
             <AlertCircle size={12} />
             待确认事项
           </div>
-          <ul className="space-y-0.5 text-[11px] leading-5 text-warn">
+          <ul className="space-y-0.5 text-[13px] leading-5 text-warn">
             {view.itinerary.planNotes.map((n, i) => (
               <li key={i}>· {n}</li>
             ))}
@@ -389,10 +389,10 @@ export default function ItineraryPage() {
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <div className="text-[14px] font-medium">
-                  {formatDateCN(selectedDate)} <span className="text-[11px] font-normal text-muted">{weekdayCN(selectedDate)}</span>
+                <div className="text-[16px] font-medium">
+                  {formatDateCN(selectedDate)} <span className="text-[13px] font-normal text-muted">{weekdayCN(selectedDate)}</span>
                 </div>
-                <div className="text-[11px] text-muted">{currentDay?.activities.length ?? 0} 个项目</div>
+                <div className="text-[13px] text-muted">{currentDay?.activities.length ?? 0} 个项目</div>
               </div>
               <Button
                 size="sm"
@@ -414,7 +414,7 @@ export default function ItineraryPage() {
                   <div
                     key={i}
                     className={cn(
-                      "flex items-start gap-1.5 rounded-md px-2 py-1.5 text-[11px]",
+                      "flex items-start gap-1.5 rounded-md px-2 py-1.5 text-[13px]",
                       w.severity === "warn" ? "bg-warnSoft text-warn" : "bg-[#f7f7f3] text-muted"
                     )}
                   >
@@ -430,7 +430,7 @@ export default function ItineraryPage() {
                 {dayBookings.transport.map((b) => (
                   <div
                     key={b.id}
-                    className="flex items-center gap-2 rounded-lg bg-okSoft px-2.5 py-1.5 text-[11px] text-ok"
+                    className="flex items-center gap-2 rounded-lg bg-okSoft px-2.5 py-1.5 text-[13px] text-ok"
                   >
                     <TrainFront size={12} />
                     <span className="font-medium">{b.name}</span>
@@ -443,7 +443,7 @@ export default function ItineraryPage() {
                 {dayBookings.hotel.map((b) => (
                   <div
                     key={b.id}
-                    className="flex items-center gap-2 rounded-lg bg-[#f3f3ef] px-2.5 py-1.5 text-[11px] text-muted"
+                    className="flex items-center gap-2 rounded-lg bg-[#f3f3ef] px-2.5 py-1.5 text-[13px] text-muted"
                   >
                     <BedDouble size={12} />
                     <span className="font-medium text-ink">{b.name}</span>
@@ -479,13 +479,13 @@ export default function ItineraryPage() {
                   </div>
                 </SortableContext>
               ) : (
-                <div className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-[12px] text-muted">
+                <div className="rounded-lg border border-dashed border-line px-4 py-8 text-center text-[14px] text-muted">
                   这一天还没有安排。可以在右侧新增，或把其他天的项目拖到左侧日期上。
                 </div>
               )}
               <DragOverlay>
                 {dragId ? (
-                  <div className="rounded-lg border border-[#8fc4ab] bg-white px-3 py-2 text-[13px] shadow-md">
+                  <div className="rounded-lg border border-[#8fc4ab] bg-white px-3 py-2 text-[15px] shadow-md">
                     {view.days
                       .flatMap((d) => d.activities)
                       .find((a) => a.id === dragId)?.title ?? ""}
@@ -501,7 +501,7 @@ export default function ItineraryPage() {
             {selected ? (
               <>
                 <div className="mb-3 flex items-center justify-between">
-                  <div className="text-[12px] font-medium">项目详情</div>
+                  <div className="text-[14px] font-medium">项目详情</div>
                   <div className="flex gap-1">
                     <Button size="sm" variant="ghost" onClick={toggleLock}>
                       {selected.isLocked ? <Lock size={12} /> : <Unlock size={12} />}
@@ -552,7 +552,7 @@ export default function ItineraryPage() {
                     </Field>
                   </div>
                   {selected.duration ? (
-                    <div className="text-[11px] text-muted">
+                    <div className="text-[13px] text-muted">
                       停留 {formatDuration(selected.duration)}
                     </div>
                   ) : null}
@@ -574,7 +574,7 @@ export default function ItineraryPage() {
                         </option>
                       ))}
                     </Select>
-                    <span className="mt-1 block text-[12px] text-faint">
+                    <span className="mt-1 block text-[14px] text-faint">
                       选择后自动带出名称、类型与地址，仍可手动修改。
                     </span>
                   </Field>
@@ -587,14 +587,14 @@ export default function ItineraryPage() {
                   </Field>
 
                   <div>
-                    <div className="mb-1 text-[11px] font-medium text-muted">状态</div>
+                    <div className="mb-1 text-[13px] font-medium text-muted">状态</div>
                     <div className="flex gap-1">
                       {ACTIVITY_STATUSES.map((s) => (
                         <button
                           key={s.value}
                           onClick={() => setStatus(s.value)}
                           className={cn(
-                            "flex-1 rounded-md border px-1.5 py-1 text-[11px] transition",
+                            "flex-1 rounded-md border px-1.5 py-1 text-[13px] transition",
                             selected.status === s.value
                               ? "border-[#8fc4ab] bg-accentSoft text-accent"
                               : "border-line text-muted"
@@ -607,12 +607,12 @@ export default function ItineraryPage() {
                   </div>
 
                   {selected.reason ? (
-                    <div className="rounded-md bg-[#f8f8f5] px-2 py-1.5 text-[11px] leading-5 text-muted">
+                    <div className="rounded-md bg-[#f8f8f5] px-2 py-1.5 text-[13px] leading-5 text-muted">
                       AI 说明：{selected.reason}
                     </div>
                   ) : null}
                   {selected.transportSuggestion ? (
-                    <div className="rounded-md bg-[#f8f8f5] px-2 py-1.5 text-[11px] leading-5 text-muted">
+                    <div className="rounded-md bg-[#f8f8f5] px-2 py-1.5 text-[13px] leading-5 text-muted">
                       交通建议：{selected.transportSuggestion}
                     </div>
                   ) : null}
@@ -642,7 +642,7 @@ export default function ItineraryPage() {
             ) : (
               <>
                 <div className="mb-3 flex items-center justify-between">
-                  <div className="text-[12px] font-medium">
+                  <div className="text-[14px] font-medium">
                     新增项目 · {formatDateCN(selectedDate)}
                   </div>
                 </div>
@@ -694,7 +694,7 @@ export default function ItineraryPage() {
                         </option>
                       ))}
                     </Select>
-                    <span className="mt-1 block text-[12px] text-faint">
+                    <span className="mt-1 block text-[14px] text-faint">
                       选中后名称、类型会自动填好，你不用再敲一遍。
                     </span>
                   </Field>
@@ -751,18 +751,18 @@ function DayNavItem({
       ref={setNodeRef}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] transition",
+        "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] transition",
         active ? "bg-white font-medium shadow-sm" : "text-muted hover:bg-white/60",
         isOver ? "ring-2 ring-[#8fc4ab]" : ""
       )}
     >
       <span className="w-[52px] shrink-0">{formatDateCN(date)}</span>
-      <span className="text-[10px] text-[#9aa199]">{weekdayCN(date)}</span>
+      <span className="text-[13px] text-[#9aa199]">{weekdayCN(date)}</span>
       <span className="ml-auto flex items-center gap-1">
         {done ? (
           <CheckCircle2 size={11} className="text-ok" />
         ) : count > 0 ? (
-          <span className="text-[10px] text-[#9aa199]">{count}</span>
+          <span className="text-[13px] text-[#9aa199]">{count}</span>
         ) : (
           <Circle size={7} className="text-[#dde1da]" />
         )}
@@ -803,20 +803,20 @@ function SortableActivity({
         <GripVertical size={13} />
       </button>
 
-      <div className="w-[46px] shrink-0 pt-0.5 text-[11px] tabular-nums text-muted">
+      <div className="w-[46px] shrink-0 pt-0.5 text-[13px] tabular-nums text-muted">
         {activity.startTime ?? "—"}
         {activity.endTime ? (
-          <div className="text-[10px] text-[#9aa199]">{activity.endTime}</div>
+          <div className="text-[13px] text-[#9aa199]">{activity.endTime}</div>
         ) : null}
       </div>
 
       <button onClick={onSelect} className="min-w-0 flex-1 text-left">
         <div className="flex items-center gap-1.5">
-          <span className="text-[12px]">{categoryIcon(activity.category)}</span>
-          <span className="truncate text-[13px]">{activity.title}</span>
+          <span className="text-[14px]">{categoryIcon(activity.category)}</span>
+          <span className="truncate text-[15px]">{activity.title}</span>
           {activity.isLocked ? <Lock size={10} className="shrink-0 text-warn" /> : null}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
           <span>{categoryLabel(activity.category)}</span>
           {activity.duration ? <span>{formatDuration(activity.duration)}</span> : null}
           {activity.status === "confirmed" ? (

@@ -43,18 +43,18 @@ export function HomeSidebar({
             <Compass size={18} />
           </span>
           <span className="min-w-0">
-            <span className="block text-[14px] font-semibold leading-5 text-white">
+            <span className="block text-[16px] font-semibold leading-5 text-white">
               旅行计划助手
             </span>
-            <span className="block text-[11px] leading-4 text-[#7d8b83]">{dateLabel}</span>
+            <span className="block text-[13px] leading-4 text-[#7d8b83]">{dateLabel}</span>
           </span>
         </div>
 
         <div className="mt-5 px-1">
-          <div className="text-[19px] font-semibold leading-7 tracking-display text-white">
+          <div className="text-[22px] font-semibold leading-8 tracking-display text-white">
             {greeting}
           </div>
-          <div className="mt-0.5 text-[12px] leading-5 text-[#8f9c94]">
+          <div className="mt-0.5 text-[14px] leading-5 text-[#8f9c94]">
             今天想安排哪一段旅程？
           </div>
         </div>
@@ -73,7 +73,7 @@ export function HomeSidebar({
 
       {/* 分组 */}
       <div className="mt-5 flex items-center justify-between px-4 pb-1.5">
-        <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-[#6f7d75]">
+        <span className="text-[13px] font-medium uppercase tracking-[0.12em] text-[#6f7d75]">
           分组
         </span>
         <button
@@ -117,7 +117,7 @@ export function HomeSidebar({
         ) : null}
 
         {groups.length === 0 ? (
-          <p className="px-3 pt-2 text-[12px] leading-5 text-[#6f7d75]">
+          <p className="px-3 pt-2 text-[14px] leading-5 text-[#6f7d75]">
             还没有分组。按主题把旅行收进来，
             <br />
             找起来会快很多。
@@ -134,14 +134,14 @@ export function HomeSidebar({
         <div className="flex gap-2">
           <button
             onClick={onCreateGroup}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-2 py-2 text-[12px] text-[#b8c4bc] transition hover:bg-white/[0.1] hover:text-white"
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-2 py-2 text-[14px] text-[#b8c4bc] transition hover:bg-white/[0.1] hover:text-white"
           >
             <Sparkles size={12} />
             新建分组
           </button>
           <button
             onClick={onOpenSettings}
-            className="flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-2 py-2 text-[12px] text-[#b8c4bc] transition hover:bg-white/[0.1] hover:text-white"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.06] px-2 py-2 text-[14px] text-[#b8c4bc] transition hover:bg-white/[0.1] hover:text-white"
             aria-label="设置"
           >
             <Settings2 size={12} />
@@ -170,7 +170,7 @@ function SidebarItem({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13.5px] transition",
+        "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[16px] transition",
         active
           ? "bg-railActive font-medium text-white"
           : "text-[#a6b3ab] hover:bg-railHover hover:text-white"
@@ -180,7 +180,7 @@ function SidebarItem({
       <span className="min-w-0 flex-1 truncate">{label}</span>
       <span
         className={cn(
-          "shrink-0 rounded-md px-1.5 py-0.5 text-[11px] tabular-nums",
+          "shrink-0 rounded-md px-1.5 py-0.5 text-[13px] tabular-nums",
           active ? "bg-white/10 text-white" : "text-[#6f7d75]"
         )}
       >

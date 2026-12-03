@@ -415,7 +415,7 @@ export default function HomePage() {
             />
           ))}
           {groups.length === 0 ? (
-            <p className="px-1 py-2 text-[13px] text-muted">
+            <p className="px-1 py-2 text-[15px] text-muted">
               还没有分组，先在左侧新建一个。
             </p>
           ) : null}
@@ -463,8 +463,8 @@ function GroupSection({
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accentSoft text-accent">
           <GroupIcon name={group.icon} size={14} />
         </span>
-        <h2 className="text-[17px] font-semibold tracking-display text-ink">{group.name}</h2>
-        <span className="text-[13px] text-faint">{items.length} 个旅行</span>
+        <h2 className="text-[18px] font-semibold tracking-display text-ink">{group.name}</h2>
+        <span className="text-[15px] text-faint">{items.length} 个旅行</span>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((t) => (
@@ -496,17 +496,17 @@ function TravelCard({
     <Card hoverable className="group relative">
       <Link href={`/travels/${travel.id}`} className="block p-5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-[16px] font-semibold leading-6 tracking-display text-ink">
+          <h3 className="text-[18px] font-semibold leading-6 tracking-display text-ink">
             {travel.name}
           </h3>
-          <span className="shrink-0 rounded-lg bg-[#f0f0ec] px-2 py-0.5 text-[12px] text-muted">
+          <span className="shrink-0 rounded-lg bg-[#f0f0ec] px-2 py-0.5 text-[14px] text-muted">
             {days} 天
           </span>
         </div>
 
-        {groupName ? <div className="mt-1.5 text-[12px] text-faint">{groupName}</div> : null}
+        {groupName ? <div className="mt-1.5 text-[14px] text-faint">{groupName}</div> : null}
 
-        <div className="mt-3 space-y-1.5 text-[13px] text-muted">
+        <div className="mt-3 space-y-1.5 text-[15px] text-muted">
           <div className="flex items-center gap-1.5">
             <MapPin size={13} className="shrink-0 text-faint" />
             <span className="truncate">{travel.destination}</span>
@@ -522,7 +522,7 @@ function TravelCard({
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3 border-t border-line pt-3 text-[12px] text-muted">
+        <div className="mt-4 flex items-center gap-3 border-t border-line pt-3 text-[14px] text-muted">
           <span>{travel.sourceCount} 份资料</span>
           <span className="text-[#dde1da]">|</span>
           <span>{travel.resourceCount} 个资源</span>
@@ -580,8 +580,8 @@ function MoveOption({
       onClick={onClick}
       className={
         active
-          ? "flex w-full items-center gap-2.5 rounded-xl border border-accent bg-accentSoft px-3 py-2 text-left text-[13.5px] text-accent"
-          : "flex w-full items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2 text-left text-[13.5px] text-ink transition hover:border-[#c6d2c9]"
+          ? "flex w-full items-center gap-2.5 rounded-xl border border-accent bg-accentSoft px-3 py-2 text-left text-[15px] text-accent"
+          : "flex w-full items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2 text-left text-[15px] text-ink transition hover:border-[#c6d2c9]"
       }
     >
       {icon}

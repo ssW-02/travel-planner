@@ -221,7 +221,7 @@ export default function ResourcesPage() {
 
       {duplicates.length > 0 ? (
         <div className="mb-4 rounded-xl border border-[#ecd8b4] bg-warnSoft px-4 py-3">
-          <div className="flex items-start gap-2 text-[12px] text-warn">
+          <div className="flex items-start gap-2 text-[14px] text-warn">
             <AlertTriangle size={14} className="mt-0.5 shrink-0" />
             <div className="flex-1">
               发现 {duplicates.length} 组疑似重复的资源（名称相同）。可以合并，也可以保留为不同资源。
@@ -229,7 +229,7 @@ export default function ResourcesPage() {
           </div>
           <div className="mt-2 space-y-1.5">
             {duplicates.map((g) => (
-              <div key={g.nameNormalized} className="flex items-center gap-2 text-[12px]">
+              <div key={g.nameNormalized} className="flex items-center gap-2 text-[14px]">
                 <span className="text-ink">{g.resources.map((r) => r.name).join(" / ")}</span>
                 <Button
                   size="sm"
@@ -313,9 +313,9 @@ export default function ResourcesPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <Layers size={12} className="shrink-0 text-[#9aa199]" />
-                    <h3 className="truncate text-[14px] font-medium">{r.name}</h3>
+                    <h3 className="truncate text-[18px] font-medium">{r.name}</h3>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
                     <Badge tone="muted">{categoryLabel(r.category)}</Badge>
                     {r.estimatedDuration ? (
                       <span className="inline-flex items-center gap-0.5">
@@ -339,20 +339,20 @@ export default function ResourcesPage() {
               </div>
 
               {r.address ? (
-                <div className="mt-2 flex items-start gap-1 text-[11px] text-muted">
+                <div className="mt-2 flex items-start gap-1 text-[13px] text-muted">
                   <MapPin size={11} className="mt-0.5 shrink-0" />
                   <span className="line-clamp-1">{r.address}</span>
                 </div>
               ) : null}
 
               {r.description ? (
-                <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-[#4b524c]">
+                <p className="mt-2 line-clamp-2 text-[15px] leading-6 text-[#4b524c]">
                   {r.description}
                 </p>
               ) : null}
 
               {r.recommendationReason ? (
-                <p className="mt-1.5 rounded-md bg-[#f8f8f5] px-2 py-1 text-[11px] leading-5 text-muted">
+                <p className="mt-1.5 rounded-md bg-[#f8f8f5] px-2 py-1 text-[13px] leading-5 text-muted">
                   推荐：{r.recommendationReason}
                 </p>
               ) : null}
@@ -364,7 +364,7 @@ export default function ResourcesPage() {
                       key={s.value}
                       onClick={() => changeStatus(r, s.value)}
                       className={cn(
-                        "rounded px-2 py-1 text-[11px] transition",
+                        "rounded px-2 py-1 text-[13px] transition",
                         r.userStatus === s.value
                           ? s.value === "want"
                             ? "bg-white font-medium text-accent shadow-sm"
@@ -380,21 +380,21 @@ export default function ResourcesPage() {
                 </div>
                 {r.sourceLinks.length > 0 ? (
                   <span
-                    className="ml-auto inline-flex items-center gap-1 text-[11px] text-muted"
+                    className="ml-auto inline-flex items-center gap-1 text-[13px] text-muted"
                     title={r.sourceLinks.map((s) => s.title).join("\n")}
                   >
                     <Link2 size={11} />
                     {r.sourceLinks.length} 个来源
                   </span>
                 ) : (
-                  <span className="ml-auto text-[11px] text-[#9aa199]">手动添加</span>
+                  <span className="ml-auto text-[13px] text-[#9aa199]">手动添加</span>
                 )}
               </div>
 
               {r.sourceLinks.length > 0 ? (
                 <div className="mt-1.5 space-y-1">
                   {r.sourceLinks.slice(0, 2).map((s) => (
-                    <div key={s.sourceId} className="truncate text-[10px] text-[#9aa199]">
+                    <div key={s.sourceId} className="truncate text-[13px] text-[#9aa199]">
                       来源：{s.title}
                       {s.quote ? ` · “${s.quote.slice(0, 24)}…”` : ""}
                     </div>
@@ -501,7 +501,7 @@ export default function ResourcesPage() {
           </>
         }
       >
-        <p className="mb-3 text-[12px] leading-6 text-muted">
+        <p className="mb-3 text-[15px] leading-6 text-muted">
           选择要保留的那一条。其他记录的来源会并入，已经在行程中的项目会自动改指向保留的资源，不会被删除。
         </p>
         <div className="space-y-2">
@@ -520,8 +520,8 @@ export default function ResourcesPage() {
                 className="mt-1 accent-[#14664b]"
               />
               <div className="min-w-0">
-                <div className="text-[13px] font-medium">{r.name}</div>
-                <div className="text-[11px] text-muted">
+                <div className="text-[15px] font-medium">{r.name}</div>
+                <div className="text-[13px] text-muted">
                   {r.address ?? "无地址"} · {r.sourceLinks.length} 个来源
                   {r.activityCount > 0 ? ` · 行程中 ${r.activityCount}` : ""}
                 </div>
@@ -562,7 +562,7 @@ function FilterChip({
     <button
       onClick={onClick}
       className={cn(
-        "rounded-md px-2.5 py-1.5 text-[12px] transition",
+        "rounded-md px-2.5 py-1.5 text-[14px] transition",
         active ? "bg-white font-medium text-ink shadow-sm" : "text-muted hover:bg-white/70"
       )}
     >

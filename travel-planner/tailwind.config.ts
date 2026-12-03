@@ -45,6 +45,22 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
+      /**
+       * 字号阶梯：整体上抬过两轮，13px 是可读下限（仅用于辅助信息），
+       * 正文 16px、列表主名称 17px、区块标题 22px、页面标题 30px。
+       * 页面里不要再写 text-[Npx]，用这里的语义类名。
+       */
+      fontSize: {
+        meta: ["13px", { lineHeight: "1.5" }],
+        label: ["14px", { lineHeight: "1.5" }],
+        body: ["16px", { lineHeight: "1.7" }],
+        lead: ["17px", { lineHeight: "1.6" }],
+        title: ["22px", { lineHeight: "1.35" }],
+        hero: ["30px", { lineHeight: "1.2" }],
+      },
+      letterSpacing: {
+        display: "-0.015em",
+      },
       keyframes: {
         "fade-up": {
           from: { opacity: "0", transform: "translateY(6px)" },
