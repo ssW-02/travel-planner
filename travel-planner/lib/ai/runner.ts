@@ -2,7 +2,7 @@ import type { AiTask } from "@prisma/client";
 import type { z } from "zod";
 import { prisma } from "@/lib/db";
 import { Errors } from "@/lib/errors";
-import { parseJsonLoose } from "./json";
+import { describeJsonFailure, parseJsonLoose } from "./json";
 
 export type RunAiTaskOptions<T> = {
   travelId: string;
@@ -60,7 +60,13 @@ export async function runAiTask<T>(
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
       const raw = await opts.call(hint);
-      const parsed = parseJsonLoose(raw);
+      let parsed: unknown;
+      try {
+        parsed = parseJsonLoose(raw);
+      } catch {
+        // 区分「被截断」和「根本不是 JSON」，重试提示才有指向性
+        throw new Error(describeJsonFailure(raw));
+      }
       const prepared = opts.preprocess ? opts.preprocess(parsed) : parsed;
       const result = opts.schema.safeParse(prepared);
       if (!result.success) {

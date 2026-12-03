@@ -7,8 +7,10 @@ import { PLAN_SYSTEM_PROMPT, buildPlanUserPrompt } from "@/lib/ai/prompts";
 import {
   ACTIVITY_CATEGORY_VALUES,
   coerceCategories,
+  coerceCategory,
   normalizePlanResult,
   planResultSchema,
+  type ActivityCategoryValue,
   type PlanProposal,
   type ProposedActivity,
   type ProposedDay,
@@ -27,6 +29,14 @@ import { getTravelOrThrow, serializeTravel } from "./travel";
 import { getActiveItinerary } from "./itinerary";
 
 const PACE_LIMIT: Record<string, number> = { relaxed: 3, normal: 5, packed: 8 };
+
+/**
+ * 输出预算：模型被截断的典型原因是 max_tokens 太小。
+ * 按天数给一个够用的额度，同时不无限放大（越大越慢）。
+ */
+export function planTokenBudget(days: number): number {
+  return Math.min(8000, 1500 + Math.max(1, days) * 900);
+}
 
 function toSnapshot(a: {
   id: string;
@@ -156,6 +166,7 @@ export async function generatePlan(
         system: PLAN_SYSTEM_PROMPT,
         user,
         retryHint: hint,
+        maxTokens: planTokenBudget(dates.length),
       }),
   });
 
@@ -167,12 +178,32 @@ export async function generatePlan(
     ...currentActivities.map((a) => a.resourceId).filter((id): id is string => !!id),
   ]);
   const currentById = new Map(currentActivities.map((a) => [a.id, a]));
-  const { proposals, warnings } = sanitizeProposals(normalizePlanResult(data).proposals, {
+  const { proposals: cleaned, warnings } = sanitizeProposals(normalizePlanResult(data).proposals, {
     dates,
     resourceIds,
     currentById,
     pace: travel.travelPace,
   });
+
+  // 模型经常漏天（尤其被截断时），服务端兜底补齐，保证「三天就是三天」
+  const paceLimit = PACE_LIMIT[travel.travelPace ?? "normal"] ?? 5;
+  const fillWarnings: string[] = [];
+  const proposals = cleaned.map((p) => {
+    const filled = fillMissingDays(
+      p,
+      dates,
+      wantResources.map((r) => ({
+        id: r.id,
+        name: r.name,
+        category: r.category,
+        address: r.address,
+      })),
+      { maxPerDay: Math.min(3, paceLimit) }
+    );
+    fillWarnings.push(...filled.warnings);
+    return filled.proposal;
+  });
+  const allWarnings = [...warnings, ...fillWarnings];
 
   await prisma.aiTask.update({
     where: { id: task.id },
@@ -182,7 +213,7 @@ export async function generatePlan(
   return {
     taskId: task.id,
     proposals,
-    warnings,
+    warnings: allWarnings,
     dates,
     hasActiveItinerary: !!active,
   };
@@ -256,18 +287,117 @@ export function sanitizeProposals(
       days.push({ ...day, activities });
     }
 
-    const covered = new Set(days.map((d) => d.date));
-    const missing = ctx.dates.filter((d) => !covered.has(d));
-    if (missing.length > 0) {
-      warnings.push(
-        `方案「${p.name}」未安排：${missing.map((d) => formatDateCN(d)).join("、")}`
-      );
-    }
-
+    // 缺哪天不在这里告警：由 fillMissingDays 补齐并给出说明，避免同一条信息说两遍
     return { ...p, days };
   });
 
   return { proposals: cleaned, warnings };
+}
+
+/** 补齐用的时间槽：按顺序占用，避免所有补齐项都堆在同一时间 */
+const FILL_SLOTS = [
+  { start: "09:00", end: "11:00", duration: 120 },
+  { start: "11:30", end: "13:00", duration: 90 },
+  { start: "14:00", end: "16:00", duration: 120 },
+] as const;
+
+export type FillableResource = {
+  id: string;
+  name: string;
+  category: string;
+  address?: string | null;
+};
+
+/**
+ * 保证方案覆盖旅行每一天。
+ *
+ * 模型漏天（被截断、或单纯偷懒）时，用还没安排的「想去」资源按时间槽补进去；
+ * 资源也不够时，补一条「自由活动」占位，而不是留空白——空白天数在差异页
+ * 看起来像「AI 建议这天什么都不做」，很容易误判。
+ */
+export function fillMissingDays(
+  proposal: PlanProposal,
+  dates: string[],
+  resources: FillableResource[],
+  opts: { maxPerDay?: number } = {}
+): { proposal: PlanProposal; warnings: string[]; filledDates: string[] } {
+  const maxPerDay = Math.max(1, opts.maxPerDay ?? 3);
+  const byDate = new Map(proposal.days.map((d) => [d.date, d]));
+
+  const usedResourceIds = new Set<string>();
+  for (const day of proposal.days) {
+    for (const a of day.activities) {
+      if (a.resource_id) usedResourceIds.add(a.resource_id);
+    }
+  }
+  const pool = resources.filter((r) => !usedResourceIds.has(r.id));
+
+  const warnings: string[] = [];
+  const filledDates: string[] = [];
+
+  const days: ProposedDay[] = dates.map((date) => {
+    const existing = byDate.get(date);
+    if (existing && existing.activities.length > 0) return existing;
+
+    const activities: ProposedActivity[] = [];
+    const picked: FillableResource[] = [];
+    while (picked.length < maxPerDay && pool.length > 0) {
+      picked.push(pool.shift()!);
+    }
+
+    picked.forEach((r, i) => {
+      const slot = FILL_SLOTS[i] ?? FILL_SLOTS[FILL_SLOTS.length - 1];
+      activities.push({
+        existing_activity_id: null,
+        resource_id: r.id,
+        title: r.name,
+        category: coerceCategory(r.category, ACTIVITY_CATEGORY_VALUES) as ActivityCategoryValue,
+        start_time: slot.start,
+        end_time: slot.end,
+        duration_min: slot.duration,
+        address: r.address ?? null,
+        transport_suggestion: null,
+        reason: "AI 未安排这一天，按剩余想去资源补齐",
+        status: "pending",
+      });
+    });
+
+    if (activities.length === 0) {
+      activities.push({
+        existing_activity_id: null,
+        resource_id: null,
+        title: "自由活动 / 机动时间",
+        category: "rest",
+        start_time: "10:00",
+        end_time: "12:00",
+        duration_min: 120,
+        address: null,
+        transport_suggestion: null,
+        reason: "AI 未安排这一天，留作机动，可手动补充",
+        status: "pending",
+      });
+      warnings.push(
+        `${formatDateCN(date)} AI 未安排，已补上「自由活动」，可手动调整`
+      );
+    } else {
+      warnings.push(
+        `${formatDateCN(date)} AI 未安排，已用「${picked.map((r) => r.name).join("、")}」补齐`
+      );
+    }
+
+    filledDates.push(date);
+    return {
+      date,
+      theme: existing?.theme ?? null,
+      activities,
+    };
+  });
+
+  return {
+    proposal: { ...proposal, days },
+    warnings,
+    filledDates,
+  };
 }
 
 async function loadTaskOrThrow(taskId: string) {

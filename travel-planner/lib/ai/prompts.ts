@@ -35,14 +35,15 @@ export const PLAN_SYSTEM_PROMPT = `你是旅行行程规划助手。你会收到
 1. 只输出一个 JSON 对象，不要输出解释文字，不要使用代码块标记。
 2. 输出结构：
 {"proposals":[{"name":"方案名称","description":"方案说明","days":[{"date":"YYYY-MM-DD","theme":"当天主题或null","activities":[{"existing_activity_id":"保留旧项目时填它的id，新项目填null","resource_id":"关联资源id或null","title":"项目名称","category":"attraction|food|hotel|transport|route|rest|other","start_time":"HH:mm或null","end_time":"HH:mm或null","duration_min":停留分钟数或null,"address":"地址或null","transport_suggestion":"到下一站的交通建议或null","reason":"为什么这样安排","status":"pending"}]}],"pending_questions":["需要用户确认的事项"],"not_scheduled":[{"resource_id":"未安排资源的id","title":"名称","reason":"未安排的原因"}]}],"proposals_count":1}
-3. 生成 1 到 2 套方案。每套方案必须覆盖旅行的每一天，日期必须落在旅行起止日期之内。
+3. 只生成 1 套方案（proposals 数组长度必须为 1），且必须覆盖旅行的每一天，一天都不能少。当天没内容也要安排（例如自由活动、机动时间）。每天 3-5 个项目为宜。
 4. 只安排用户标记为「想去」的资源。没有安排进去的资源放入 not_scheduled 并说明原因。不要强行把全部资源塞进行程。
 5. 当前已有行程中被锁定的项目（is_locked=true）绝对不能修改：不得改名称、不得改日期、不得改时间。若你认为它与其他安排冲突，只能写进 pending_questions，并在方案中把它原样保留。
 6. 当前已有行程中你决定保留的项目，必须把它的 id 填进 existing_activity_id；新增项目填 null。这一点非常重要，系统依赖它计算差异。
 7. 不得编造营业时间、门票价格、交通班次或时长。凡是未经核实的信息，表述中必须带上「需现场确认」字样，或直接填 null。
 8. 行程节奏：轻松每天最多 3 个项目，适中最多 5 个，紧凑最多 8 个。
 9. 时间安排要留出用餐和移动的间隙，避免多个项目时间重叠。
-10. 用户偏好为空的，按景点与美食均衡安排。`;
+10. 用户偏好为空的，按景点与美食均衡安排。
+11. 输出要紧凑：description 不超过 40 字，reason 不超过 25 字，不要复述资源全名。整个 JSON 控制在 3500 字以内，避免被截断。`;
 
 export function buildPlanUserPrompt(input: {
   travel: {
@@ -98,6 +99,8 @@ export function buildPlanUserPrompt(input: {
 
   lines.push("");
   lines.push(`【可安排的日期】${input.dates.join("、")}`);
+  lines.push(`【必须覆盖】共 ${input.dates.length} 天，逐天检查，缺任何一天都算不合格：`);
+  input.dates.forEach((d, i) => lines.push(`  ${i + 1}. ${d}`));
 
   lines.push("");
   lines.push("【用户标记为想去的资源】");
@@ -107,7 +110,7 @@ export function buildPlanUserPrompt(input: {
     for (const r of input.resources) {
       lines.push(
         `- id=${r.id} | ${r.name} | ${r.category}${r.address ? ` | ${r.address}` : ""}${
-          r.description ? ` | ${r.description.slice(0, 80)}` : ""
+          r.description ? ` | ${r.description.slice(0, 60)}` : ""
         }`
       );
     }

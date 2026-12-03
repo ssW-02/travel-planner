@@ -14,6 +14,11 @@ export type ChatRequest = {
    * 所以只能在请求级别覆盖，不能靠换客户端。
    */
   model?: string;
+  /**
+   * 单次输出上限。默认值偏小会让长行程被截断，
+   * 表现就是「AI 输出无效 JSON」和「三天只生成一天」。
+   */
+  maxTokens?: number;
 };
 
 export interface AiClient {
@@ -21,6 +26,8 @@ export interface AiClient {
 }
 
 export const AI_TIMEOUT_MS = 90000;
+/** 默认输出上限：够写满 7 天行程，又不至于让模型慢到不可用 */
+export const AI_MAX_TOKENS = Number(process.env.AI_MAX_TOKENS ?? 6000);
 
 /**
  * 把各家服务商的原始报错翻译成用户能看懂的提示。
@@ -89,7 +96,8 @@ export class OpenAiCompatibleClient implements AiClient {
     try {
       const res = await this.client.chat.completions.create({
         model: req.model ?? this.model,
-        temperature: 0.3,
+        temperature: 0.2,
+        max_tokens: req.maxTokens ?? AI_MAX_TOKENS,
         messages,
         response_format: { type: "json_object" },
       });

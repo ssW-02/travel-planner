@@ -50,6 +50,14 @@ const DIFF_LABEL: Record<string, { label: string; tone: "ok" | "danger" | "warn"
   unchanged: { label: "保留", tone: "muted" },
 };
 
+/** 按已等待时长给出阶段提示，让等待过程有反馈 */
+function waitingStage(seconds: number): string {
+  if (seconds < 6) return "正在读取想去资源与已订交通住宿…";
+  if (seconds < 20) return "正在编排每日行程…";
+  if (seconds < 45) return "正在校验日期覆盖与时间冲突…";
+  return "模型响应较慢，仍在生成，请再等一会儿…";
+}
+
 export default function PlanPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
@@ -65,6 +73,15 @@ export default function PlanPage() {
   const [accepted, setAccepted] = useState<Set<string>>(new Set());
   const [loadingDiff, setLoadingDiff] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  // 生成期间显示已等待秒数：模型慢的时候，静止的按钮看起来像卡死
+  useEffect(() => {
+    if (!generating) return;
+    setElapsed(0);
+    const timer = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [generating]);
 
   async function loadBase() {
     try {
@@ -243,8 +260,14 @@ export default function PlanPage() {
         </div>
 
         {generating ? (
-          <div className="mt-3 rounded-lg bg-accentSoft px-3 py-2 text-[11px] text-accent">
-            正在读取资源并安排每日行程，通常需要 10-40 秒。请不要关闭页面。
+          <div className="mt-3 rounded-lg bg-accentSoft px-3 py-2.5 text-[12px] text-accent">
+            <div className="flex items-center justify-between">
+              <span>{waitingStage(elapsed)}</span>
+              <span className="tabular-nums">已等待 {elapsed} 秒</span>
+            </div>
+            <div className="mt-1 text-[11px] text-[#3f7f66]">
+              正在为全部 {overview?.stats.totalDays ?? 0} 天编排行程，请不要关闭页面。
+            </div>
           </div>
         ) : null}
       </Card>
