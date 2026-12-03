@@ -66,6 +66,12 @@ import type { ActivityItem, BookingItem, ItineraryView, ResourceItem } from "@/l
 
 const emptyDraft: ActivityDraft = { ...emptyActivityDraft };
 
+/** /api/activities/[id]/move 的返回：拖动后是否顺延了当天时间 */
+type MoveResult = {
+  activity: ActivityItem | null;
+  retime: { applied: boolean; reason?: "no_time" | "overflow" };
+};
+
 export default function ItineraryPage() {
   const params = useParams<{ id: string }>();
   const [view, setView] = useState<ItineraryView | null>(null);
@@ -282,34 +288,36 @@ export default function ItineraryPage() {
     const overId = String(over.id);
 
     try {
+      let retime: MoveResult["retime"] | null = null;
       if (overId.startsWith("day:")) {
         const targetDate = overId.slice(4);
         const count = view.days.find((d) => d.date === targetDate)?.activities.length ?? 0;
-        await api.post(`/api/activities/${id}/move`, {
+        const res = await api.post<MoveResult>(`/api/activities/${id}/move`, {
           travelDate: targetDate,
           toIndex: count,
         });
+        retime = res?.retime ?? null;
         setSelectedDate(targetDate);
       } else if (overId !== id && currentDay) {
-        const dragged = currentDay.activities.find((a) => a.id === id);
-        const target = currentDay.activities.find((a) => a.id === overId);
-        // 填了时间的项目，顺序由时间决定；拖动改不了，直接说明白
-        if (dragged?.startTime || target?.startTime) {
-          toast.message("已填开始时间的项目按时间先后排列，改时间即可调整顺序");
-          return;
-        }
         const ids = currentDay.activities.map((a) => a.id);
         const from = ids.indexOf(id);
         const to = ids.indexOf(overId);
         if (from >= 0 && to >= 0) {
           const ordered = arrayMove(ids, from, to);
-          await api.post(`/api/activities/${id}/move`, {
+          const res = await api.post<MoveResult>(`/api/activities/${id}/move`, {
             travelDate: selectedDate,
             toIndex: ordered.indexOf(id),
           });
+          retime = res?.retime ?? null;
         }
       } else {
         return;
+      }
+
+      if (retime?.applied) {
+        toast.success("已按新顺序重排当天时间");
+      } else if (retime?.reason === "overflow") {
+        toast.message("当天时间已排满，没法自动顺延，先改一下时间再拖");
       }
       await load();
     } catch (e) {
@@ -342,7 +350,7 @@ export default function ItineraryPage() {
     <div>
       <SectionTitle
         title="每日行程"
-        desc={`${view.itinerary.name} · 共 ${view.dates.length} 天。填了开始时间的项目会按时间自动排列；未填时间的可拖动排序，拖动左侧圆点可跨天移动。`}
+        desc={`${view.itinerary.name} · 共 ${view.dates.length} 天。拖动圆点可调整顺序，有时间的项目会按新顺序自动顺延时间（保留各自时长）；拖动左侧圆点还可跨天移动。`}
         right={
           <div className="flex items-center gap-2">
             <Badge tone={view.itinerary.status === "active" ? "ok" : "muted"}>

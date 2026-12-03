@@ -8,6 +8,11 @@ import {
 } from "@/lib/utils";
 import { parseOrThrow, activityInputSchema } from "@/lib/validation";
 import { orderDayActivities, sortActivitiesByDateThenTime } from "@/lib/activity-order";
+import {
+  hasAnyStartTime,
+  planRetimeByOrder,
+  type RetimedSlot,
+} from "@/lib/activity-retime";
 import { getTravelOrThrow } from "./travel";
 
 export async function getActiveItinerary(travelId: string) {
@@ -414,12 +419,18 @@ export async function moveActivity(
     }
   });
 
+  // 拖动即定序：目标那天按拖放顺序把时间整体顺延一次，
+  // 否则「按时间排序」会把拖出来的顺序再收回去。
+  const retime = await retimeDayByOrder(current.itineraryId, input.travelDate, orderedIds);
+
   if (current.travelDate !== input.travelDate) {
     await renumberDay(current.itineraryId, current.travelDate);
   }
+
   // 目标日再按时间收一次，避免拖进来的项目落在错误位置
   await renumberDay(current.itineraryId, input.travelDate);
-  return prisma.activity.findUnique({ where: { id } });
+  const saved = await prisma.activity.findUnique({ where: { id } });
+  return { activity: saved, retime };
 }
 
 /**
@@ -442,6 +453,57 @@ export async function renumberDay(itineraryId: string, travelDate: string) {
     }
   }
   return ordered.map((a, i) => ({ id: a.id, sortOrder: i * 100 }));
+}
+
+export type RetimeOutcome =
+  | { applied: true; slots: RetimedSlot[] }
+  | { applied: false; reason: "no_time" | "overflow" };
+
+/**
+ * 「按顺序重排时间」：按给定顺序把当天的时间重新铺一遍。
+ *
+ * 只在当天已经有项目填了开始时间时生效 —— 一天里全是没时间的项目，
+ * 说明用户在用纯手动顺序，这时凭空造时间是错的。
+ */
+export async function retimeDayByOrder(
+  itineraryId: string,
+  travelDate: string,
+  orderedIds: string[]
+): Promise<RetimeOutcome> {
+  const rows = await prisma.activity.findMany({
+    where: { itineraryId, travelDate },
+  });
+  if (rows.length === 0) return { applied: false, reason: "no_time" };
+  if (!hasAnyStartTime(rows)) return { applied: false, reason: "no_time" };
+
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const ordered: typeof rows = [];
+  for (const id of orderedIds) {
+    const row = byId.get(id);
+    if (row) ordered.push(row);
+  }
+  // 兜底：顺序里没提到的项目追加到末尾，保证一个都不漏
+  for (const row of rows) {
+    if (!ordered.some((o) => o.id === row.id)) ordered.push(row);
+  }
+
+  const slots = planRetimeByOrder(ordered);
+  if (!slots) return { applied: false, reason: "overflow" };
+
+  await prisma.$transaction(
+    slots.map((s) =>
+      prisma.activity.update({
+        where: { id: s.id },
+        data: {
+          startTime: s.startTime,
+          endTime: s.endTime,
+          ...(s.endTime ? { duration: s.durationMinutes } : {}),
+        },
+      })
+    )
+  );
+
+  return { applied: true, slots };
 }
 
 /** 供 UI 展示「结束时间」建议（开始时间 + 时长） */

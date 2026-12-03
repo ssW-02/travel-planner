@@ -234,7 +234,7 @@ describe("问题一 · 删除与跨天移动后的顺序", () => {
     ]);
   });
 
-  it("跨天拖动后，目标那天按时间重新排列", async () => {
+  it("跨天拖动后，按落点顺序重排目标那天的时间", async () => {
     const t = await seedTravel();
     const it = await prisma.itinerary.create({
       data: { travelId: t.id, name: "行程", status: "active" },
@@ -253,19 +253,19 @@ describe("问题一 · 删除与跨天移动后的顺序", () => {
       startTime: "08:00",
     });
 
-    // 追加到第二天末尾，但它的时间更早（08:00 < 09:00），应该插到前面
+    // 拖到第二天末尾 → 排在末尾，时间跟着顺延（不再由原来的 08:00 决定位置）
     await moveActivity(moving.id, { travelDate: D2, toIndex: 1 });
 
     const view = await getItinerary(it.id);
     expect(view.days.find((d) => d.date === D1)!.activities).toHaveLength(0);
     expect(view.days.find((d) => d.date === D2)!.activities.map((a) => a.title)).toEqual([
-      "第一天赶早",
       "第二天早上",
+      "第一天赶早",
     ]);
     const rows = await prisma.activity.findMany({
       where: { itineraryId: it.id, travelDate: D2 },
       orderBy: { sortOrder: "asc" },
     });
-    expect(rows.map((r) => r.id)).toEqual([moving.id, existing.id]);
+    expect(rows.map((r) => r.id)).toEqual([existing.id, moving.id]);
   });
 });

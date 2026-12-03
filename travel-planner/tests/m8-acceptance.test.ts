@@ -318,11 +318,14 @@ describe("验收场景四 · 手动编辑行程", () => {
     )!;
     await updateActivity(kiyomizu.id, { startTime: "08:00", endTime: "09:30" });
 
-    // 拖排序：午饭 12:00 晚于清水寺 08:00，按时间规则仍排在后面（顺序由时间决定）
+    // 拖排序：午饭拖到最前，当天的开始时间跟着整体顺延
     await moveActivity(added.id, { travelDate: D1, toIndex: 0 });
-    expect(
-      (await getItinerary(itId)).days.find((d) => d.date === D1)!.activities.map((a) => a.title)
-    ).toEqual(["清水寺", "锦市场吃午饭"]);
+    const afterDrag = (await getItinerary(itId)).days.find((d) => d.date === D1)!.activities;
+    expect(afterDrag.map((a) => a.title)).toEqual(["锦市场吃午饭", "清水寺"]);
+    expect(afterDrag.map((a) => [a.startTime, a.endTime])).toEqual([
+      ["08:00", "09:00"],
+      ["12:00", "13:30"],
+    ]);
 
     // 拖到次日
     await moveActivity(added.id, { travelDate: D2, toIndex: 0 });
@@ -343,15 +346,16 @@ describe("验收场景四 · 手动编辑行程", () => {
     const freshD5 = fresh.days.find((d) => d.date === D5)!;
 
     expect(day1.activities.map((a) => a.title)).toEqual(["清水寺"]);
-    // 拖到次日生效，且次日按时间排：伏见稻荷 09:00 在午饭 12:00 之前
-    expect(day2.activities.map((a) => a.title)).toEqual(["伏见稻荷", "锦市场吃午饭"]);
+    // 拖到次日落在最前，次日时间同样顺延
+    expect(day2.activities.map((a) => a.title)).toEqual(["锦市场吃午饭", "伏见稻荷"]);
     const day2Starts = day2.activities.map((a) => a.startTime).filter(Boolean) as string[];
     expect([...day2Starts].sort()).toEqual(day2Starts);
 
     const lockedItem = day1.activities[0];
     expect(lockedItem.isLocked).toBe(true);
-    expect(lockedItem.startTime).toBe("08:00");
-    expect(lockedItem.endTime).toBe("09:30");
+    // 拖动顺延后清水寺接的是午饭原来的锚点；锁定只保护内容不被 AI 改
+    expect(lockedItem.startTime).toBe("12:00");
+    expect(lockedItem.endTime).toBe("13:30");
 
     expect(freshD5.activities).toHaveLength(0);
     const totalActivities = fresh.days.reduce((n, d) => n + d.activities.length, 0);
