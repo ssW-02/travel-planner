@@ -16,6 +16,7 @@ import { cn, formatDateCN } from "@/lib/utils";
 import { UNGROUPED_GROUP_ID } from "@/lib/home-summary";
 import { GroupIcon } from "@/components/group-icon";
 import { Button } from "@/components/ui";
+import { Greeting } from "@/components/greeting";
 import type { HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
 export const UNGROUPED_ID = UNGROUPED_GROUP_ID;
@@ -32,7 +33,6 @@ export type HomeSidebarProps = {
   onEditGroup: (group: TravelGroupItem) => void;
   onCreateTravel: () => void;
   onOpenSettings: () => void;
-  greeting: string;
   dateLabel: string;
 };
 
@@ -60,7 +60,6 @@ export function HomeSidebar({
   onEditGroup,
   onCreateTravel,
   onOpenSettings,
-  greeting,
   dateLabel,
 }: HomeSidebarProps) {
   // 展开状态只存在本地：分组像文件夹，点一下展开里面的旅行
@@ -101,9 +100,9 @@ export function HomeSidebar({
           <span className="text-heading font-bold tracking-display text-ink">旅行计划助手</span>
         </Link>
 
-        {/* 日期问候 */}
+        {/* 固定问候语：「Go」加粗，其余常规字重 */}
         <div className="mt-6">
-          <div className="text-body font-semibold text-ink">{greeting}</div>
+          <Greeting className="text-body text-ink" leadClassName="font-bold" />
           <div className="mt-1 text-small text-ink/60">{dateLabel}</div>
           <p className="mt-3 text-small leading-5 text-ink/60">今天想安排哪一段旅程？</p>
         </div>

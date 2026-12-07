@@ -10,6 +10,7 @@ import { formatDateCN, tripDays, weekdayCN } from "@/lib/utils";
 import { summarizeTravels, filterTravelsForGroup } from "@/lib/home-summary";
 import { HERO_COVER, coverFor, heroCoverFor } from "@/lib/cover";
 import { HomeSidebar, UNGROUPED_ID } from "@/components/home-sidebar";
+import { Greeting } from "@/components/greeting";
 import { HomeSummaryCards } from "@/components/home-summary-cards";
 import { GroupIcon, GroupIconPicker } from "@/components/group-icon";
 import {
@@ -25,14 +26,6 @@ import {
 import type { HomeData, HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
 const UNGROUPED = UNGROUPED_ID;
-
-function greetingOf(hour: number) {
-  if (hour < 5) return "夜深了";
-  if (hour < 11) return "早上好";
-  if (hour < 13) return "中午好";
-  if (hour < 18) return "下午好";
-  return "晚上好";
-}
 
 function todayISO(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -180,11 +173,11 @@ export default function HomePage() {
   }
 
   const selectedGroup = groups.find((g) => g.id === selected) ?? null;
-  // 全部旅行：问候语里混一个衬线斜体点缀词；分组视角：直接用分组名
+  // 全部旅行：固定问候语，「Go」加粗；分组视角：直接用分组名
   const heroTitle =
     selected === null ? (
       <>
-        {greetingOf(now.getHours())}，<span className="accent-serif">去哪里出发</span>？
+        <Greeting leadClassName="font-bold" restClassName="font-normal accent-serif" />
       </>
     ) : selected === UNGROUPED ? (
       "未分组"
@@ -214,7 +207,6 @@ export default function HomePage() {
         onEditGroup={openEditGroup}
         onCreateTravel={() => router.push("/travels/new")}
         onOpenSettings={() => toast.message("当前为本地单人使用，暂不需要账号设置")}
-        greeting={greetingOf(now.getHours())}
         dateLabel={dateLabel}
       />
 
