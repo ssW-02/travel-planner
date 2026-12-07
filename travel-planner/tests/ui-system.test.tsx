@@ -38,7 +38,8 @@ describe("设计系统 · 令牌层", () => {
       "lineStrong",
       "accent",
       "accentSoft",
-      "sage",
+      "flame",
+      "sea",
       "glass",
       "ok",
       "warn",
@@ -65,9 +66,10 @@ describe("设计系统 · 令牌层", () => {
 
   it("全局样式给出纸色底、16px 基准与键盘焦点环", () => {
     const css = read("app/globals.css");
-    expect(css).toMatch(/--paper:\s*#f6f2ea/i);
+    expect(css).toMatch(/--paper:\s*#ffffff/i);
     expect(css).toMatch(/--accent:/);
-    expect(css).toMatch(/--sage:/);
+    expect(css).toMatch(/--flame:/);
+    expect(css).toMatch(/--sea:/);
     expect(css).toMatch(/--glass:/);
     expect(css).toMatch(/font-size:\s*16px/);
     expect(css).toMatch(/:focus-visible/);

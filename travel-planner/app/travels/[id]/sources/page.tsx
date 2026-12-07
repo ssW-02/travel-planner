@@ -202,7 +202,7 @@ export default function SourcesPage() {
                 onClick={() => setTab(t.key)}
                 className={cn(
                   "flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-small transition",
-                  tab === t.key ? "bg-surface font-semibold text-ink shadow-soft" : "text-muted"
+                  tab === t.key ? "bg-paperDeep font-semibold text-ink" : "text-muted"
                 )}
               >
                 <Icon size={13} />

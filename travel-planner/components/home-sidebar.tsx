@@ -36,17 +36,17 @@ export type HomeSidebarProps = {
   dateLabel: string;
 };
 
-/** 鼠尾草绿圆形徽章：只给「新建」这类入口用，里面放白色线性图标 */
-function SageBadge({ children }: { children: React.ReactNode }) {
+/** 海岸橘圆形徽章：只给「新建」这类入口用，里面放白色线性图标 */
+function BrandBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage text-white">
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-flame text-white">
       {children}
     </span>
   );
 }
 
 /**
- * 首页侧栏：与页面同色的奶油素底，靠一条发丝线和主内容区分。
+ * 首页侧栏：与页面同色的纯白素底，靠一条发丝线和主内容区分。
  * 顺序是 品牌 → 日期问候 → 分组树 → 底部新建入口，不放图片。
  */
 export function HomeSidebar({
@@ -96,7 +96,7 @@ export function HomeSidebar({
       {/* 品牌 */}
       <div className="px-6 pt-6">
         <Link href="/trips" className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-flame text-white">
             <Compass size={18} />
           </span>
           <span className="text-heading font-bold tracking-display text-ink">旅行计划助手</span>
@@ -132,9 +132,9 @@ export function HomeSidebar({
           aria-label="新建分组"
           title="新建分组"
         >
-          <SageBadge>
+          <BrandBadge>
             <Plus size={12} />
-          </SageBadge>
+          </BrandBadge>
         </button>
       </div>
 
@@ -190,9 +190,9 @@ export function HomeSidebar({
             className="flex items-center gap-2 text-small font-medium text-ink/70 transition-colors hover:text-ink"
             aria-label="新建分组"
           >
-            <SageBadge>
+            <BrandBadge>
               <Plus size={12} />
-            </SageBadge>
+            </BrandBadge>
             新建分组
           </button>
           <button
@@ -240,7 +240,7 @@ function FolderItem({
           className={cn(
             "flex h-10 w-full items-center gap-2 rounded-full px-3 text-left text-body transition-colors",
             active
-              ? "bg-surface font-semibold text-ink shadow-soft"
+              ? "bg-paperDeep font-semibold text-ink"
               : "text-ink/80 hover:bg-paperDeep"
           )}
         >
@@ -325,7 +325,7 @@ function SidebarItem({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-10 w-full items-center gap-2 rounded-full px-3 text-left text-body transition-colors",
-        active ? "bg-surface font-semibold text-ink shadow-soft" : "text-ink/80 hover:bg-paperDeep"
+        active ? "bg-paperDeep font-semibold text-ink" : "text-ink/80 hover:bg-paperDeep"
       )}
     >
       <span className={active ? "text-accent" : "text-ink/50"}>{icon}</span>

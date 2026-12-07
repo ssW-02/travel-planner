@@ -47,7 +47,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="flex min-h-screen">
-      {/* 与首页同一块奶油素底 + 发丝线；顶部放一张目的地封面小图作为旅行身份 */}
+      {/* 与首页同一块纯白素底 + 发丝线；顶部放一张目的地封面小图作为旅行身份 */}
       <aside className="sticky top-0 flex h-screen w-[256px] shrink-0 flex-col border-r border-line bg-paper">
         <div className="px-6 pt-6">
           <Link
@@ -105,7 +105,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
                 className={cn(
                   "flex h-10 items-center gap-2 rounded-full px-3 text-body transition-colors",
                   active
-                    ? "bg-surface font-semibold text-ink shadow-soft"
+                    ? "bg-paperDeep font-semibold text-ink"
                     : "text-ink/80 hover:bg-paperDeep"
                 )}
               >

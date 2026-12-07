@@ -462,8 +462,8 @@ function GroupSection({
   return (
     <section>
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-        {/* 分组用鼠尾草绿圆形徽章起头，图标为白色线性 */}
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage text-white">
+        {/* 分组用海岸橘圆形徽章起头，图标为白色线性 */}
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-flame text-white">
           <GroupIcon name={group.icon} size={14} />
         </span>
         <h2 className="text-title text-ink">{group.name}</h2>

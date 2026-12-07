@@ -766,7 +766,7 @@ function DayNavItem({
       onClick={onClick}
       className={cn(
         "flex h-10 w-full items-center gap-2 rounded-sm px-3 text-left text-small transition",
-        active ? "bg-surface font-medium shadow-soft" : "text-muted hover:bg-surface/60",
+        active ? "bg-paperDeep font-medium" : "text-muted hover:bg-paperDeep",
         isOver ? "ring-2 ring-accent/40" : ""
       )}
     >

@@ -370,10 +370,10 @@ export default function ResourcesPage() {
                         "h-6 rounded-full px-2 text-meta transition-colors",
                         r.userStatus === s.value
                           ? s.value === "want"
-                            ? "bg-surface font-semibold text-accent shadow-soft"
+                            ? "bg-paperDeep font-semibold text-accent"
                             : s.value === "scheduled"
-                              ? "bg-surface font-semibold text-ok shadow-soft"
-                              : "bg-surface font-semibold text-muted shadow-soft"
+                              ? "bg-paperDeep font-semibold text-ok"
+                              : "bg-paperDeep font-semibold text-muted"
                           : "text-muted hover:text-ink"
                       )}
                     >
@@ -551,7 +551,7 @@ function FilterChip({
       onClick={onClick}
       className={cn(
         "rounded-sm px-2 py-2 text-small transition",
-        active ? "bg-surface font-medium text-ink shadow-soft" : "text-muted hover:bg-surface/60"
+        active ? "bg-paperDeep font-medium text-ink" : "text-muted hover:bg-paperDeep"
       )}
     >
       {children}

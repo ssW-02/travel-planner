@@ -145,7 +145,7 @@ export function Field({
 }
 
 const controlCls =
-  "w-full rounded-sm border border-lineStrong bg-white/80 px-4 text-body text-ink outline-none transition-colors placeholder:text-faint hover:border-ink/40 focus:border-accent focus:ring-2 focus:ring-sage/40 disabled:bg-paperDeep disabled:text-faint";
+  "w-full rounded-sm border border-lineStrong bg-white/80 px-4 text-body text-ink outline-none transition-colors placeholder:text-faint hover:border-ink/40 focus:border-accent focus:ring-2 focus:ring-flame/40 disabled:bg-paperDeep disabled:text-faint";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(controlCls, "h-10", className)} />;
@@ -321,7 +321,7 @@ export function Progress({
       <div
         className={cn(
           "h-full rounded-full transition-all duration-500",
-          tone === "ok" ? "bg-accent" : "bg-sage"
+          tone === "ok" ? "bg-sea" : "bg-flame"
         )}
         style={{ width: `${pct}%` }}
       />
@@ -439,7 +439,7 @@ export function Segmented<T extends string>({
           className={cn(
             "h-8 rounded-full px-4 text-small transition-colors",
             value === o.value
-              ? "bg-surface font-semibold text-ink shadow-soft"
+              ? "bg-paperDeep font-semibold text-ink"
               : "text-muted hover:text-ink"
           )}
         >

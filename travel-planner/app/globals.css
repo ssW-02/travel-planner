@@ -9,21 +9,21 @@
   --font-serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", Georgia,
     "Times New Roman", serif;
 
-  /* 与 tailwind.config.ts 保持一致，供纯 CSS 使用 */
-  --paper: #f6f2ea;
-  --paper-deep: #efeae0;
+  /* 与 tailwind.config.ts 保持一致，供纯 CSS 使用：白底 + 海岸橘 */
+  --paper: #ffffff;
+  --paper-deep: #f7f6f3;
   --surface: #ffffff;
-  --surface-alt: #fbf9f4;
-  --glass: rgba(255, 255, 255, 0.55);
+  --surface-alt: #fafaf8;
+  --glass: rgba(255, 255, 255, 0.62);
   --ink: #141414;
   --muted: #6b6b66;
   --faint: #94948d;
-  --line: rgba(20, 20, 20, 0.12);
-  --line-strong: rgba(20, 20, 20, 0.24);
-  --accent: #3e4a3a;
-  --accent-soft: #e4ebdb;
-  --sage: #a8b99a;
+  --line: rgba(20, 20, 20, 0.1);
+  --line-strong: rgba(20, 20, 20, 0.22);
+  --accent: #c1440e;
+  --accent-soft: #ffede3;
   --flame: #ff8357;
+  --sea: #0e7c7b;
 }
 
 html,
@@ -64,7 +64,7 @@ textarea::placeholder {
 
 /* 键盘可达性：鼠标点击不出现，键盘 Tab 才出现 */
 :focus-visible {
-  outline: 2px solid rgba(62, 74, 58, 0.5);
+  outline: 2px solid rgba(193, 68, 14, 0.45);
   outline-offset: 2px;
 }
 
