@@ -3,46 +3,47 @@ import type { Config } from "tailwindcss";
 /**
  * 设计系统 · 令牌层
  *
- * 三条硬规则：
- * 1. 间距只用 8pt 栅格：4 / 8 / 12 / 16 / 24 / 32 / 40 / 48。
- *    这里直接把 spacing 收敛成这九档，写 p-5、py-9 之类的类名不会生成任何样式，
- *    配合 tests/m19-design-tokens.test.tsx 在 CI 里兜底。
- * 2. 字号只有六级：32 / 24 / 20 / 16 / 14 / 12，行高按 8pt 对齐。
- * 3. 颜色、圆角、阴影全部语义化，页面里不写裸十六进制。
+ * 依据《旅行计划助手 · 设计语言规范》：
+ * 1. 色相只有奶油、墨色、鼠尾草绿、深绿、玻璃白、发丝线；
+ * 2. 标题是无衬线粗体，点缀词用衬线斜体；界面正文 13–15px；
+ * 3. 圆角节奏固定：图片卡 24、玻璃面板 16、控件 10、按钮胶囊；
+ * 4. 投影基本不用，只有玻璃层允许一层极淡的柔影；
+ * 5. 间距沿用 8pt 栅格（4 / 8 / 12 / 16 / 24 / 32 / 40 / 48），
+ *    写 p-5、py-9 之类的类名不会生成任何样式，由 tests/m19 兜底。
  */
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        /* 中性色：暖灰纸感，靠明度分层，不靠色相 */
-        paper: "#F4F1EA", // 页面底色
-        paperDeep: "#ECE8DF", // 侧栏 / 内嵌区
-        paperHover: "#E4DFD4", // 侧栏悬浮
-        surface: "#FFFFFF", // 卡片
-        surfaceAlt: "#FAF8F3", // 卡片内的次级块
-        ink: "#191814", // 标题
-        inkSoft: "#3B3830", // 强调正文
-        muted: "#6B6759", // 次要正文
-        faint: "#857F6F", // 元信息
-        line: "#E5E0D4", // 发丝线
-        lineStrong: "#D5CEBE", // 输入框 / 分隔
-        /* 品牌色：深松绿，只用于主操作、选中态与链接 */
-        accent: "#2F4A3B",
-        accentDeep: "#22382C",
-        accentSoft: "#E8EDE7",
-        /* 语义色 */
-        ok: "#3E6B4E",
-        okSoft: "#E6EFE7",
-        warn: "#8A5F22",
-        warnSoft: "#F6EDDA",
-        danger: "#9C3B31",
-        dangerSoft: "#F7E7E3",
-        /* 兼容旧命名：导轨类界面已改为浅色侧栏，保留令牌避免残留引用报错 */
-        rail: "#ECE8DF",
-        railHover: "#E4DFD4",
-        railActive: "#E8EDE7",
-        railText: "#6B6759",
+        /* 奶油纸感：页面与侧栏同色，靠发丝线而不是色差来分区 */
+        paper: "#F6F2EA", // 页面底色、侧栏底色
+        paperDeep: "#EFEAE0", // 悬停、内嵌区
+        paperHover: "#E7E1D5",
+        surface: "#FFFFFF",
+        surfaceAlt: "#FBF9F4",
+        glass: "rgba(255,255,255,0.55)", // 玻璃白，配合 backdrop-blur-md(12px) 使用
+        /* 墨色：标题、正文、主按钮 */
+        ink: "#141414",
+        inkSoft: "#33332F",
+        muted: "#6B6B66", // 约 60% 墨色
+        faint: "#94948D",
+        /* 发丝线：分隔线、输入框与卡片描边 */
+        line: "rgba(20,20,20,0.12)",
+        lineStrong: "rgba(20,20,20,0.24)",
+        /* 鼠尾草绿与深绿：只做点缀，绿色面积控制在一屏 15% 以内 */
+        accent: "#3E4A3A", // 深绿：浅绿之上的文字、选中态、链接
+        accentDeep: "#2C3529",
+        accentSoft: "#E4EBDB", // 鼠尾草绿浅底
+        accentSoftDeep: "#D8E2CC",
+        sage: "#A8B99A", // 圆形徽章、进度、选中指示
+        /* 语义色：成功沿用深绿；提醒用中性墨色；只有危险保留一个砖红 */
+        ok: "#3E4A3A",
+        okSoft: "#E4EBDB",
+        warn: "#5A564E",
+        warnSoft: "#F1ECE2",
+        danger: "#A4453A",
+        dangerSoft: "#F6E8E3",
       },
       spacing: {
         0: "0px",
@@ -56,33 +57,37 @@ const config: Config = {
         12: "48px",
       },
       borderRadius: {
-        sm: "8px",
+        sm: "10px", // 控件：输入框、下拉框、行内提示条
         DEFAULT: "12px",
         md: "12px",
-        lg: "16px",
+        lg: "16px", // 玻璃信息面板、表单面板
         xl: "20px",
-        "2xl": "24px",
+        "2xl": "24px", // 图片卡、Hero、弹窗
       },
       boxShadow: {
-        /* 轻投影：只在需要「浮起来」的地方用，静态块只靠发丝线 */
-        soft: "0 1px 2px rgba(25,24,20,0.04)",
-        lift: "0 1px 2px rgba(25,24,20,0.05), 0 12px 32px -20px rgba(25,24,20,0.28)",
-        float: "0 24px 48px -28px rgba(25,24,20,0.32)",
+        /* 玻璃层唯一允许的投影：极淡，只用于把玻璃从照片上托起来 */
+        soft: "0 8px 24px rgba(20,20,20,0.06)",
+        lift: "0 12px 32px rgba(20,20,20,0.10)",
+        float: "0 24px 48px -16px rgba(20,20,20,0.18)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
-        display: ["var(--font-display)"],
+        /* 标题与正文同一套无衬线，靠字号和字重拉开层级 */
+        display: ["var(--font-sans)"],
+        /* 衬线体只给标题里的斜体点缀词用 */
+        serif: ["var(--font-serif)"],
       },
       /**
-       * 排版层级：32 / 24 / 20 / 16 / 14 / 12
-       * 行高依次 40 / 32 / 28 / 24 / 20 / 16，正好落在 4pt 上。
+       * 排版层级：48 / 32 / 24 / 18 / 14 / 13 / 12
+       * 标题四档自带 700 字重，正文三档 400。
        */
       fontSize: {
-        display: ["32px", { lineHeight: "40px", letterSpacing: "-0.02em" }],
-        title: ["24px", { lineHeight: "32px", letterSpacing: "-0.015em" }],
-        heading: ["20px", { lineHeight: "28px", letterSpacing: "-0.01em" }],
-        body: ["16px", { lineHeight: "24px" }],
-        small: ["14px", { lineHeight: "20px" }],
+        hero: ["48px", { lineHeight: "52px", letterSpacing: "-0.025em", fontWeight: "700" }],
+        display: ["32px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700" }],
+        title: ["24px", { lineHeight: "28px", letterSpacing: "-0.015em", fontWeight: "700" }],
+        heading: ["18px", { lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "700" }],
+        body: ["14px", { lineHeight: "20px" }],
+        small: ["13px", { lineHeight: "16px" }],
         meta: ["12px", { lineHeight: "16px" }],
       },
       letterSpacing: {
@@ -91,15 +96,16 @@ const config: Config = {
       },
       maxWidth: {
         content: "1120px",
+        wide: "1280px",
       },
       keyframes: {
         "fade-up": {
-          from: { opacity: "0", transform: "translateY(4px)" },
+          from: { opacity: "0", transform: "translateY(8px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
       },
       animation: {
-        "fade-up": "fade-up 0.18s cubic-bezier(0.22,1,0.36,1)",
+        "fade-up": "fade-up 0.2s cubic-bezier(0, 0, 0.2, 1)",
       },
     },
   },

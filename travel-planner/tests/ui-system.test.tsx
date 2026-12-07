@@ -37,6 +37,9 @@ describe("设计系统 · 令牌层", () => {
       "line",
       "lineStrong",
       "accent",
+      "accentSoft",
+      "sage",
+      "glass",
       "ok",
       "warn",
       "danger",
@@ -62,13 +65,18 @@ describe("设计系统 · 令牌层", () => {
 
   it("全局样式给出纸色底、16px 基准与键盘焦点环", () => {
     const css = read("app/globals.css");
-    expect(css).toMatch(/--paper:/);
+    expect(css).toMatch(/--paper:\s*#f6f2ea/i);
     expect(css).toMatch(/--accent:/);
+    expect(css).toMatch(/--sage:/);
+    expect(css).toMatch(/--glass:/);
     expect(css).toMatch(/font-size:\s*16px/);
     expect(css).toMatch(/:focus-visible/);
     expect(css).toMatch(/card-lift/);
+    // 玻璃白：12px 背景模糊，并且放在 components 层，工具类可以覆盖底色
+    expect(css).toMatch(/\.glass\s*\{[\s\S]*?backdrop-filter:\s*blur\(12px\)/);
+    expect(css).toMatch(/@layer components\s*\{\s*\/\* 玻璃白/);
     // 背景不再用渐变堆装饰
-    expect(css).not.toMatch(/radial-gradient/);
+    expect(css).not.toMatch(/radial-gradient|linear-gradient/);
   });
 
   it("页面里不出现裸十六进制颜色", () => {
@@ -92,10 +100,12 @@ describe("设计系统 · 令牌层", () => {
 });
 
 describe("设计系统 · 基础组件", () => {
-  it("主按钮用墨色实底，loading 时禁用并显示旋转图标", () => {
+  it("主按钮是墨色实心胶囊，loading 时禁用并显示旋转图标", () => {
     const { rerender } = render(<Button variant="primary">保存</Button>);
     const btn = screen.getByRole("button", { name: "保存" });
     expect(btn.className).toContain("bg-ink");
+    expect(btn.className).toContain("rounded-full");
+    expect(btn.className).toContain("btn-primary");
     expect(btn).toBeEnabled();
 
     rerender(
@@ -116,13 +126,18 @@ describe("设计系统 · 基础组件", () => {
     expect(screen.getByRole("button").className).toContain("h-12");
   });
 
-  it("徽章按语义着色并保持 24px 高", () => {
+  it("徽章按语义着色并保持 24px 高的胶囊", () => {
     const { rerender } = render(<Badge tone="ok">已完成</Badge>);
     const ok = screen.getByText("已完成");
     expect(ok.className).toContain("bg-okSoft");
     expect(ok.className).toContain("h-6");
+    expect(ok.className).toContain("rounded-full");
     rerender(<Badge tone="danger">失败</Badge>);
     expect(screen.getByText("失败").className).toContain("bg-dangerSoft");
+    // 「待规划」这类中性标签是白玻璃底
+    cleanup();
+    render(<Badge tone="muted">待规划</Badge>);
+    expect(screen.getByText("待规划").className).toContain("glass");
   });
 
   it("可点击卡片带悬浮动效，静态卡片保持安静", () => {
@@ -132,10 +147,11 @@ describe("设计系统 · 基础组件", () => {
     expect(screen.getByText("x").className).not.toContain("card-lift");
   });
 
-  it("卡片只用发丝线，不默认加投影", () => {
+  it("卡片是玻璃白 + 发丝线，不默认加投影", () => {
     render(<Card data-testid="card">x</Card>);
     const cls = screen.getByTestId("card").className;
     expect(cls).toContain("border-line");
+    expect(cls).toContain("glass");
     expect(cls).not.toContain("shadow");
   });
 
@@ -173,10 +189,10 @@ describe("设计系统 · 页面级组件", () => {
     expect(screen.getByRole("button", { name: "创建" })).toBeInTheDocument();
   });
 
-  it("StatCard 标签 12px、数值 24px、单位 12px", () => {
+  it("StatCard 标签 12px、数值 32px 加粗、单位 12px", () => {
     render(<StatCard label="已整理资源" value={12} unit="个" icon={<span>i</span>} />);
     expect(screen.getByText("已整理资源").className).toContain("text-meta");
-    expect(screen.getByText("12").className).toContain("text-title");
+    expect(screen.getByText("12").className).toContain("text-display");
     expect(screen.getByText("个").className).toContain("text-meta");
   });
 

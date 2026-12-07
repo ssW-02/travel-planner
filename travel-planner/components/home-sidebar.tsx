@@ -36,9 +36,18 @@ export type HomeSidebarProps = {
   dateLabel: string;
 };
 
+/** 鼠尾草绿圆形徽章：只给「新建」这类入口用，里面放白色线性图标 */
+function SageBadge({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage text-white">
+      {children}
+    </span>
+  );
+}
+
 /**
- * 首页侧栏：浅色纸感底 + 发丝线分栏。
- * 选中项脱离底色浮成一张白色小卡，形成最轻的一层材质对比。
+ * 首页侧栏：与页面同色的奶油素底，靠一条发丝线和主内容区分。
+ * 顺序是 品牌 → 日期问候 → 分组树 → 底部新建入口，不放图片。
  */
 export function HomeSidebar({
   groups,
@@ -82,27 +91,26 @@ export function HomeSidebar({
   }
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[264px] shrink-0 flex-col border-r border-line bg-paperDeep">
-      {/* 品牌 + 问候语 */}
-      <div className="px-6 pb-6 pt-6">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-ink text-white">
-            <Compass size={16} />
+    <aside className="sticky top-0 flex h-screen w-[264px] shrink-0 flex-col border-r border-line bg-paper">
+      {/* 品牌 */}
+      <div className="px-6 pt-6">
+        <Link href="/" className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage text-white">
+            <Compass size={18} />
           </span>
-          <span className="font-display text-heading font-semibold tracking-display text-ink">
-            旅行计划助手
-          </span>
+          <span className="text-heading font-bold tracking-display text-ink">旅行计划助手</span>
         </Link>
-        <div className="mt-2 text-meta text-faint">{dateLabel}</div>
 
+        {/* 日期问候 */}
         <div className="mt-6">
-          <div className="text-title font-semibold tracking-display text-ink">{greeting}</div>
-          <div className="mt-1 text-small text-muted">今天想安排哪一段旅程？</div>
+          <div className="text-body font-semibold text-ink">{greeting}</div>
+          <div className="mt-1 text-small text-ink/60">{dateLabel}</div>
+          <p className="mt-3 text-small leading-5 text-ink/60">今天想安排哪一段旅程？</p>
         </div>
       </div>
 
-      {/* 主导航 */}
-      <div className="px-3">
+      {/* 主导航：玻璃胶囊包住链接，当前项白底突出 */}
+      <nav className="mt-8 px-3">
         <SidebarItem
           icon={<LayoutGrid size={16} />}
           label="全部旅行"
@@ -110,18 +118,20 @@ export function HomeSidebar({
           active={selectedGroupId === null}
           onClick={() => onSelect(null)}
         />
-      </div>
+      </nav>
 
-      {/* 分组 */}
+      {/* 分组树 */}
       <div className="mt-6 flex items-center justify-between px-6 pb-2">
-        <span className="text-meta font-medium uppercase tracking-eyebrow text-faint">分组</span>
+        <span className="text-meta font-semibold uppercase tracking-eyebrow text-ink/50">分组</span>
         <button
           onClick={onCreateGroup}
-          className="rounded-sm p-1 text-faint transition-colors hover:bg-paperHover hover:text-ink"
+          className="transition-transform duration-200 hover:-translate-y-0.5"
           aria-label="新建分组"
           title="新建分组"
         >
-          <Plus size={14} />
+          <SageBadge>
+            <Plus size={12} />
+          </SageBadge>
         </button>
       </div>
 
@@ -159,32 +169,35 @@ export function HomeSidebar({
         ) : null}
 
         {groups.length === 0 ? (
-          <p className="px-3 pt-2 text-small text-faint">
+          <p className="px-3 pt-2 text-small leading-5 text-ink/60">
             还没有分组。按主题把旅行收进来，找起来会快很多。
           </p>
         ) : null}
       </nav>
 
       {/* 底部操作 */}
-      <div className="space-y-2 border-t border-line px-3 py-4">
-        <Button variant="outline" className="w-full justify-start" onClick={onCreateTravel}>
+      <div className="border-t border-line px-6 py-6">
+        <Button variant="outline" className="w-full" onClick={onCreateTravel}>
           <Plus size={15} />
           新建旅行
         </Button>
-        <div className="flex gap-2">
+        <div className="mt-3 flex items-center justify-between">
           <button
             onClick={onCreateGroup}
-            className="flex h-8 flex-1 items-center justify-center gap-1 rounded-sm border border-line text-meta text-muted transition-colors hover:border-lineStrong hover:text-ink"
+            className="flex items-center gap-2 text-small font-medium text-ink/70 transition-colors hover:text-ink"
+            aria-label="新建分组"
           >
-            <Plus size={12} />
+            <SageBadge>
+              <Plus size={12} />
+            </SageBadge>
             新建分组
           </button>
           <button
             onClick={onOpenSettings}
-            className="flex h-8 w-8 items-center justify-center rounded-sm border border-line text-muted transition-colors hover:border-lineStrong hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-ink/60 transition-colors hover:bg-paperDeep hover:text-ink"
             aria-label="设置"
           >
-            <Settings2 size={13} />
+            <Settings2 size={15} />
           </button>
         </div>
       </div>
@@ -222,26 +235,26 @@ function FolderItem({
           aria-current={active ? "page" : undefined}
           aria-controls={`folder-${id}`}
           className={cn(
-            "flex h-10 w-full items-center gap-2 rounded-sm px-3 text-left text-small transition-colors",
+            "flex h-10 w-full items-center gap-2 rounded-full px-3 text-left text-body transition-colors",
             active
-              ? "bg-surface font-medium text-ink shadow-soft"
-              : "text-inkSoft hover:bg-paperHover"
+              ? "bg-surface font-semibold text-ink shadow-soft"
+              : "text-ink/80 hover:bg-paperDeep"
           )}
         >
           <ChevronRight
             size={14}
             className={cn(
-              "shrink-0 text-faint transition-transform duration-150",
+              "shrink-0 text-ink/40 transition-transform duration-200",
               expanded ? "rotate-90" : ""
             )}
           />
-          <span className={active ? "text-accent" : "text-faint"}>{icon}</span>
+          <span className={active ? "text-accent" : "text-ink/50"}>{icon}</span>
           <span className="min-w-0 flex-1 truncate">{label}</span>
           <span
             className={cn(
               "shrink-0 text-meta tabular-nums",
               onEdit ? "group-hover/item:hidden" : "",
-              active ? "text-muted" : "text-faint"
+              active ? "text-ink/60" : "text-ink/40"
             )}
           >
             {travels.length}
@@ -250,7 +263,7 @@ function FolderItem({
         {onEdit ? (
           <button
             onClick={onEdit}
-            className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-sm p-1 text-faint hover:bg-paperHover hover:text-ink group-hover/item:block"
+            className="absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-full p-1 text-ink/50 hover:bg-paperDeep hover:text-ink group-hover/item:block"
             aria-label={`编辑分组 ${label}`}
           >
             <Pencil size={12} />
@@ -261,7 +274,7 @@ function FolderItem({
       {expanded ? (
         <div id={`folder-${id}`} className="ml-4 mt-1 space-y-1 border-l border-line pl-2">
           {empty ? (
-            <p className="px-2 py-1 text-meta text-faint">这个分组还没有旅行</p>
+            <p className="px-3 py-1 text-small text-ink/50">这个分组还没有旅行</p>
           ) : (
             travels.map((t) => <TravelLink key={t.id} travel={t} />)
           )}
@@ -275,16 +288,16 @@ function TravelLink({ travel }: { travel: HomeTravelItem }) {
   return (
     <Link
       href={`/travels/${travel.id}`}
-      className="flex flex-col gap-1 rounded-sm px-2 py-2 text-small text-inkSoft transition-colors hover:bg-paperHover hover:text-ink"
+      className="flex flex-col gap-1 rounded-lg px-3 py-2 text-small text-ink/80 transition-colors hover:bg-paperDeep hover:text-ink"
     >
-      <span className="truncate">{travel.name}</span>
-      <span className="flex items-center gap-1 text-meta text-faint">
+      <span className="truncate font-medium">{travel.name}</span>
+      <span className="flex items-center gap-1 text-meta text-ink/50">
         <MapPin size={10} />
         <span className="truncate">{travel.destination}</span>
         <span className="text-lineStrong">·</span>
         <CalendarDays size={10} />
         {formatDateCN(travel.startDate)}
-        {travel.hasActiveItinerary ? <span className="text-accent">有行程</span> : null}
+        {travel.hasActiveItinerary ? <span className="font-medium text-accent">有行程</span> : null}
       </span>
     </Link>
   );
@@ -308,13 +321,13 @@ function SidebarItem({
       onClick={onClick}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-10 w-full items-center gap-2 rounded-sm px-3 text-left text-small transition-colors",
-        active ? "bg-surface font-medium text-ink shadow-soft" : "text-inkSoft hover:bg-paperHover"
+        "flex h-10 w-full items-center gap-2 rounded-full px-3 text-left text-body transition-colors",
+        active ? "bg-surface font-semibold text-ink shadow-soft" : "text-ink/80 hover:bg-paperDeep"
       )}
     >
-      <span className={active ? "text-accent" : "text-faint"}>{icon}</span>
+      <span className={active ? "text-accent" : "text-ink/50"}>{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className={cn("shrink-0 text-meta tabular-nums", active ? "text-muted" : "text-faint")}>
+      <span className={cn("shrink-0 text-meta tabular-nums", active ? "text-ink/60" : "text-ink/40")}>
         {count}
       </span>
     </button>

@@ -5,22 +5,24 @@
 :root {
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system,
     "Segoe UI", sans-serif;
-  --font-display: "Songti SC", "Source Han Serif SC", "Noto Serif SC", Georgia, "Times New Roman",
-    serif;
+  /* 衬线体只用于标题里的斜体点缀词 */
+  --font-serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", Georgia,
+    "Times New Roman", serif;
 
   /* 与 tailwind.config.ts 保持一致，供纯 CSS 使用 */
-  --ink: #191814;
-  --ink-soft: #3b3830;
-  --muted: #6b6759;
-  --faint: #857f6f;
-  --line: #e5e0d4;
-  --line-strong: #d5cebe;
-  --paper: #f4f1ea;
-  --paper-deep: #ece8df;
+  --paper: #f6f2ea;
+  --paper-deep: #efeae0;
   --surface: #ffffff;
-  --surface-alt: #faf8f3;
-  --accent: #2f4a3b;
-  --accent-soft: #e8ede7;
+  --surface-alt: #fbf9f4;
+  --glass: rgba(255, 255, 255, 0.55);
+  --ink: #141414;
+  --muted: #6b6b66;
+  --faint: #94948d;
+  --line: rgba(20, 20, 20, 0.12);
+  --line-strong: rgba(20, 20, 20, 0.24);
+  --accent: #3e4a3a;
+  --accent-soft: #e4ebdb;
+  --sage: #a8b99a;
 }
 
 html,
@@ -43,7 +45,7 @@ body {
 }
 
 ::selection {
-  background: #dfe7de;
+  background: var(--accent-soft);
 }
 
 input,
@@ -51,7 +53,7 @@ textarea,
 select,
 button {
   font-family: inherit;
-  font-size: 16px;
+  font-size: inherit;
 }
 
 input::placeholder,
@@ -61,7 +63,7 @@ textarea::placeholder {
 
 /* 键盘可达性：鼠标点击不出现，键盘 Tab 才出现 */
 :focus-visible {
-  outline: 2px solid rgba(47, 74, 59, 0.4);
+  outline: 2px solid rgba(62, 74, 58, 0.5);
   outline-offset: 2px;
 }
 
@@ -70,24 +72,42 @@ textarea::placeholder {
   height: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #d5cebe;
+  background: rgba(20, 20, 20, 0.16);
   border-radius: 8px;
 }
 .scroll-thin::-webkit-scrollbar-thumb:hover {
-  background: #c4bcaa;
+  background: rgba(20, 20, 20, 0.28);
 }
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
 }
 
+@layer components {
+  /* 玻璃白：放在 components 层，页面里的 bg-* 工具类可以按需覆盖底色 */
+  .glass {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* 衬线斜体点缀词：只出现在主标题句中 */
+  .accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+}
+
+/* 入场：淡入 + 8px 上移，200ms ease-out */
 .fade-up {
-  animation: fade-up 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fade-up 0.2s cubic-bezier(0, 0, 0.2, 1);
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -95,23 +115,63 @@ textarea::placeholder {
   }
 }
 
-/* 卡片悬浮：只挪 1px，叠一层极轻的投影，避免界面发飘 */
+/* 普通卡片悬浮：主按钮式上浮 2px，投影保持极淡 */
 .card-lift {
   transition:
-    transform 0.16s ease,
-    box-shadow 0.16s ease,
-    border-color 0.16s ease,
-    background-color 0.16s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 .card-lift:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 1px 2px rgba(25, 24, 20, 0.05), 0 12px 32px -20px rgba(25, 24, 20, 0.28);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(20, 20, 20, 0.06);
   border-color: var(--line-strong);
 }
 
-/* 大标题字距 */
-.tracking-display {
-  letter-spacing: -0.02em;
+/* 主按钮：黑色实心胶囊，hover 微上浮 2px，无阴影 */
+.btn-primary {
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* 图底旅行卡：hover 时图片放大 1.03、玻璃信息层上移 4px */
+.trip-card {
+  transition: box-shadow 0.2s ease;
+}
+.trip-card__img {
+  transition: transform 0.5s cubic-bezier(0, 0, 0.2, 1);
+}
+.trip-card__panel {
+  transition: transform 0.2s ease;
+}
+.trip-card:hover .trip-card__img {
+  transform: scale(1.03);
+}
+.trip-card:hover .trip-card__panel {
+  transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .trip-card__img,
+  .trip-card__panel {
+    animation: none;
+    transition: none;
+  }
+  .card-lift:hover,
+  .btn-primary:hover:not(:disabled),
+  .trip-card:hover .trip-card__img,
+  .trip-card:hover .trip-card__panel {
+    transform: none;
+  }
 }
 
 /* 窄窗口兜底提示（PRD 9.3）：默认隐藏，<1024 出现 */
@@ -121,9 +181,9 @@ textarea::placeholder {
   font-size: 12px;
   line-height: 16px;
   text-align: center;
-  color: #8a5f22;
-  background: #f6edda;
-  border-bottom: 1px solid #e8dcc0;
+  color: var(--muted);
+  background: var(--paper-deep);
+  border-bottom: 1px solid var(--line);
 }
 
 @media (max-width: 1023px) {

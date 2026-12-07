@@ -193,7 +193,7 @@ export default function SourcesPage() {
       />
 
       <Card className="mb-6 p-4">
-        <div className="mb-6 flex gap-1 rounded-sm border border-line bg-surfaceAlt p-1">
+        <div className="mb-6 flex gap-1 rounded-full border border-line glass p-1">
           {TABS.map((t) => {
             const Icon = t.icon;
             return (
@@ -201,8 +201,8 @@ export default function SourcesPage() {
                 key={t.key}
                 onClick={() => setTab(t.key)}
                 className={cn(
-                  "flex flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-small transition",
-                  tab === t.key ? "bg-surface font-medium text-ink shadow-soft" : "text-muted"
+                  "flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-small transition",
+                  tab === t.key ? "bg-surface font-semibold text-ink shadow-soft" : "text-muted"
                 )}
               >
                 <Icon size={13} />

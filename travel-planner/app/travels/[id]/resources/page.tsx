@@ -312,7 +312,7 @@ export default function ResourcesPage() {
             <Card key={r.id} className="group flex flex-col p-6">
               {/* 第 1 行：名称 + 行程中标记 */}
               <div className="flex items-start justify-between gap-3">
-                <h3 className="min-w-0 flex-1 truncate text-heading font-medium text-ink">
+                <h3 className="min-w-0 flex-1 truncate text-heading text-ink">
                   {r.name}
                 </h3>
                 {r.activityCount > 0 ? <Badge tone="ok">行程中</Badge> : null}
@@ -361,19 +361,19 @@ export default function ResourcesPage() {
 
               {/* 操作区：状态切换 + 来源数，不算信息行 */}
               <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
-                <div className="flex rounded-sm bg-surfaceAlt p-1">
+                <div className="flex rounded-full border border-line glass p-1">
                   {USER_STATUSES.map((s) => (
                     <button
                       key={s.value}
                       onClick={() => changeStatus(r, s.value)}
                       className={cn(
-                        "h-6 rounded-sm px-2 text-meta transition-colors",
+                        "h-6 rounded-full px-2 text-meta transition-colors",
                         r.userStatus === s.value
                           ? s.value === "want"
-                            ? "bg-surface font-medium text-accent shadow-soft"
+                            ? "bg-surface font-semibold text-accent shadow-soft"
                             : s.value === "scheduled"
-                              ? "bg-surface font-medium text-ok shadow-soft"
-                              : "bg-surface font-medium text-muted shadow-soft"
+                              ? "bg-surface font-semibold text-ok shadow-soft"
+                              : "bg-surface font-semibold text-muted shadow-soft"
                           : "text-muted hover:text-ink"
                       )}
                     >

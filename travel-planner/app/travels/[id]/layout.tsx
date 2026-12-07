@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn, formatDateCN } from "@/lib/utils";
+import { coverFor } from "@/lib/cover";
 import type { TravelItem } from "@/lib/types";
 
 const NAV = [
@@ -46,22 +47,32 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-[256px] shrink-0 flex-col border-r border-line bg-paperDeep">
-        <div className="px-6 pb-6 pt-6">
+      {/* 与首页同一块奶油素底 + 发丝线；顶部放一张目的地封面小图作为旅行身份 */}
+      <aside className="sticky top-0 flex h-screen w-[256px] shrink-0 flex-col border-r border-line bg-paper">
+        <div className="px-6 pt-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-meta text-muted transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1 rounded-full text-meta text-ink/60 transition-colors hover:text-ink"
           >
             <ArrowLeft size={12} />
             我的旅行
           </Link>
 
-          <div className="mt-6">
-            <div className="font-display text-heading font-semibold tracking-display text-ink">
-              {travel?.name ?? "载入中…"}
+          {travel ? (
+            <div className="mt-6 overflow-hidden rounded-2xl">
+              <img
+                src={coverFor(travel.destination)}
+                alt=""
+                loading="lazy"
+                className="aspect-[4/3] w-full object-cover"
+              />
             </div>
+          ) : null}
+
+          <div className="mt-4">
+            <div className="text-title text-ink">{travel?.name ?? "载入中…"}</div>
             {travel ? (
-              <div className="mt-2 flex flex-col gap-1 text-meta text-muted">
+              <div className="mt-2 flex flex-col gap-1 text-small text-ink/60">
                 <span className="flex items-center gap-1">
                   <MapPin size={11} className="shrink-0" />
                   <span className="truncate">{travel.destination}</span>
@@ -75,7 +86,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
           </div>
         </div>
 
-        <div className="px-6 pb-2 text-meta font-medium uppercase tracking-eyebrow text-faint">
+        <div className="mt-8 px-6 pb-2 text-meta font-semibold uppercase tracking-eyebrow text-ink/50">
           工作台
         </div>
 
@@ -92,26 +103,26 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
                 key={item.href}
                 href={href}
                 className={cn(
-                  "flex h-10 items-center gap-2 rounded-sm px-3 text-small transition-colors",
+                  "flex h-10 items-center gap-2 rounded-full px-3 text-body transition-colors",
                   active
-                    ? "bg-surface font-medium text-ink shadow-soft"
-                    : "text-inkSoft hover:bg-paperHover"
+                    ? "bg-surface font-semibold text-ink shadow-soft"
+                    : "text-ink/80 hover:bg-paperDeep"
                 )}
               >
-                <Icon size={15} className={active ? "text-accent" : "text-faint"} />
+                <Icon size={15} className={active ? "text-accent" : "text-ink/50"} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-line px-6 py-4 text-meta text-faint">
+        <div className="border-t border-line px-6 py-4 text-small text-ink/50">
           所有模块都可以自由切换，不必按顺序完成。
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
-        <div className="mx-auto max-w-content px-12 py-10">{children}</div>
+        <div className="mx-auto max-w-content px-6 py-8 lg:px-10 lg:py-10">{children}</div>
       </div>
     </div>
   );

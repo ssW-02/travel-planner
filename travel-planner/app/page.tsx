@@ -8,19 +8,18 @@ import { toast } from "sonner";
 import { api } from "@/lib/client";
 import { formatDateCN, tripDays, weekdayCN } from "@/lib/utils";
 import { summarizeTravels, filterTravelsForGroup } from "@/lib/home-summary";
+import { HERO_COVER, coverFor, heroCoverFor } from "@/lib/cover";
 import { HomeSidebar, UNGROUPED_ID } from "@/components/home-sidebar";
 import { HomeSummaryCards } from "@/components/home-summary-cards";
 import { GroupIcon, GroupIconPicker } from "@/components/group-icon";
 import {
   Badge,
   Button,
-  Card,
   ConfirmDialog,
   Empty,
   Field,
   Input,
   Modal,
-  PageHeader,
   Spinner,
 } from "@/components/ui";
 import type { HomeData, HomeTravelItem, TravelGroupItem } from "@/lib/types";
@@ -181,12 +180,26 @@ export default function HomePage() {
   }
 
   const selectedGroup = groups.find((g) => g.id === selected) ?? null;
-  const heading =
+  // 全部旅行：问候语里混一个衬线斜体点缀词；分组视角：直接用分组名
+  const heroTitle =
+    selected === null ? (
+      <>
+        {greetingOf(now.getHours())}，<span className="accent-serif">去哪里出发</span>？
+      </>
+    ) : selected === UNGROUPED ? (
+      "未分组"
+    ) : (
+      (selectedGroup?.name ?? "全部旅行")
+    );
+  const heroDescription =
     selected === null
-      ? `${greetingOf(now.getHours())}，从哪里出发？`
+      ? "把零散的攻略整理成一份可以持续修改、维护和更新的计划。"
       : selected === UNGROUPED
-        ? "未分组"
-        : selectedGroup?.name ?? "全部旅行";
+        ? "这些旅行还没有归入任何分组。"
+        : "这个分组下的旅行计划。";
+  // Hero 大图跟着视角走：看分组时用组里第一份旅行的目的地封面
+  const heroCover =
+    selected === null ? HERO_COVER : heroCoverFor(visible.map((t) => t.destination));
 
   return (
     <div className="flex min-h-screen">
@@ -206,31 +219,31 @@ export default function HomePage() {
       />
 
       <div className="min-w-0 flex-1">
-        <div className="mx-auto max-w-content px-12 py-10">
-          <PageHeader
-            eyebrow={
-              <>
+        <div className="mx-auto max-w-wide px-6 py-8 lg:px-10 lg:py-10">
+          {/* Hero：全幅目的地摄影，文字压在左侧玻璃面板上，主按钮悬浮右上角 */}
+          <section className="fade-up relative h-[320px] overflow-hidden rounded-2xl bg-paperDeep lg:h-[360px]">
+            <img
+              src={heroCover}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="glass absolute left-6 top-1/2 w-[600px] max-w-[calc(100%-48px)] -translate-y-1/2 rounded-lg border border-white/60 p-8 shadow-soft">
+              <div className="flex items-center gap-2 text-meta font-semibold uppercase tracking-eyebrow text-accent">
                 <Plane size={12} />
                 本地旅行计划工作台
-              </>
-            }
-            title={heading}
-            description={
-              selected === null
-                ? "把零散的攻略整理成一份可以持续修改、维护和更新的计划。"
-                : selected === UNGROUPED
-                  ? "这些旅行还没有归入任何分组。"
-                  : "这个分组下的旅行计划。"
-            }
-            actions={
-              <Link href="/travels/new">
-                <Button variant="primary" size="lg">
-                  <Plus size={15} />
-                  新建旅行
-                </Button>
-              </Link>
-            }
-          />
+              </div>
+              <h1 className="mt-3 text-hero text-ink">{heroTitle}</h1>
+              <p className="mt-3 max-w-[400px] text-body leading-5 text-ink/70">
+                {heroDescription}
+              </p>
+            </div>
+            <Link href="/travels/new" className="absolute right-6 top-6">
+              <Button variant="primary" size="lg">
+                <Plus size={15} />
+                新建旅行
+              </Button>
+            </Link>
+          </section>
 
           {data === null ? (
             <Spinner label="正在读取旅行…" />
@@ -261,7 +274,7 @@ export default function HomePage() {
                   }
                 />
               ) : selected === null ? (
-                <div className="space-y-8">
+                <div className="space-y-10">
                   {groups.map((g) => {
                     const items = travels.filter((t) => t.groupId === g.id);
                     if (items.length === 0) return null;
@@ -291,12 +304,11 @@ export default function HomePage() {
                   ) : null}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {visible.map((t) => (
                     <TravelCard
                       key={t.id}
                       travel={t}
-                      groupName={groups.find((g) => g.id === t.groupId)?.name}
                       onDelete={() => setPendingDelete(t)}
                       onMove={() => {
                         setMovingTravel(t);
@@ -383,7 +395,7 @@ export default function HomePage() {
             />
           ))}
           {groups.length === 0 ? (
-            <p className="px-1 py-2 text-body text-muted">
+            <p className="px-1 py-2 text-body text-ink/60">
               还没有分组，先在左侧新建一个。
             </p>
           ) : null}
@@ -428,20 +440,21 @@ function GroupSection({
   const summary = summarizeTravels(items);
   return (
     <section>
-      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center self-center rounded-sm bg-surface text-accent shadow-soft">
-          <GroupIcon name={group.icon} size={13} />
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+        {/* 分组用鼠尾草绿圆形徽章起头，图标为白色线性 */}
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage text-white">
+          <GroupIcon name={group.icon} size={14} />
         </span>
-        <h2 className="text-heading font-semibold text-ink">{group.name}</h2>
+        <h2 className="text-title text-ink">{group.name}</h2>
         {/* 每组自己的汇总：只有这一组的数，且不含「分组」项 */}
-        <span className="text-meta text-faint">
+        <span className="text-meta text-ink/60">
           {summary.total} 个旅行 <span className="px-1 text-lineStrong">/</span>
-          <span className="text-ok">{summary.planned} 个已有行程</span>
+          <span className="text-accent">{summary.planned} 个已有行程</span>
           <span className="px-1 text-lineStrong">/</span>
           {summary.pending} 个待规划
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {items.map((t) => (
           <TravelCard
             key={t.id}
@@ -455,73 +468,83 @@ function GroupSection({
   );
 }
 
+/**
+ * 旅行卡：三层结构。
+ * 底层是目的地照片（圆角 24，铺满），中层是锚在下半部的磨砂玻璃信息面板（圆角 16），
+ * 顶层是状态标签。信息固定三行：标题 / 地点·日期 / 人数·资料·资源 + 状态。
+ */
 function TravelCard({
   travel,
-  groupName,
   onDelete,
   onMove,
 }: {
   travel: HomeTravelItem;
-  groupName?: string;
   onDelete: () => void;
   onMove: () => void;
 }) {
   const days = tripDays(travel.startDate, travel.endDate);
   return (
-    <Card hoverable className="group relative">
-      <Link href={`/travels/${travel.id}`} className="block p-6">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="min-w-0 truncate text-heading font-semibold text-ink">{travel.name}</h3>
-          <span className="shrink-0 text-meta text-faint transition-opacity group-hover:opacity-0">{days} 天</span>
-        </div>
+    <article className="trip-card group relative aspect-[4/3] overflow-hidden rounded-2xl bg-paperDeep shadow-soft">
+      <img
+        src={coverFor(travel.destination)}
+        alt=""
+        loading="lazy"
+        className="trip-card__img absolute inset-0 h-full w-full object-cover"
+      />
 
-        <div className="mt-2 flex items-center gap-1 text-small text-muted">
-          <MapPin size={12} className="shrink-0 text-faint" />
-          <span className="truncate">{travel.destination}</span>
-          <span className="px-1 text-lineStrong">·</span>
-          <span className="shrink-0">{formatDateCN(travel.startDate)}起</span>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3">
-          <span className="truncate text-meta text-faint">
-            {travel.travelerCount} 人
-            <span className="px-1 text-lineStrong">/</span>
-            {travel.sourceCount} 份资料
-            <span className="px-1 text-lineStrong">/</span>
-            {travel.resourceCount} 个资源
-            {groupName ? <span className="px-1">· {groupName}</span> : null}
-          </span>
-          {travel.hasActiveItinerary ? (
-            <Badge tone="ok">已有行程</Badge>
-          ) : (
-            <Badge tone="muted">未生成</Badge>
-          )}
-        </div>
-      </Link>
-
-      <div className="absolute right-4 top-4 hidden gap-1 group-hover:flex">
+      {/* 右上角：天数胶囊；悬停或键盘聚焦时让位给移动、删除 */}
+      <span className="glass absolute right-4 top-4 flex h-8 items-center rounded-full border border-white/60 px-3 text-meta font-medium text-ink transition-opacity duration-200 group-focus-within:opacity-0 group-hover:opacity-0">
+        {days} 天
+      </span>
+      <div className="absolute right-4 top-4 hidden gap-1 group-focus-within:flex group-hover:flex">
         <button
           onClick={(e) => {
             e.stopPropagation();
             onMove();
           }}
-          className="rounded-sm border border-line bg-surface p-1 text-muted transition-colors hover:text-accent"
+          className="glass flex h-8 w-8 items-center justify-center rounded-full border border-white/60 text-ink/80 transition-colors hover:text-accent"
           aria-label={`移动 ${travel.name}`}
         >
-          <FolderInput size={13} />
+          <FolderInput size={14} />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             onDelete();
           }}
-          className="rounded-sm border border-line bg-surface p-1 text-muted transition-colors hover:border-dangerSoft hover:bg-dangerSoft hover:text-danger"
+          className="glass flex h-8 w-8 items-center justify-center rounded-full border border-white/60 text-ink/80 transition-colors hover:text-danger"
           aria-label={`删除 ${travel.name}`}
         >
-          <Trash2 size={13} />
+          <Trash2 size={14} />
         </button>
       </div>
-    </Card>
+
+      <Link href={`/travels/${travel.id}`} className="absolute inset-x-4 bottom-4 block rounded-lg">
+        <div className="trip-card__panel glass rounded-lg border border-white/60 p-4 shadow-soft">
+          <h3 className="truncate text-heading text-ink">{travel.name}</h3>
+          <div className="mt-1 flex items-center gap-1 text-small text-ink/70">
+            <MapPin size={12} className="shrink-0" />
+            <span className="truncate">{travel.destination}</span>
+            <span className="shrink-0 text-lineStrong">·</span>
+            <span className="shrink-0">{formatDateCN(travel.startDate)}起</span>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="truncate text-meta text-ink/60">
+              {travel.travelerCount} 人
+              <span className="px-1 text-lineStrong">/</span>
+              {travel.sourceCount} 份资料
+              <span className="px-1 text-lineStrong">/</span>
+              {travel.resourceCount} 个资源
+            </span>
+            {travel.hasActiveItinerary ? (
+              <Badge tone="ok">已有行程</Badge>
+            ) : (
+              <Badge tone="muted">待规划</Badge>
+            )}
+          </div>
+        </div>
+      </Link>
+    </article>
   );
 }
 
@@ -541,8 +564,8 @@ function MoveOption({
       onClick={onClick}
       className={
         active
-          ? "flex w-full items-center gap-2 rounded-sm border border-accent bg-accentSoft px-3 py-2 text-left text-body text-accent"
-          : "flex w-full items-center gap-2 rounded-sm border border-line bg-surface px-3 py-2 text-left text-body text-ink transition hover:border-lineStrong"
+          ? "flex w-full items-center gap-2 rounded-full border border-accent bg-accentSoft px-4 py-2 text-left text-body font-medium text-accent"
+          : "flex w-full items-center gap-2 rounded-full border border-line bg-transparent px-4 py-2 text-left text-body text-ink transition hover:border-ink/40"
       }
     >
       {icon}

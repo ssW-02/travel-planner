@@ -20,8 +20,8 @@ const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
 
 afterEach(() => cleanup());
 
-/** 六级字号，32 / 24 / 20 / 16 / 14 / 12 */
-const SCALE = ["display", "title", "heading", "body", "small", "meta"];
+/** 七级字号，48 / 32 / 24 / 18 / 14 / 13 / 12 */
+const SCALE = ["hero", "display", "title", "heading", "body", "small", "meta"];
 
 function uiFiles(): string[] {
   const out: string[] = [];
@@ -41,11 +41,12 @@ describe("排版层级 · 只有六级", () => {
   it("tailwind 里六级字号的尺寸与行高严格对齐", () => {
     const cfg = read("tailwind.config.ts");
     const expected: Array<[string, number, number]> = [
-      ["display", 32, 40],
-      ["title", 24, 32],
-      ["heading", 20, 28],
-      ["body", 16, 24],
-      ["small", 14, 20],
+      ["hero", 48, 52],
+      ["display", 32, 36],
+      ["title", 24, 28],
+      ["heading", 18, 24],
+      ["body", 14, 20],
+      ["small", 13, 16],
       ["meta", 12, 16],
     ];
     for (const [name, px, lh] of expected) {
@@ -53,6 +54,11 @@ describe("排版层级 · 只有六级", () => {
         `${name}: ["${px}px", { lineHeight: "${lh}px"`
       );
     }
+    // 标题四档自带 700 字重；界面正文落在规范的 13–15px
+    for (const name of ["hero", "display", "title", "heading"]) {
+      expect(cfg, `${name} 应为粗体`).toMatch(new RegExp(`${name}: \\[[^\\]]*fontWeight: "700"`));
+    }
+    expect([14, 13]).toContain(expected.find((e) => e[0] === "body")?.[1]);
   });
 
   it("页面里不再写裸字号 text-[Npx]", () => {
@@ -78,16 +84,21 @@ describe("排版层级 · 只有六级", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("标题标签用高层级令牌：h1 = display，h2/h3 = heading", () => {
+  it("标题标签用高层级令牌：h1 = hero/display，h2 = title/heading，h3 = heading", () => {
+    const allowed: Record<string, string[]> = {
+      "1": ["text-hero", "text-display"],
+      "2": ["text-title", "text-heading"],
+      "3": ["text-heading"],
+    };
     const offenders: string[] = [];
     for (const file of uiFiles()) {
       const src = read(file);
       for (const m of src.matchAll(/<h([123])([^>]*)>/g)) {
         const className = /className="([^"]*)"/.exec(m[2])?.[1] ?? "";
         const level = m[1];
-        const expectToken = level === "1" ? "text-display" : "text-heading";
-        if (className && !className.includes(expectToken)) {
-          offenders.push(`${file} → h${level} 应为 ${expectToken}`);
+        const tokens = allowed[level];
+        if (className && !tokens.some((t) => className.split(/\s+/).includes(t))) {
+          offenders.push(`${file} → h${level} 应为 ${tokens.join(" 或 ")}`);
         }
       }
     }
@@ -105,29 +116,31 @@ describe("排版层级 · 只有六级", () => {
 });
 
 describe("排版层级 · 组件落地", () => {
-  it("页面主标题 32px、区块标题 20px", () => {
+  it("页面主标题 32px、区块标题 24px", () => {
     render(<PageHeader title="我的旅行" description="把攻略整理成计划" />);
     expect(screen.getByRole("heading", { level: 1 }).className).toContain("text-display");
 
     cleanup();
     render(<SectionTitle title="基础信息" desc="出发前先确认" />);
-    expect(screen.getByRole("heading", { level: 2 }).className).toContain("text-heading");
+    expect(screen.getByRole("heading", { level: 2 }).className).toContain("text-title");
   });
 
-  it("统计卡数值 24px，标签 12px", () => {
+  it("统计卡数值 32px，标签 12px", () => {
     render(<StatCard label="想去" value={18} unit="个" />);
     expect(screen.getByText("想去").className).toContain("text-meta");
-    expect(screen.getByText("18").className).toContain("text-title");
+    expect(screen.getByText("18").className).toContain("text-display");
     expect(screen.getByText("个").className).toContain("text-meta");
   });
 
-  it("按钮 14px、输入框 16px、徽章 12px、字段标签 12px", () => {
+  it("按钮 14px、输入框 14px、徽章 12px、字段标签 13px", () => {
     render(<Button>保存</Button>);
-    expect(screen.getByRole("button").className).toContain("text-small");
+    expect(screen.getByRole("button").className).toContain("text-body");
 
     cleanup();
     render(<Input aria-label="金额" />);
     expect(screen.getByLabelText("金额").className).toContain("text-body");
+    // 输入框圆角 10px，对应规范的控件圆角
+    expect(screen.getByLabelText("金额").className).toContain("rounded-sm");
 
     cleanup();
     render(<Badge tone="ok">已完成</Badge>);
@@ -139,7 +152,7 @@ describe("排版层级 · 组件落地", () => {
         <Input aria-label="预算值" />
       </Field>
     );
-    expect(screen.getByText("预算").className).toContain("text-meta");
+    expect(screen.getByText("预算").className).toContain("text-small");
   });
 
   it("弹窗标题 20px", () => {

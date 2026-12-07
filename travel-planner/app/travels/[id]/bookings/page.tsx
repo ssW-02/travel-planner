@@ -158,12 +158,12 @@ export default function BookingsPage() {
         }
       />
 
-      <div className="mb-6 flex gap-1 rounded-sm border border-line bg-surfaceAlt p-1 sm:w-[320px]">
+      <div className="mb-6 flex gap-1 rounded-full border border-line glass p-1 sm:w-[320px]">
         <button
           onClick={() => setTab("transport")}
           className={cn(
-            "flex flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-small",
-            tab === "transport" ? "bg-surface font-medium shadow-soft" : "text-muted"
+            "flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-small",
+            tab === "transport" ? "bg-surface font-semibold text-ink shadow-soft" : "text-muted"
           )}
         >
           <TrainFront size={13} />
@@ -172,8 +172,8 @@ export default function BookingsPage() {
         <button
           onClick={() => setTab("hotel")}
           className={cn(
-            "flex flex-1 items-center justify-center gap-2 rounded-sm px-3 py-2 text-small",
-            tab === "hotel" ? "bg-surface font-medium shadow-soft" : "text-muted"
+            "flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-small",
+            tab === "hotel" ? "bg-surface font-semibold text-ink shadow-soft" : "text-muted"
           )}
         >
           <BedDouble size={13} />

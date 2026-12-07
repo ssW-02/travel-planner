@@ -80,7 +80,7 @@ describe("8pt 栅格", () => {
     expect(bad).toEqual([]);
   });
 
-  it("圆角只用令牌：卡片 16、控件 8、徽章全圆", () => {
+  it("圆角只用令牌：图片卡 24、玻璃面板 16、控件 10、胶囊", () => {
     const allowed = new Set([
       "rounded-sm",
       "rounded-lg",
@@ -153,17 +153,32 @@ describe("材质层级", () => {
     }
   });
 
-  it("正文容器统一用 max-w-content，不再各写一套最大宽度", () => {
+  it("正文容器只用两档宽度：首页 max-w-wide（Hero 全幅），内页 max-w-content", () => {
+    const home = fs.readFileSync(path.join(root, "app/page.tsx"), "utf8");
+    expect(home, "首页应使用 max-w-wide").toContain("max-w-wide");
+    const inner = fs.readFileSync(path.join(root, "app/travels/[id]/layout.tsx"), "utf8");
+    expect(inner, "内页应使用 max-w-content").toContain("max-w-content");
     for (const file of ["app/page.tsx", "app/travels/[id]/layout.tsx"]) {
-      const src = fs.readFileSync(path.join(root, file), "utf8");
-      expect(src, `${file} 应使用 max-w-content`).toContain("max-w-content");
-      expect(src, `${file} 不应再写 1160px`).not.toContain("1160px");
+      expect(fs.readFileSync(path.join(root, file), "utf8"), `${file} 不应再写 1160px`).not.toContain(
+        "1160px"
+      );
     }
   });
 
-  it("页面标题统一走 PageHeader（32px 主标题 + 发丝线）", () => {
+  it("首页主视觉是 Hero：全幅照片 + 玻璃面板承载标题 + 黑色胶囊主按钮", () => {
+    const home = fs.readFileSync(path.join(root, "app/page.tsx"), "utf8");
+    // 标题落在玻璃层里，且带衬线斜体点缀词
+    expect(home).toContain("accent-serif");
+    expect(home).toContain("<h1 className=\"mt-3 text-hero text-ink\">");
+    // 主按钮是实心主色 + 大号
+    expect(home).toMatch(/<Button variant="primary" size="lg">/);
+    // 旅行卡是图底 + 玻璃信息面板的三层结构
+    expect(home).toContain("trip-card__img");
+    expect(home).toContain("trip-card__panel glass");
+  });
+
+  it("内页标题统一走 PageHeader（32px 主标题 + 发丝线）", () => {
     const pages = [
-      "app/page.tsx",
       "app/travels/[id]/page.tsx",
       "app/travels/[id]/sources/page.tsx",
       "app/travels/[id]/resources/page.tsx",

@@ -301,7 +301,7 @@ export default function PlanPage() {
           ) : null}
 
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-heading font-semibold">方案对比</h3>
+            <h3 className="text-heading">方案对比</h3>
             <Button size="sm" variant="ghost" onClick={generate}>
               <RefreshCw size={12} />
               重新生成

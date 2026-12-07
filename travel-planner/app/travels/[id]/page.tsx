@@ -83,7 +83,7 @@ export default function OverviewPage() {
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-heading font-semibold">规划进度</h3>
+            <h3 className="text-heading">规划进度</h3>
             <span className="text-small text-muted">{planning.percent}%</span>
           </div>
           <Progress value={planning.percent} />
@@ -110,7 +110,7 @@ export default function OverviewPage() {
 
         <Card className="p-6">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-heading font-semibold">行程完整度</h3>
+            <h3 className="text-heading">行程完整度</h3>
             <span className="text-small text-muted">{completeness.overall}%</span>
           </div>
           <Progress value={completeness.overall} tone={completeness.overall >= 70 ? "ok" : "accent"} />
@@ -146,7 +146,7 @@ export default function OverviewPage() {
 
       <div className="mt-6">
         <Card className="p-6">
-          <h3 className="mb-3 text-heading font-semibold">旅行信息</h3>
+          <h3 className="mb-3 text-heading">旅行信息</h3>
           <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-small sm:grid-cols-3">
             <Info label="目的地" value={travel.destination} />
             <Info

@@ -9,26 +9,26 @@ import { Loader2, X } from "lucide-react";
  *
  * 统一约定：
  * - 高度落在 8pt 上：sm 32 / md 40 / lg 48
- * - 圆角：控件 8px，卡片 16px，弹窗 24px
- * - 投影只给悬浮与浮层，静态块只靠 1px 发丝线
- * - 字号只用 text-meta/small/body/heading/title/display
+ * - 圆角：控件 10px、玻璃面板 16px、图片卡与弹窗 24px、按钮胶囊
+ * - 材质：卡片是玻璃白 + 发丝线；投影只留给玻璃层，静态块不加
+ * - 字号只用 text-hero/display/title/heading/body/small/meta
  */
 
 const toneMap: Record<string, string> = {
   primary:
-    "bg-ink text-white hover:bg-inkSoft active:bg-ink disabled:bg-line disabled:text-faint disabled:opacity-100",
+    "btn-primary bg-ink text-white hover:bg-inkSoft active:bg-ink disabled:bg-line disabled:text-faint disabled:opacity-100 disabled:hover:translate-y-0",
   outline:
-    "border border-lineStrong bg-surface text-ink hover:border-ink/30 hover:bg-surfaceAlt disabled:text-faint",
-  ghost: "text-muted hover:bg-surfaceAlt hover:text-ink",
+    "border border-ink/20 bg-transparent text-ink hover:border-ink/60 hover:bg-white/60 disabled:text-faint",
+  ghost: "text-muted hover:bg-paperDeep hover:text-ink",
   danger: "border border-transparent bg-dangerSoft text-danger hover:bg-danger/10",
-  subtle: "bg-accentSoft text-accent hover:bg-accent/10",
-  dark: "bg-ink text-white hover:bg-inkSoft",
+  subtle: "bg-accentSoft text-accent hover:bg-accentSoftDeep",
+  dark: "btn-primary bg-ink text-white hover:bg-inkSoft",
 };
 
 const sizeMap = {
-  sm: "h-8 px-3 text-small rounded-sm gap-1",
-  md: "h-10 px-4 text-small rounded-sm gap-2",
-  lg: "h-12 px-6 text-body rounded-sm gap-2",
+  sm: "h-8 px-3 text-small rounded-full gap-1",
+  md: "h-10 px-4 text-body rounded-full gap-2",
+  lg: "h-12 px-6 text-body rounded-full gap-2",
 };
 
 export function Button({
@@ -48,7 +48,7 @@ export function Button({
       {...props}
       disabled={props.disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex items-center justify-center whitespace-nowrap font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60",
         sizeMap[size],
         toneMap[variant],
         className
@@ -70,7 +70,7 @@ export function Card({
     <div
       {...props}
       className={cn(
-        "rounded-lg border border-line bg-surface",
+        "glass rounded-lg border border-line",
         hoverable ? "card-lift cursor-pointer" : "",
         className
       )}
@@ -85,7 +85,8 @@ const badgeTone: Record<string, string> = {
   ok: "bg-okSoft text-ok",
   warn: "bg-warnSoft text-warn",
   danger: "bg-dangerSoft text-danger",
-  muted: "bg-surfaceAlt text-muted",
+  /* 「待规划」这类中性标签：白玻璃底 + 发丝线 + 墨字 */
+  muted: "glass border border-line text-ink",
 };
 
 export function Badge({
@@ -100,7 +101,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1 rounded-full px-2 text-meta font-medium",
+        "inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-meta font-medium",
         badgeTone[tone],
         className
       )}
@@ -128,7 +129,7 @@ export function Field({
   return (
     <div className={cn("block", className)}>
       {label ? (
-        <div className="mb-2 flex items-center gap-1 text-meta font-medium text-inkSoft">
+        <div className="mb-2 flex items-center gap-1 text-small font-medium text-ink/60">
           {label}
           {required ? <span className="text-danger">*</span> : null}
         </div>
@@ -144,7 +145,7 @@ export function Field({
 }
 
 const controlCls =
-  "w-full rounded-sm border border-lineStrong bg-surface px-3 text-body text-ink outline-none transition-colors placeholder:text-faint hover:border-ink/25 focus:border-accent focus:ring-2 focus:ring-accent/10 disabled:bg-surfaceAlt disabled:text-faint";
+  "w-full rounded-sm border border-lineStrong bg-white/80 px-4 text-body text-ink outline-none transition-colors placeholder:text-faint hover:border-ink/40 focus:border-accent focus:ring-2 focus:ring-sage/40 disabled:bg-paperDeep disabled:text-faint";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cn(controlCls, "h-10", className)} />;
@@ -198,25 +199,25 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-6 backdrop-blur-[2px]">
       <div
-        className="fade-up w-full rounded-2xl border border-line bg-surface shadow-float"
+        className="fade-up w-full rounded-2xl border border-white/70 bg-surface shadow-float"
         style={{ maxWidth: width }}
         role="dialog"
         aria-modal="true"
         aria-label={title}
       >
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <h3 className="text-heading font-semibold text-ink">{title}</h3>
+          <h3 className="text-heading font-bold text-ink">{title}</h3>
           <button
             onClick={onClose}
-            className="rounded-sm p-1 text-faint transition-colors hover:bg-surfaceAlt hover:text-ink"
+            className="rounded-full p-1 text-faint transition-colors hover:bg-paperDeep hover:text-ink"
             aria-label="关闭"
           >
             <X size={16} />
           </button>
         </div>
-        <div className="max-h-[70vh] overflow-y-auto px-6 py-4 scroll-thin">{children}</div>
+        <div className="max-h-[70vh] overflow-y-auto px-6 py-6 scroll-thin">{children}</div>
         {footer ? (
-          <div className="flex justify-end gap-2 border-t border-line bg-surfaceAlt px-6 py-3">
+          <div className="flex justify-end gap-2 rounded-b-2xl border-t border-line bg-surfaceAlt px-6 py-4">
             {footer}
           </div>
         ) : null}
@@ -276,9 +277,9 @@ export function Empty({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-lineStrong bg-surface/60 px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-lineStrong bg-white/40 px-6 py-12 text-center">
       {icon ? (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-surfaceAlt text-muted">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accentSoft text-accent">
           {icon}
         </div>
       ) : null}
@@ -310,7 +311,7 @@ export function Progress({
   const pct = Math.max(0, Math.min(100, value));
   return (
     <div
-      className="w-full overflow-hidden rounded-full bg-line"
+      className="w-full overflow-hidden rounded-full bg-ink/10"
       style={{ height }}
       role="progressbar"
       aria-valuenow={Math.round(pct)}
@@ -320,7 +321,7 @@ export function Progress({
       <div
         className={cn(
           "h-full rounded-full transition-all duration-500",
-          tone === "ok" ? "bg-ok" : "bg-accent"
+          tone === "ok" ? "bg-accent" : "bg-sage"
         )}
         style={{ width: `${pct}%` }}
       />
@@ -345,19 +346,19 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "mb-8 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between",
+        "mb-8 flex flex-col gap-4 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between",
         className
       )}
     >
       <div className="min-w-0">
         {eyebrow ? (
-          <div className="mb-2 flex items-center gap-2 text-meta font-medium uppercase tracking-eyebrow text-faint">
+          <div className="mb-2 flex items-center gap-2 text-meta font-semibold uppercase tracking-eyebrow text-accent">
             {eyebrow}
           </div>
         ) : null}
-        <h1 className="text-display font-semibold text-ink">{title}</h1>
+        <h1 className="text-display font-bold text-ink">{title}</h1>
         {description ? (
-          <p className="mt-2 max-w-3xl text-body text-muted">{description}</p>
+          <p className="mt-3 max-w-2xl text-body text-ink/60">{description}</p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
@@ -365,7 +366,7 @@ export function PageHeader({
   );
 }
 
-/** 统计卡：标签 12px、数值 24px，一行一个信息 */
+/** 统计卡：玻璃白大圆角卡，标签 12px、数值 32px 加粗，单位 12px */
 export function StatCard({
   label,
   value,
@@ -383,26 +384,19 @@ export function StatCard({
   onClick?: () => void;
   href?: string;
 }) {
-  const toneCls: Record<string, string> = {
-    accent: "text-accent",
-    ok: "text-ok",
-    warn: "text-warn",
-    muted: "text-faint",
-  };
-
   const inner = (
     <Card
       hoverable
-      className="flex h-full flex-col justify-between p-4"
+      className="flex h-full flex-col justify-between gap-6 rounded-2xl p-6"
       onClick={onClick}
       role={onClick ? "button" : undefined}
     >
-      <span className="flex items-center gap-2 text-meta text-muted">
-        {icon ? <span className={cn("shrink-0", toneCls[tone])}>{icon}</span> : null}
+      <span className="flex items-center gap-2 text-meta font-semibold uppercase tracking-eyebrow text-muted">
+        {icon ? <span className="shrink-0 text-accent">{icon}</span> : null}
         {label}
       </span>
-      <span className="mt-3 flex items-baseline gap-1">
-        <span className="text-title font-semibold tabular-nums text-ink">{value}</span>
+      <span className="flex items-baseline gap-2">
+        <span className="text-display tabular-nums text-ink">{value}</span>
         {unit ? <span className="text-meta text-faint">{unit}</span> : null}
       </span>
     </Card>
@@ -432,7 +426,7 @@ export function Segmented<T extends string>({
 }) {
   return (
     <div
-      className={cn("inline-flex gap-1 rounded-sm border border-line bg-surfaceAlt p-1", className)}
+      className={cn("glass inline-flex gap-1 rounded-full border border-line p-1", className)}
       role="tablist"
     >
       {options.map((o) => (
@@ -443,9 +437,9 @@ export function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-8 rounded-sm px-3 text-small transition-colors",
+            "h-8 rounded-full px-4 text-small transition-colors",
             value === o.value
-              ? "bg-surface font-medium text-ink shadow-soft"
+              ? "bg-surface font-semibold text-ink shadow-soft"
               : "text-muted hover:text-ink"
           )}
         >
@@ -468,7 +462,7 @@ export function SectionTitle({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h2 className="text-heading font-semibold text-ink">{title}</h2>
+        <h2 className="text-title font-bold text-ink">{title}</h2>
         {desc ? <p className="mt-1 text-small text-muted">{desc}</p> : null}
       </div>
       {right}
