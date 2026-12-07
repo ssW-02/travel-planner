@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isValidDate, isValidTime } from "@/lib/utils";
 import { Errors } from "@/lib/errors";
+import { isAllowedCoverUrl } from "@/lib/cover";
 
 const dateStr = z
   .string()
@@ -9,6 +10,15 @@ const dateStr = z
 const timeStr = z
   .string()
   .refine((v) => isValidTime(v), { message: "时间格式应为 HH:mm" });
+
+/** 封面地址只接受本地图库路径或上传接口返回的地址，挡住任意外链 */
+const coverUrlValue = z
+  .string()
+  .trim()
+  .max(500, "封面地址过长")
+  .refine(isAllowedCoverUrl, { message: "封面地址无效，请从图库选择或重新上传" })
+  .nullable()
+  .optional();
 
 export const FIELD_LABELS: Record<string, string> = {
   name: "名称",
@@ -21,6 +31,7 @@ export const FIELD_LABELS: Record<string, string> = {
   preferences: "旅行偏好",
   travelPace: "行程节奏",
   specialRequirements: "特殊需求",
+  coverUrl: "封面",
   category: "类别",
   travelDate: "日期",
   startTime: "开始时间",
@@ -61,6 +72,7 @@ export const travelInputSchema = z.object({
   travelPace: z.enum(["relaxed", "normal", "packed"]).nullable().optional(),
   specialRequirements: z.string().max(1000).nullable().optional(),
   groupId: z.string().nullable().optional(),
+  coverUrl: coverUrlValue,
 });
 
 export type TravelInput = z.infer<typeof travelInputSchema>;

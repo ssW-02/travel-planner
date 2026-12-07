@@ -44,6 +44,8 @@ function toDbData(input: Partial<TravelInput>) {
   if (input.specialRequirements !== undefined)
     data.specialRequirements = input.specialRequirements;
   if (input.groupId !== undefined) data.groupId = input.groupId;
+  // 封面：null 表示恢复成按目的地自动匹配
+  if (input.coverUrl !== undefined) data.coverUrl = input.coverUrl;
   return data;
 }
 

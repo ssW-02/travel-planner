@@ -11,6 +11,8 @@ export type TravelItem = {
   travelPace: string | null;
   specialRequirements: string | null;
   groupId?: string | null;
+  /** 用户自选的封面；为空时按目的地自动匹配 */
+  coverUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   days: number;
@@ -37,6 +39,7 @@ export type HomeTravelItem = {
   endDate: string;
   travelerCount: number;
   groupId: string | null;
+  coverUrl?: string | null;
   sourceCount: number;
   resourceCount: number;
   hasActiveItinerary: boolean;

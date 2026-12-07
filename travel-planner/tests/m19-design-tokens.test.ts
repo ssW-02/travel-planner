@@ -172,9 +172,10 @@ describe("材质层级", () => {
     expect(home).toContain("<h1 className=\"mt-3 text-hero text-ink\">");
     // 主按钮是实心主色 + 大号
     expect(home).toMatch(/<Button variant="primary" size="lg">/);
-    // 旅行卡是图底 + 玻璃信息面板的三层结构
-    expect(home).toContain("trip-card__img");
-    expect(home).toContain("trip-card__panel glass");
+    // 旅行卡是图底 + 玻璃信息面板的三层结构（组件在 components/travel-card.tsx）
+    const card = fs.readFileSync(path.join(root, "components/travel-card.tsx"), "utf8");
+    expect(card).toContain("trip-card__img");
+    expect(card).toContain("trip-card__panel glass");
   });
 
   it("内页标题统一走 PageHeader（32px 主标题 + 发丝线）", () => {

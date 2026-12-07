@@ -36,6 +36,8 @@ model Travel {
   travelPace          String? // relaxed | normal | packed
   specialRequirements String?
   groupId             String?
+  /** 自选封面：本地图库里的路径或用户上传图片的地址；为空时按目的地自动匹配 */
+  coverUrl            String?
   group               TravelGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt

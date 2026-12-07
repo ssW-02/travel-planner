@@ -148,6 +148,7 @@ export async function getHomeGroups() {
       endDate: t.endDate,
       travelerCount: t.travelerCount,
       groupId: t.groupId,
+      coverUrl: t.coverUrl ?? null,
       sourceCount: t._count.sources,
       resourceCount: t._count.resources,
       hasActiveItinerary: t.itineraries.length > 0,

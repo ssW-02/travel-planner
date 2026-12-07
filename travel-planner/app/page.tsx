@@ -3,18 +3,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FolderInput, MapPin, Plane, Plus, Trash2 } from "lucide-react";
+import { Plane, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/client";
-import { formatDateCN, tripDays, weekdayCN } from "@/lib/utils";
+import { weekdayCN } from "@/lib/utils";
 import { summarizeTravels, filterTravelsForGroup } from "@/lib/home-summary";
-import { HERO_COVER, coverFor, heroCoverFor } from "@/lib/cover";
+import { HERO_COVER, heroCoverFor } from "@/lib/cover";
 import { HomeSidebar, UNGROUPED_ID } from "@/components/home-sidebar";
 import { Greeting } from "@/components/greeting";
 import { HomeSummaryCards } from "@/components/home-summary-cards";
+import { TravelCard } from "@/components/travel-card";
+import { CoverPicker } from "@/components/cover-picker";
 import { GroupIcon, GroupIconPicker } from "@/components/group-icon";
 import {
-  Badge,
   Button,
   ConfirmDialog,
   Empty,
@@ -39,6 +40,10 @@ export default function HomePage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<HomeTravelItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  /** 正在更换封面的旅行；null 表示面板关闭 */
+  const [coverTravel, setCoverTravel] = useState<HomeTravelItem | null>(null);
+  const [coverSaving, setCoverSaving] = useState(false);
 
   const [groupModal, setGroupModal] = useState<
     { mode: "create" } | { mode: "edit"; group: TravelGroupItem } | null
@@ -152,6 +157,22 @@ export default function HomePage() {
       toast.error(e instanceof Error ? e.message : "删除失败");
     } finally {
       setDeleting(false);
+    }
+  }
+
+  /** 保存封面：url 为 null 表示恢复成按目的地自动匹配 */
+  async function chooseCover(url: string | null) {
+    if (!coverTravel) return;
+    setCoverSaving(true);
+    try {
+      await api.patch(`/api/travels/${coverTravel.id}`, { coverUrl: url });
+      toast.success(url ? "封面已更新" : "已恢复为按目的地自动匹配");
+      setCoverTravel(null);
+      await load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "封面保存失败");
+    } finally {
+      setCoverSaving(false);
     }
   }
 
@@ -276,6 +297,7 @@ export default function HomePage() {
                         group={g}
                         items={items}
                         onDeleteTravel={setPendingDelete}
+                        onPickCoverTravel={setCoverTravel}
                         onMoveTravel={(t) => {
                           setMovingTravel(t);
                           setMoveTarget(t.groupId ?? "");
@@ -288,6 +310,7 @@ export default function HomePage() {
                       group={{ id: UNGROUPED, name: "未分组", icon: "folder" }}
                       items={ungrouped}
                       onDeleteTravel={setPendingDelete}
+                      onPickCoverTravel={setCoverTravel}
                       onMoveTravel={(t) => {
                         setMovingTravel(t);
                         setMoveTarget("");
@@ -306,6 +329,7 @@ export default function HomePage() {
                         setMovingTravel(t);
                         setMoveTarget(t.groupId ?? "");
                       }}
+                      onPickCover={() => setCoverTravel(t)}
                     />
                   ))}
                 </div>
@@ -404,6 +428,18 @@ export default function HomePage() {
         description="分组里的旅行不会被删除，会统一移动到「未分组」。"
       />
 
+      {/* 更换封面：本地图库选择，或上传自己的图片 */}
+      {coverTravel ? (
+        <CoverPicker
+          key={coverTravel.id}
+          travelName={coverTravel.name}
+          current={coverTravel.coverUrl ?? null}
+          saving={coverSaving}
+          onClose={() => setCoverTravel(null)}
+          onChoose={chooseCover}
+        />
+      ) : null}
+
       <ConfirmDialog
         open={!!pendingDelete}
         onClose={() => setPendingDelete(null)}
@@ -423,11 +459,13 @@ function GroupSection({
   items,
   onDeleteTravel,
   onMoveTravel,
+  onPickCoverTravel,
 }: {
   group: { id: string; name: string; icon: string };
   items: HomeTravelItem[];
   onDeleteTravel: (t: HomeTravelItem) => void;
   onMoveTravel: (t: HomeTravelItem) => void;
+  onPickCoverTravel: (t: HomeTravelItem) => void;
 }) {
   const summary = summarizeTravels(items);
   return (
@@ -453,90 +491,11 @@ function GroupSection({
             travel={t}
             onDelete={() => onDeleteTravel(t)}
             onMove={() => onMoveTravel(t)}
+            onPickCover={() => onPickCoverTravel(t)}
           />
         ))}
       </div>
     </section>
-  );
-}
-
-/**
- * 旅行卡：三层结构。
- * 底层是目的地照片（圆角 24，铺满），中层是锚在下半部的磨砂玻璃信息面板（圆角 16），
- * 顶层是状态标签。信息固定三行：标题 / 地点·日期 / 人数·资料·资源 + 状态。
- */
-function TravelCard({
-  travel,
-  onDelete,
-  onMove,
-}: {
-  travel: HomeTravelItem;
-  onDelete: () => void;
-  onMove: () => void;
-}) {
-  const days = tripDays(travel.startDate, travel.endDate);
-  return (
-    <article className="trip-card group relative aspect-[4/3] overflow-hidden rounded-2xl bg-paperDeep shadow-soft">
-      <img
-        src={coverFor(travel.destination)}
-        alt=""
-        loading="lazy"
-        className="trip-card__img absolute inset-0 h-full w-full object-cover"
-      />
-
-      {/* 右上角：天数胶囊；悬停或键盘聚焦时让位给移动、删除 */}
-      <span className="glass absolute right-4 top-4 flex h-8 items-center rounded-full border border-white/60 px-3 text-meta font-medium text-ink transition-opacity duration-200 group-focus-within:opacity-0 group-hover:opacity-0">
-        {days} 天
-      </span>
-      <div className="absolute right-4 top-4 hidden gap-1 group-focus-within:flex group-hover:flex">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onMove();
-          }}
-          className="glass flex h-8 w-8 items-center justify-center rounded-full border border-white/60 text-ink/80 transition-colors hover:text-accent"
-          aria-label={`移动 ${travel.name}`}
-        >
-          <FolderInput size={14} />
-        </button>
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-          className="glass flex h-8 w-8 items-center justify-center rounded-full border border-white/60 text-ink/80 transition-colors hover:text-danger"
-          aria-label={`删除 ${travel.name}`}
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
-
-      <Link href={`/travels/${travel.id}`} className="absolute inset-x-4 bottom-4 block rounded-lg">
-        <div className="trip-card__panel glass rounded-lg border border-white/60 p-4 shadow-soft">
-          <h3 className="truncate text-heading text-ink">{travel.name}</h3>
-          <div className="mt-1 flex items-center gap-1 text-small text-ink/70">
-            <MapPin size={12} className="shrink-0" />
-            <span className="truncate">{travel.destination}</span>
-            <span className="shrink-0 text-lineStrong">·</span>
-            <span className="shrink-0">{formatDateCN(travel.startDate)}起</span>
-          </div>
-          <div className="mt-3 flex items-center justify-between gap-2">
-            <span className="truncate text-meta text-ink/60">
-              {travel.travelerCount} 人
-              <span className="px-1 text-lineStrong">/</span>
-              {travel.sourceCount} 份资料
-              <span className="px-1 text-lineStrong">/</span>
-              {travel.resourceCount} 个资源
-            </span>
-            {travel.hasActiveItinerary ? (
-              <Badge tone="ok">已有行程</Badge>
-            ) : (
-              <Badge tone="muted">待规划</Badge>
-            )}
-          </div>
-        </div>
-      </Link>
-    </article>
   );
 }
 

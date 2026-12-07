@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn, formatDateCN } from "@/lib/utils";
-import { coverFor } from "@/lib/cover";
+import { resolveCover } from "@/lib/cover";
 import type { TravelItem } from "@/lib/types";
 
 const NAV = [
@@ -61,7 +61,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
           {travel ? (
             <div className="mt-6 overflow-hidden rounded-2xl">
               <img
-                src={coverFor(travel.destination)}
+                src={resolveCover(travel)}
                 alt=""
                 loading="lazy"
                 className="aspect-[4/3] w-full object-cover"
