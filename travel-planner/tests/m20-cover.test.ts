@@ -59,4 +59,16 @@ describe("封面图 · 文件真实存在", () => {
       expect(coverFor(d)).toMatch(/^\/covers\/[a-z]+\.jpg$/);
     }
   });
+
+  it("首页 Hero 背景是宽幅 JPEG，宽度足够在 1280 容器里铺满", async () => {
+    const buf = fs.readFileSync(path.join(root, "public", "covers", "hero.jpg"));
+    // JPEG 文件头：FF D8 开头
+    expect(buf[0]).toBe(0xff);
+    expect(buf[1]).toBe(0xd8);
+    const width = buf.readUInt16BE(buf.indexOf(Buffer.from([0xff, 0xc0])) + 7);
+    const height = buf.readUInt16BE(buf.indexOf(Buffer.from([0xff, 0xc0])) + 5);
+    expect(width).toBeGreaterThanOrEqual(1536);
+    expect(width).toBeGreaterThan(height);
+    expect(buf.length).toBeGreaterThan(100_000);
+  });
 });
