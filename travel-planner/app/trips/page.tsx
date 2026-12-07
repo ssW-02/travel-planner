@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { api } from "@/lib/client";
 import { weekdayCN } from "@/lib/utils";
 import { summarizeTravels, filterTravelsForGroup } from "@/lib/home-summary";
-import { HERO_COVER, heroCoverFor } from "@/lib/cover";
 import { HomeSidebar, UNGROUPED_ID } from "@/components/home-sidebar";
 import { Greeting } from "@/components/greeting";
 import { HomeSummaryCards } from "@/components/home-summary-cards";
@@ -211,10 +210,7 @@ export default function HomePage() {
       : selected === UNGROUPED
         ? "这些旅行还没有归入任何分组。"
         : "这个分组下的旅行计划。";
-  // Hero 大图跟着视角走：看分组时用组里第一份旅行的目的地封面
-  const heroCover =
-    selected === null ? HERO_COVER : heroCoverFor(visible.map((t) => t.destination));
-
+  // 大图不再压在标题后面：标题直接落在页面底上，靠字号与发丝线撑层级
   return (
     <div className="flex min-h-screen">
       <HomeSidebar
@@ -233,14 +229,9 @@ export default function HomePage() {
 
       <div className="min-w-0 flex-1">
         <div className="mx-auto max-w-wide px-6 py-8 lg:px-10 lg:py-10">
-          {/* Hero：全幅目的地摄影，文字压在左侧玻璃面板上，主按钮悬浮右上角 */}
-          <section className="fade-up relative h-[320px] overflow-hidden rounded-2xl bg-paperDeep lg:h-[360px]">
-            <img
-              src={heroCover}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="glass absolute left-6 top-1/2 w-[600px] max-w-[calc(100%-48px)] -translate-y-1/2 rounded-lg border border-white/60 p-8 shadow-soft">
+          {/* 标题区：与大标题同高的一行文字，右下角放主按钮 */}
+          <section className="fade-up flex flex-col gap-4 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
               <div className="flex items-center gap-2 text-meta font-semibold uppercase tracking-eyebrow text-accent">
                 <Plane size={12} />
                 本地旅行计划工作台
@@ -250,7 +241,7 @@ export default function HomePage() {
                 {heroDescription}
               </p>
             </div>
-            <Link href="/travels/new" className="absolute right-6 top-6">
+            <Link href="/travels/new" className="shrink-0">
               <Button variant="primary" size="lg">
                 <Plus size={15} />
                 新建旅行

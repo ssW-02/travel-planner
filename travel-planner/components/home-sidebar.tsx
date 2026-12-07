@@ -14,9 +14,9 @@ import {
 } from "lucide-react";
 import { cn, formatDateCN } from "@/lib/utils";
 import { UNGROUPED_GROUP_ID } from "@/lib/home-summary";
+import { greetingOf } from "@/lib/greeting";
 import { GroupIcon } from "@/components/group-icon";
 import { Button } from "@/components/ui";
-import { Greeting } from "@/components/greeting";
 import type { HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
 export const UNGROUPED_ID = UNGROUPED_GROUP_ID;
@@ -64,6 +64,8 @@ export function HomeSidebar({
 }: HomeSidebarProps) {
   // 展开状态只存在本地：分组像文件夹，点一下展开里面的旅行
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // 时间问候只在挂载时算一次，避免服务端/客户端跨整点时对不上
+  const [greeting] = useState(() => greetingOf());
 
   // 从右侧选中某个分组时，顺手把它展开，避免「点了却没看见旅行」
   useEffect(() => {
@@ -100,9 +102,11 @@ export function HomeSidebar({
           <span className="text-heading font-bold tracking-display text-ink">旅行计划助手</span>
         </Link>
 
-        {/* 固定问候语：「Go」加粗，其余常规字重 */}
+        {/* 时间问候：上午好 / 下午好 / 晚上好 */}
         <div className="mt-6">
-          <Greeting className="text-body text-ink" leadClassName="font-bold" />
+          <span suppressHydrationWarning className="text-body font-semibold text-ink">
+            {greeting}
+          </span>
           <div className="mt-1 text-small text-ink/60">{dateLabel}</div>
           <p className="mt-3 text-small leading-5 text-ink/60">今天想安排哪一段旅程？</p>
         </div>

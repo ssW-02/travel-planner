@@ -68,10 +68,8 @@ describe("问题二 · 首页左侧导航", () => {
   it("显示品牌、问候语和日期", () => {
     render(<HomeSidebar {...props()} />);
     expect(screen.getByText("旅行计划助手")).toBeInTheDocument();
-    // 问候语由「Go」和「wherever you like」两个节点拼成，按整行文本匹配
-    expect(
-      screen.getByText((_, el) => el?.textContent === "Go wherever you like")
-    ).toBeInTheDocument();
+    // 侧栏是时间问候：上午好 / 下午好 / 晚上好，跟随本机时间
+    expect(screen.getByText(/^(上午好|下午好|晚上好)$/)).toBeInTheDocument();
     expect(screen.getByText("12 月 3 日 · 星期四")).toBeInTheDocument();
   });
 

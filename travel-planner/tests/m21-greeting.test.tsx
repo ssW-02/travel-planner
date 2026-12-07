@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { GREETING_LEAD, GREETING_REST, Greeting } from "@/components/greeting";
+import { greetingOf } from "@/lib/greeting";
 import { HomeSidebar, type HomeSidebarProps } from "@/components/home-sidebar";
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const root = path.resolve(__dirname, "..");
-
-/** 问候语由「Go」和「wherever you like」两个节点拼成，按整行文本匹配 */
-function greetingLine(content: string, element: Element | null): boolean {
-  return element?.textContent === "Go wherever you like";
-}
+const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
 
 function sidebarProps(): HomeSidebarProps {
   return {
@@ -32,39 +32,67 @@ function sidebarProps(): HomeSidebarProps {
   };
 }
 
-describe("问题一 · 首页问候语", () => {
-  it("文案固定为 Go wherever you like，只有 Go 加粗", () => {
-    render(<Greeting />);
-    const lead = screen.getByText(GREETING_LEAD);
-    const rest = screen.getByText(GREETING_REST);
-    expect(lead.tagName).toBe("STRONG");
-    expect(lead).toHaveTextContent("Go");
-    expect(rest).toHaveTextContent("wherever you like");
-    expect(rest.tagName).toBe("SPAN");
-    expect(rest.className).not.toContain("font-bold");
-    expect(rest.className).not.toContain("font-semibold");
+describe("问题二 · 侧栏招呼语回到时间问候", () => {
+  it("按小时分三档：上午好 / 下午好 / 晚上好", () => {
+    const at = (hour: number) => greetingOf(new Date(2026, 11, 7, hour, 30));
+    expect(at(5)).toBe("上午好");
+    expect(at(9)).toBe("上午好");
+    expect(at(11)).toBe("上午好");
+    expect(at(12)).toBe("下午好");
+    expect(at(17)).toBe("下午好");
+    expect(at(18)).toBe("晚上好");
+    expect(at(22)).toBe("晚上好");
+    // 凌晨并入「晚上好」，不出现第四种文案
+    expect(at(0)).toBe("晚上好");
+    expect(at(4)).toBe("晚上好");
   });
 
-  it("侧栏显示新问候语，不再随时间变化", () => {
+  it("侧栏显示当前时间的招呼语，不再出现 Go wherever you like", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 7, 9, 0));
     render(<HomeSidebar {...sidebarProps()} />);
-    expect(screen.getByText(greetingLine)).toBeInTheDocument();
-    expect(screen.getByText(GREETING_LEAD).tagName).toBe("STRONG");
-    for (const old of ["早上好", "中午好", "下午好", "晚上好", "夜深了"]) {
-      expect(screen.queryByText(old)).not.toBeInTheDocument();
-    }
+    expect(screen.getByText("上午好")).toBeInTheDocument();
+    expect(screen.queryByText(/Go wherever you like/)).not.toBeInTheDocument();
+    expect(screen.getByText("12 月 7 日 · 星期一")).toBeInTheDocument();
   });
 
-  it("侧栏属性里不再有按时间算出来的 greeting", () => {
-    const src = fs.readFileSync(path.join(root, "components/home-sidebar.tsx"), "utf8");
-    expect(src).not.toMatch(/\bgreeting: string/);
+  it("下午和晚上分别显示对应招呼语", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 7, 15, 0));
+    render(<HomeSidebar {...sidebarProps()} />);
+    expect(screen.getByText("下午好")).toBeInTheDocument();
+    cleanup();
+
+    vi.setSystemTime(new Date(2026, 11, 7, 21, 0));
+    render(<HomeSidebar {...sidebarProps()} />);
+    expect(screen.getByText("晚上好")).toBeInTheDocument();
   });
 
-  it("旅行列表页 Hero 标题用同一句问候语，不再调用时间问候函数", () => {
-    const src = fs.readFileSync(path.join(root, "app/trips/page.tsx"), "utf8");
+  it("侧栏不再引用 Greeting 组件", () => {
+    const src = read("components/home-sidebar.tsx");
+    expect(src).not.toContain("<Greeting");
+    expect(src).not.toContain("@/components/greeting");
+    expect(src).toContain("greetingOf");
+  });
+});
+
+describe("问题二 · 旅行列表页大标题保持不变", () => {
+  it("大标题仍是 Go wherever you like，Go 加粗、后半句衬线斜体", () => {
+    const lead = render(<Greeting leadClassName="font-bold" restClassName="accent-serif" />);
+    expect(lead.container.querySelector("strong")).toHaveTextContent(GREETING_LEAD);
+    expect(lead.container.querySelector("strong")?.className).toContain("font-bold");
+    expect(screen.getByText(GREETING_REST).className).toContain("accent-serif");
+    cleanup();
+
+    const src = read("app/trips/page.tsx");
     expect(src).toContain("<Greeting");
-    expect(src).not.toContain("greetingOf");
-    for (const old of ["早上好", "中午好", "下午好", "晚上好", "夜深了", "去哪里出发"]) {
-      expect(src, `首页不应再出现「${old}」`).not.toContain(old);
-    }
+    expect(src).toContain("accent-serif");
+  });
+
+  it("大标题后面不再有背景大图", () => {
+    const src = read("app/trips/page.tsx");
+    expect(src).not.toContain("HERO_COVER");
+    expect(src).not.toContain("heroCoverFor");
+    expect(src).not.toContain("trip-card__img");
   });
 });
