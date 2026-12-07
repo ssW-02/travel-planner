@@ -21,7 +21,7 @@ export default function NewTravelPage() {
   return (
     <main className="mx-auto max-w-[760px] px-6 py-10">
       <Link
-        href="/"
+        href="/trips"
         className="mb-6 inline-flex items-center gap-1 text-small text-muted transition-colors hover:text-ink"
       >
         <ArrowLeft size={13} />

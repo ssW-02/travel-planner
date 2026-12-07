@@ -51,6 +51,24 @@ export type HomeData = {
   travels: HomeTravelItem[];
 };
 
+/** 落地页搜索结果里的一行：够渲染卡片，不带整份旅行数据 */
+export type TravelSearchHit = {
+  id: string;
+  name: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  travelerCount: number;
+  coverUrl: string | null;
+  hasActiveItinerary: boolean;
+};
+
+export type TravelSearchResult = {
+  travels: TravelSearchHit[];
+  total: number;
+  query: { destination: string; date: string | null; travelers: number | null };
+};
+
 export type SourceItem = {
   id: string;
   travelId: string;

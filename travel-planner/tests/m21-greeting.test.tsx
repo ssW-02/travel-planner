@@ -59,8 +59,8 @@ describe("问题一 · 首页问候语", () => {
     expect(src).not.toMatch(/\bgreeting: string/);
   });
 
-  it("首页 Hero 标题也用同一句问候语，不再调用时间问候函数", () => {
-    const src = fs.readFileSync(path.join(root, "app/page.tsx"), "utf8");
+  it("旅行列表页 Hero 标题用同一句问候语，不再调用时间问候函数", () => {
+    const src = fs.readFileSync(path.join(root, "app/trips/page.tsx"), "utf8");
     expect(src).toContain("<Greeting");
     expect(src).not.toContain("greetingOf");
     for (const old of ["早上好", "中午好", "下午好", "晚上好", "夜深了", "去哪里出发"]) {

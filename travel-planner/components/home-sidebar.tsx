@@ -93,7 +93,7 @@ export function HomeSidebar({
     <aside className="sticky top-0 flex h-screen w-[264px] shrink-0 flex-col border-r border-line bg-paper">
       {/* 品牌 */}
       <div className="px-6 pt-6">
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/trips" className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage text-white">
             <Compass size={18} />
           </span>

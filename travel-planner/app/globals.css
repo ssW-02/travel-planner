@@ -23,6 +23,7 @@
   --accent: #3e4a3a;
   --accent-soft: #e4ebdb;
   --sage: #a8b99a;
+  --flame: #ff8357;
 }
 
 html,
@@ -97,6 +98,15 @@ textarea::placeholder {
     font-weight: 500;
     letter-spacing: 0;
   }
+}
+
+/* 落地页海报标题：字号跟视口走，不进入界面字号阶梯 */
+.poster {
+  font-family: var(--font-serif);
+  font-size: clamp(56px, 7.2vw, 112px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
 /* 入场：淡入 + 8px 上移，200ms ease-out */

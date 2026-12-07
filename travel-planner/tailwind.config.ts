@@ -37,6 +37,8 @@ const config: Config = {
         accentSoft: "#E4EBDB", // 鼠尾草绿浅底
         accentSoftDeep: "#D8E2CC",
         sage: "#A8B99A", // 圆形徽章、进度、选中指示
+        /* 落地页主色：取自封面图的海岸橘 */
+        flame: "#FF8357",
         /* 语义色：成功沿用深绿；提醒用中性墨色；只有危险保留一个砖红 */
         ok: "#3E4A3A",
         okSoft: "#E4EBDB",

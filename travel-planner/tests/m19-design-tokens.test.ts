@@ -153,21 +153,21 @@ describe("材质层级", () => {
     }
   });
 
-  it("正文容器只用两档宽度：首页 max-w-wide（Hero 全幅），内页 max-w-content", () => {
-    const home = fs.readFileSync(path.join(root, "app/page.tsx"), "utf8");
-    expect(home, "首页应使用 max-w-wide").toContain("max-w-wide");
+  it("正文容器只用两档宽度：旅行列表 max-w-wide（Hero 全幅），内页 max-w-content", () => {
+    const home = fs.readFileSync(path.join(root, "app/trips/page.tsx"), "utf8");
+    expect(home, "旅行列表页应使用 max-w-wide").toContain("max-w-wide");
     const inner = fs.readFileSync(path.join(root, "app/travels/[id]/layout.tsx"), "utf8");
     expect(inner, "内页应使用 max-w-content").toContain("max-w-content");
-    for (const file of ["app/page.tsx", "app/travels/[id]/layout.tsx"]) {
+    for (const file of ["app/trips/page.tsx", "app/travels/[id]/layout.tsx"]) {
       expect(fs.readFileSync(path.join(root, file), "utf8"), `${file} 不应再写 1160px`).not.toContain(
         "1160px"
       );
     }
   });
 
-  it("首页主视觉是 Hero：全幅照片 + 玻璃面板承载标题 + 黑色胶囊主按钮", () => {
-    const home = fs.readFileSync(path.join(root, "app/page.tsx"), "utf8");
-    // 标题落在玻璃层里，且带衬线斜体点缀词
+  it("旅行列表主视觉是大标题 + 黑色胶囊主按钮", () => {
+    const home = fs.readFileSync(path.join(root, "app/trips/page.tsx"), "utf8");
+    // 标题落在主视觉里，且带衬线斜体点缀词
     expect(home).toContain("accent-serif");
     expect(home).toContain("<h1 className=\"mt-3 text-hero text-ink\">");
     // 主按钮是实心主色 + 大号

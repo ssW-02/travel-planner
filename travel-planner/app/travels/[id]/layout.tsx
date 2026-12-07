@@ -51,7 +51,7 @@ export default function TravelLayout({ children }: { children: React.ReactNode }
       <aside className="sticky top-0 flex h-screen w-[256px] shrink-0 flex-col border-r border-line bg-paper">
         <div className="px-6 pt-6">
           <Link
-            href="/"
+            href="/trips"
             className="inline-flex items-center gap-1 rounded-full text-meta text-ink/60 transition-colors hover:text-ink"
           >
             <ArrowLeft size={12} />
