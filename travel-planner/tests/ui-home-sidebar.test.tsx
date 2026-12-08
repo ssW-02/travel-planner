@@ -5,6 +5,15 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { HomeSidebar, UNGROUPED_ID, type HomeSidebarProps } from "@/components/home-sidebar";
 import type { HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
+// 侧栏底部的账号区会用到路由与接口，渲染时给最小替身
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock("@/lib/client", () => ({
+  api: { get: vi.fn().mockResolvedValue({ id: "u1", username: "tester", displayName: "tester" }), post: vi.fn(), patch: vi.fn(), del: vi.fn() },
+}));
+
 afterEach(() => cleanup());
 
 function group(over: Partial<TravelGroupItem> = {}): TravelGroupItem {

@@ -1,9 +1,18 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
 import { HomeSidebar, type HomeSidebarProps } from "@/components/home-sidebar";
+
+// 侧栏底部的账号区会用到路由与接口，渲染时给最小替身
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock("@/lib/client", () => ({
+  api: { get: vi.fn().mockResolvedValue({ id: "u1", username: "tester", displayName: "tester" }), post: vi.fn(), patch: vi.fn(), del: vi.fn() },
+}));
 
 /** 侧栏在最常用的空数据形态下也能正常渲染 */
 function sidebarProps(over: Partial<HomeSidebarProps> = {}): HomeSidebarProps {
