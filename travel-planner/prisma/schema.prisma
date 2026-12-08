@@ -10,17 +10,49 @@ generator client {
   provider = "prisma-client-js"
 }
 
+/// 账号：目前只用「用户名 + 密码」登录，不依赖邮件/短信服务。
+/// usernameKey 是 username 的小写归一化值，用来做大小写不敏感的唯一约束。
+model User {
+  id           String   @id @default(cuid())
+  username     String
+  usernameKey  String   @unique
+  displayName  String?
+  passwordHash String // pbkdf2$迭代次数$盐$摘要
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  travels  Travel[]
+  groups   TravelGroup[]
+  sessions Session[]
+}
+
+/// 会话：只存 token 的 sha256，浏览器里放原 token，库泄露也拿不到可用凭证
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
 model TravelGroup {
   id        String   @id @default(cuid())
   name      String
   icon      String   @default("folder") // 见 lib/constants GROUP_ICONS 的 key
   sortOrder Int      @default(0)
+  /// 归属账号；null 只可能出现在迁移前的存量数据上，首个注册账号会认领
+  ownerId   String?
+  owner     User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   travels Travel[]
 
   @@index([sortOrder])
+  @@index([ownerId, sortOrder])
 }
 
 model Travel {
@@ -38,6 +70,9 @@ model Travel {
   groupId             String?
   /** 自选封面：本地图库里的路径或用户上传图片的地址；为空时按目的地自动匹配 */
   coverUrl            String?
+  /// 归属账号；null 只可能出现在迁移前的存量数据上，首个注册账号会认领
+  ownerId             String?
+  owner               User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   group               TravelGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -50,6 +85,7 @@ model Travel {
   aiTasks     AiTask[]
 
   @@index([groupId])
+  @@index([ownerId])
 }
 
 model Source {

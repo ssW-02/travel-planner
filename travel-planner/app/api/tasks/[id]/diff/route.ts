@@ -7,5 +7,5 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const url = new URL(req.url);
   const index = Number(url.searchParams.get("proposalIndex") ?? "0");
-  return route(() => getProposalDiff(id, index));
+  return route(req, () => getProposalDiff(id, index));
 }

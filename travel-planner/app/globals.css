@@ -111,6 +111,12 @@ textarea::placeholder {
   font-weight: 400;
 }
 
+/* 登录页海报栏用的小号变体：同一字体，只收小字号 */
+.poster-sm {
+  font-size: clamp(40px, 6.4vw, 96px);
+  line-height: 0.9;
+}
+
 /* 入场：淡入 + 8px 上移，200ms ease-out */
 .fade-up {
   animation: fade-up 0.2s cubic-bezier(0, 0, 0.2, 1);

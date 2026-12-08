@@ -3,7 +3,7 @@ import { getItinerary } from "@/lib/services/itinerary";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return route(() => getItinerary(id));
+  return route(req, () => getItinerary(id));
 }

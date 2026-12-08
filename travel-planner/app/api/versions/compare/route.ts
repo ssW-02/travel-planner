@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const a = url.searchParams.get("a");
   const b = url.searchParams.get("b");
-  return route(async () => {
+  return route(req, async () => {
     if (!a || !b) throw Errors.invalid("缺少要对比的两个版本");
     const [va, vb] = await Promise.all([getVersionDetail(a), getVersionDetail(b)]);
     return {

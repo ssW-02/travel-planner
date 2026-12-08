@@ -7,10 +7,10 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: Request, { params }: Ctx) {
   const { id } = await params;
-  return route(async () => updateGroup(id, await readJson(req)));
+  return route(req, async () => updateGroup(id, await readJson(req)));
 }
 
-export async function DELETE(_req: Request, { params }: Ctx) {
+export async function DELETE(req: Request, { params }: Ctx) {
   const { id } = await params;
-  return route(() => deleteGroup(id));
+  return route(req, () => deleteGroup(id));
 }

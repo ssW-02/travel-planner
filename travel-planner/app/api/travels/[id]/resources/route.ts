@@ -8,7 +8,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function GET(req: Request, { params }: Ctx) {
   const { id } = await params;
   const url = new URL(req.url);
-  return route(() =>
+  return route(req, () =>
     listResources(id, {
       category: url.searchParams.get("category") ?? undefined,
       status: url.searchParams.get("status") ?? undefined,
@@ -19,5 +19,5 @@ export async function GET(req: Request, { params }: Ctx) {
 
 export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
-  return route(async () => createResource(id, await readJson(req)));
+  return route(req, async () => createResource(id, await readJson(req)));
 }

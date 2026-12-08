@@ -10,7 +10,7 @@ import * as planRoute from "@/app/api/travels/[id]/plan/route";
 import * as applyRoute from "@/app/api/tasks/[id]/apply/route";
 import * as compareRoute from "@/app/api/versions/compare/route";
 
-import { resetDb } from "./helpers";
+import { cookieFor, createTestUser, resetDb } from "./helpers";
 import { prisma } from "@/lib/db";
 
 /**
@@ -42,16 +42,19 @@ function ctx(id: string) {
   return { params: Promise.resolve({ id }) };
 }
 
+/** 所有接口都要求登录：请求统一带上当前测试账号的会话 Cookie */
+let sessionCookie = "";
+
 function jsonReq(url: string, method: string, body?: unknown) {
   return new Request(`http://127.0.0.1${url}`, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", cookie: sessionCookie },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
 
 function plainReq(url: string, method = "GET") {
-  return new Request(`http://127.0.0.1${url}`, { method });
+  return new Request(`http://127.0.0.1${url}`, { method, headers: { cookie: sessionCookie } });
 }
 
 async function read(res: Response) {
@@ -66,11 +69,13 @@ async function createTravel() {
 
 beforeEach(async () => {
   await resetDb();
+  const { user } = await createTestUser();
+  sessionCookie = await cookieFor(user.id);
 });
 
 describe("M8 · API 信封与状态码", () => {
   it("列表为空时返回 ok:true 与空数组，而不是 null", async () => {
-    const { status, body } = await read(await travelsRoute.GET());
+    const { status, body } = await read(await travelsRoute.GET(plainReq("/api/travels")));
     expect(status).toBe(200);
     expect(body.ok).toBe(true);
     expect(Array.isArray(body.data)).toBe(true);
@@ -107,7 +112,7 @@ describe("M8 · API 信封与状态码", () => {
   it("请求体不是合法 JSON 时返回 400，不是 500", async () => {
     const bad = new Request("http://127.0.0.1/api/travels", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", cookie: sessionCookie },
       body: "{ 这不是 json",
     });
     const { status, body } = await read(await travelsRoute.POST(bad));

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import * as searchRoute from "@/app/api/travels/search/route";
 import { matchTravels, queryTokens } from "@/lib/travel-search";
 import { parseTravelQuery, searchTravels } from "@/lib/services/travel-search";
-import { resetDb, seedTravel } from "./helpers";
+import { cookieFor, createTestUser, resetDb, seedTravel } from "./helpers";
 
 /**
  * 问题一 · 落地页搜索
@@ -35,9 +35,20 @@ const BANGKOK = {
   travelerCount: 2,
 };
 
+/** 接口层的搜索只返回当前账号的旅行；服务层纯函数不带上下文，规则测试照旧 */
+let sessionCookie = "";
+let owner: { id: string };
+
 beforeEach(async () => {
   await resetDb();
+  const { user } = await createTestUser();
+  owner = user;
+  sessionCookie = await cookieFor(user.id);
 });
+
+function get(url: string) {
+  return new Request(url, { headers: { cookie: sessionCookie } });
+}
 
 describe("搜索 · 匹配规则", () => {
   it("没有条件时返回全部旅行，顺序不变", () => {
@@ -115,8 +126,8 @@ describe("搜索 · 参数校验", () => {
 
 describe("搜索 · 服务层", () => {
   it("从库里按条件筛出旅行，返回精简结构", async () => {
-    await seedTravel(KYOTO);
-    await seedTravel(BEIJING);
+    await seedTravel(owner, KYOTO);
+    await seedTravel(owner, BEIJING);
 
     const res = await searchTravels({ destination: "京都" });
     expect(res.total).toBe(1);
@@ -130,7 +141,7 @@ describe("搜索 · 服务层", () => {
   });
 
   it("条件无结果时返回空数组而不是报错", async () => {
-    await seedTravel(KYOTO);
+    await seedTravel(owner, KYOTO);
     const res = await searchTravels({ destination: "冰岛" });
     expect(res).toEqual({
       travels: [],
@@ -142,11 +153,11 @@ describe("搜索 · 服务层", () => {
 
 describe("搜索 · 接口边界", () => {
   it("GET 返回 { ok: true, data } 信封，并带上命中数量", async () => {
-    await seedTravel(KYOTO);
-    await seedTravel(BEIJING);
+    await seedTravel(owner, KYOTO);
+    await seedTravel(owner, BEIJING);
 
     const res = await searchRoute.GET(
-      new Request("http://localhost/api/travels/search?destination=%E5%8C%97%E4%BA%AC&travelers=4")
+      get("http://localhost/api/travels/search?destination=%E5%8C%97%E4%BA%AC&travelers=4")
     );
     const body = (await res.json()) as {
       ok: boolean;
@@ -159,9 +170,7 @@ describe("搜索 · 接口边界", () => {
   });
 
   it("坏日期返回 400 和中文提示，不是 500", async () => {
-    const res = await searchRoute.GET(
-      new Request("http://localhost/api/travels/search?date=2026-02-31")
-    );
+    const res = await searchRoute.GET(get("http://localhost/api/travels/search?date=2026-02-31"));
     const body = (await res.json()) as { ok: boolean; error: { code: string; message: string } };
     expect(res.status).toBe(400);
     expect(body.ok).toBe(false);
@@ -169,9 +178,9 @@ describe("搜索 · 接口边界", () => {
   });
 
   it("空查询等价于列出全部旅行", async () => {
-    await seedTravel(KYOTO);
-    await seedTravel(BANGKOK);
-    const res = await searchRoute.GET(new Request("http://localhost/api/travels/search"));
+    await seedTravel(owner, KYOTO);
+    await seedTravel(owner, BANGKOK);
+    const res = await searchRoute.GET(get("http://localhost/api/travels/search"));
     const body = (await res.json()) as { data: { total: number } };
     expect(body.data.total).toBe(2);
   });

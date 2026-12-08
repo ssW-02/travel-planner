@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, { params }: Ctx) {
+export async function GET(req: Request, { params }: Ctx) {
   const { id } = await params;
-  return route(() => listSources(id));
+  return route(req, () => listSources(id));
 }
 
 export async function POST(req: Request, { params }: Ctx) {
@@ -25,7 +25,7 @@ export async function POST(req: Request, { params }: Ctx) {
     const file = form.get("file");
     if (file instanceof File) {
       const buffer = Buffer.from(await file.arrayBuffer());
-      return route(() =>
+      return route(req, () =>
         createImageSource(id, {
           buffer,
           mimeType: file.type,
@@ -35,14 +35,14 @@ export async function POST(req: Request, { params }: Ctx) {
     }
     const text = form.get("text");
     if (typeof text === "string") {
-      return route(() =>
+      return route(req, () =>
         createTextSource(id, {
           text,
           title: (form.get("title") as string) || undefined,
         })
       );
     }
-    return route(async () => {
+    return route(req, async () => {
       throw Errors.invalid("未收到可导入的内容");
     });
   }
@@ -51,7 +51,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const type = String(body.type ?? "");
 
   if (type === "text") {
-    return route(() =>
+    return route(req, () =>
       createTextSource(id, {
         text: String(body.text ?? ""),
         title: body.title ? String(body.title) : undefined,
@@ -59,7 +59,7 @@ export async function POST(req: Request, { params }: Ctx) {
     );
   }
   if (type === "url") {
-    return route(() =>
+    return route(req, () =>
       createUrlSource(id, {
         url: String(body.url ?? ""),
         title: body.title ? String(body.title) : undefined,
@@ -67,7 +67,7 @@ export async function POST(req: Request, { params }: Ctx) {
     );
   }
 
-  return route(async () => {
+  return route(req, async () => {
     throw Errors.invalid("不支持的导入方式");
   });
 }

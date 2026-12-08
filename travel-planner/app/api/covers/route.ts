@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const contentType = req.headers.get("content-type") ?? "";
   const fail = (message: string) =>
-    route(async () => {
+    route(req, async () => {
       throw Errors.invalid(message);
     });
 
@@ -21,5 +21,5 @@ export async function POST(req: Request) {
     return fail("未收到图片文件");
   }
   const buffer = Buffer.from(await file.arrayBuffer());
-  return route(() => saveCoverUpload({ buffer, mimeType: file.type }));
+  return route(req, () => saveCoverUpload({ buffer, mimeType: file.type }));
 }

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { prisma } from "@/lib/db";
-import { baseTravel, resetDb } from "./helpers";
+import { baseTravel, cookieFor, createTestUser, resetDb } from "./helpers";
 import { createTravel, getTravel, updateTravel } from "@/lib/services/travel";
 import { getHomeGroups } from "@/lib/services/group";
 import { readCover, saveCoverUpload } from "@/lib/services/cover";
@@ -43,8 +43,13 @@ async function readJson(res: Response) {
   return { status: res.status, body: (await res.json()) as any };
 }
 
+/** 封面上传接口现在要求登录，测试统一带上会话 Cookie */
+let sessionCookie = "";
+
 beforeEach(async () => {
   await resetDb();
+  const { user } = await createTestUser();
+  sessionCookie = await cookieFor(user.id);
 });
 
 describe("问题三 · 旅行自选封面（数据层）", () => {
@@ -115,7 +120,11 @@ describe("问题三 · 上传封面接口", () => {
     const form = new FormData();
     form.append("file", new File([PNG], "cover.png", { type: "image/png" }));
     const res = await coversRoute.POST(
-      new Request("http://127.0.0.1/api/covers", { method: "POST", body: form })
+      new Request("http://127.0.0.1/api/covers", {
+        method: "POST",
+        body: form,
+        headers: { cookie: sessionCookie },
+      })
     );
     const { status, body } = await readJson(res);
     expect(status).toBe(200);
@@ -127,7 +136,10 @@ describe("问题三 · 上传封面接口", () => {
     expect(Buffer.compare(file.buffer, PNG)).toBe(0);
     expect(file.mimeType).toBe("image/png");
 
-    const get = await coverFileRoute.GET(new Request("http://127.0.0.1/x"), ctx(name));
+    const get = await coverFileRoute.GET(
+      new Request("http://127.0.0.1/x", { headers: { cookie: sessionCookie } }),
+      ctx(name)
+    );
     expect(get.status).toBe(200);
     expect(get.headers.get("content-type")).toBe("image/png");
     expect(Buffer.from(await get.arrayBuffer()).equals(PNG)).toBe(true);
@@ -145,7 +157,11 @@ describe("问题三 · 上传封面接口", () => {
       const form = new FormData();
       if (file) form.append("file", file);
       return readJson(await coversRoute.POST(
-        new Request("http://127.0.0.1/api/covers", { method: "POST", body: form })
+        new Request("http://127.0.0.1/api/covers", {
+          method: "POST",
+          body: form,
+          headers: { cookie: sessionCookie },
+        })
       ));
     };
     const gif = await post(new File([PNG], "a.gif", { type: "image/gif" }));
@@ -168,7 +184,7 @@ describe("问题三 · 上传封面接口", () => {
   it("读取接口拒绝路径穿越和不存在的文件", async () => {
     for (const name of ["../../app.db", "..%2F..%2Fapp.db", "a.txt", "no-such-file.png"]) {
       const res = await coverFileRoute.GET(
-        new Request("http://127.0.0.1/x"),
+        new Request("http://127.0.0.1/x", { headers: { cookie: sessionCookie } }),
         ctx(name)
       );
       expect(res.status, name).toBe(404);

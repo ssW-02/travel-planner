@@ -1,9 +1,9 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { prisma, type DbClient } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { safeJson } from "@/lib/utils";
 
-type Db = Prisma.TransactionClient | typeof prisma;
+type Db = DbClient;
 
 export type SnapshotActivity = {
   id: string;

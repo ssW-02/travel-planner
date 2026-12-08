@@ -5,18 +5,18 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, { params }: Ctx) {
+export async function GET(req: Request, { params }: Ctx) {
   const { id } = await params;
-  return route(() => getTravel(id));
+  return route(req, () => getTravel(id));
 }
 
 export async function PATCH(req: Request, { params }: Ctx) {
   const { id } = await params;
   const body = await readJson(req);
-  return route(() => updateTravel(id, body));
+  return route(req, () => updateTravel(id, body));
 }
 
-export async function DELETE(_req: Request, { params }: Ctx) {
+export async function DELETE(req: Request, { params }: Ctx) {
   const { id } = await params;
-  return route(() => deleteTravel(id));
+  return route(req, () => deleteTravel(id));
 }

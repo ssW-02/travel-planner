@@ -18,6 +18,7 @@ import { UNGROUPED_GROUP_ID } from "@/lib/home-summary";
 import { greetingOf } from "@/lib/greeting";
 import { GroupIcon } from "@/components/group-icon";
 import { Button } from "@/components/ui";
+import { AccountMenu } from "@/components/account-menu";
 import type { HomeTravelItem, TravelGroupItem } from "@/lib/types";
 
 export const UNGROUPED_ID = UNGROUPED_GROUP_ID;
@@ -212,6 +213,7 @@ export function HomeSidebar({
             <Settings2 size={15} />
           </button>
         </div>
+        <AccountMenu />
       </div>
     </aside>
   );

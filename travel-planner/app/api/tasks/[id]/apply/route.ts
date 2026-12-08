@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const body = await readJson(req);
-  return route(() =>
+  return route(req, () =>
     applyProposal(id, {
       proposalIndex: body.proposalIndex != null ? Number(body.proposalIndex) : 0,
       acceptedChangeIds: Array.isArray(body.acceptedChangeIds)

@@ -19,7 +19,14 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(`服务器返回异常（${res.status}）`);
   }
 
-  if (!payload.ok) throw new Error(payload.error.message);
+  if (!payload.ok) {
+    // 会话过期或被清掉：直接回登录页，避免页面上留一堆「请先登录」的空白
+    if (res.status === 401 && typeof window !== "undefined") {
+      const here = window.location.pathname + window.location.search;
+      window.location.href = here.startsWith("/login") ? "/login" : `/login?next=${encodeURIComponent(here)}`;
+    }
+    throw new Error(payload.error.message);
+  }
   return payload.data;
 }
 
