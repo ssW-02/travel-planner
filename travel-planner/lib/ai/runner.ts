@@ -1,4 +1,4 @@
-import type { AiTask } from "@/prisma-client";
+import type { AiTask } from "@prisma/client";
 import type { z } from "zod";
 import { prisma } from "@/lib/db";
 import { Errors } from "@/lib/errors";

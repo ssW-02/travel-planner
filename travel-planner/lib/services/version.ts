@@ -1,4 +1,4 @@
-import type { Prisma } from "@/prisma-client";
+import type { Prisma } from "@prisma/client";
 import { prisma, type DbClient } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { safeJson } from "@/lib/utils";

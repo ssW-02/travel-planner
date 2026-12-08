@@ -10,7 +10,7 @@ export default defineConfig({
     globalSetup: ["./tests/globalSetup.ts"],
     setupFiles: ["./tests/setup.ts"],
     env: {
-      DATABASE_URL: "file:./data/test.db",
+      DATABASE_URL: "file:../data/test.db",
       AI_API_KEY: "test-key",
       AI_BASE_URL: "http://127.0.0.1:1/v1",
       AI_MODEL: "test-model",
@@ -23,14 +23,6 @@ export default defineConfig({
     hookTimeout: 60000,
   },
   resolve: {
-    // 测试用 nodejs runtime 的客户端：cloudflare 版靠 workerd 的 `?module` 导入 WASM，
-    // Node 侧的 vite 解析不了。顺序敏感：精确匹配必须排在 "@" 之前。
-    alias: [
-      {
-        find: /^@\/prisma-client$/,
-        replacement: path.resolve(__dirname, "lib/generated/prisma-node/client.ts"),
-      },
-      { find: "@", replacement: path.resolve(__dirname, ".") },
-    ],
+    alias: { "@": path.resolve(__dirname, ".") },
   },
 });

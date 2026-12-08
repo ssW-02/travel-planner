@@ -1,8 +1,9 @@
+import path from "node:path";
 import { PrismaD1 } from "@prisma/adapter-d1";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaBetterSQLite3 } from "@prisma/adapter-better-sqlite3";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { PrismaClient } from "@prisma/client";
 import { currentUserId } from "@/lib/auth/context";
-import { PrismaClient } from "@/prisma-client";
 
 /** 自带 ownerId 列的表（顶层实体） */
 const DIRECT_OWNER = new Set(["Travel", "TravelGroup"]);
@@ -98,8 +99,17 @@ function cloudflareD1(): unknown {
   }
 }
 
-function databaseUrl(): string {
-  return process.env.DATABASE_URL ?? "file:./data/app.db";
+/**
+ * 本地 SQLite 的文件路径。
+ *
+ * 与 Prisma CLI 的语义保持一致：`file:` 后的相对路径是相对 prisma/schema.prisma
+ * 所在目录，而不是进程工作目录。这样 .env 里一份 DATABASE_URL 同时适用于
+ * `prisma db push` 和运行时，不会出现「CLI 建在 prisma/data、应用读 data」的错位。
+ */
+function sqliteFile(): string {
+  const raw = (process.env.DATABASE_URL ?? "file:../data/app.db").replace(/^file:/, "");
+  if (path.isAbsolute(raw)) return raw;
+  return path.resolve(process.cwd(), "prisma", raw);
 }
 
 function createClient() {
@@ -109,7 +119,7 @@ function createClient() {
   const d1 = cloudflareD1();
   const base = d1
     ? new PrismaClient({ adapter: new PrismaD1(d1 as never), log })
-    : new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: databaseUrl() }), log });
+    : new PrismaClient({ adapter: new PrismaBetterSQLite3({ url: sqliteFile() }), log });
 
   return base.$extends(tenantExtension);
 }
@@ -142,5 +152,5 @@ export const prisma = new Proxy({} as ApiClient, {
  */
 export type DbClient = Omit<
   ApiClient,
-  "$extends" | "$connect" | "$disconnect" | "$transaction"
+  "$extends" | "$use" | "$connect" | "$disconnect" | "$transaction"
 >;

@@ -8,11 +8,6 @@ const nextConfig = {
   serverExternalPackages: ["@prisma/client", "prisma", "better-sqlite3"],
   eslint: { ignoreDuringBuilds: true },
   webpack: (config) => {
-    // 构建与线上用 cloudflare runtime 的客户端（WASM 交给 workerd），测试走 nodejs 版
-    config.resolve.alias["@/prisma-client$"] = path.resolve(
-      projectRoot,
-      "lib/generated/prisma/client"
-    );
     // 生产构建（含 opennextjs-cloudflare build / preview）里不能出现 better-sqlite3：
     // 它是原生 .node 模块，Worker 既没有也打不进去，而 adapter 在模块顶层就 require 它，
     // 一旦进包就是「加载即失败、所有路由 500」。按包名替换成同签名的空壳，
@@ -24,8 +19,6 @@ const nextConfig = {
         "lib/db/sqlite-adapter.stub.ts"
       );
     }
-    // Prisma 7 的 query compiler 是 WASM，webpack 5 默认不处理
-    config.experiments = { ...config.experiments, asyncWebAssembly: true };
     return config;
   },
 };

@@ -75,17 +75,11 @@ node -e "const D=require('better-sqlite3');const db=new D('data/app.db',{readonl
 当前结果只有 `User:1 / Session:1 / TravelGroup:1`，**没有行程、没有资源、没有计划**，没有值得搬的数据。
 所以这一整步跳过，上线后重新注册一个账号即可（首个注册的账号会自动认领无主数据，但这里没有无主数据）。
 
-真要迁移时才执行：
+本项目**不需要导入数据**：本地库里只有 1 个账号、1 个分组、0 个行程，
+上线后直接注册新账号即可（首个账号会自动认领 ownerId 为空的遗留数据，但这里没有遗留数据）。
 
-```bash
-node scripts/export-d1-seed.mjs
-npx wrangler d1 execute travel-planner-db --remote --file=./data/d1-seed.sql
-```
-
-脚本会把本地 `data/app.db` 里的数据导出成 INSERT，**并自动把时间字段从整数毫秒转成 ISO 字符串**
-（Prisma 7 换了存储格式，直接搬会日期全错）。
-
-导入后可以用原来的账号密码直接登录。如果不想迁移数据，跳过这步，上线后重新注册即可。
+如果将来要搬数据，注意两边都是 Prisma 6，时间字段格式一致，可以按 INSERT 直接搬；
+但**账号密码哈希不可跨环境复用**（PBKDF2 参数写在哈希串里，理论上可搬，仍建议重新注册）。
 
 ### 5. 配置密钥
 
@@ -167,23 +161,38 @@ D1 官方不支持事务。Prisma 的 `$transaction` 在 D1 上会**静默降级
 其余多表写入（恢复版本、合并资源、确认识别结果）都设计成幂等或可重试：
 重复执行不会产生重复数据，最坏情况是「写了一半，再点一次补齐」。
 
-### 2. 时间格式变了
+### 2. 必须锁在 Prisma 6.19，不能升 7
 
-Prisma 6 在 SQLite 里存整数毫秒，Prisma 7 存 ISO 8601 字符串。
-新写入的数据没问题；**老数据必须经过 `scripts/export-d1-seed.mjs` 转换**，不要手工搬。
+这是本项目最重要的一条约束，吃过一次亏：
 
-### 3. Prisma 7 的 WASM 有已知坑
+Prisma 7 的 rust-free client 用 `import("./query_compiler_bg.wasm?module")` 加载查询编译器。
+`?module` 是 workerd 专有语法，**Next 的 webpack 不认识它**，会把它当成普通静态资源，
+产出一个带 hash 的 `.wasm` 文件并让 import 返回路径字符串。运行时 Prisma 拿着这个字符串去读文件：
 
-Prisma 7 的查询编译器是 WASM。Cloudflare 对动态 WASM 编译有限制，
-Prisma 官方 issue 里有过 `WebAssembly.compileStreaming is not a function` 的报告。
+```
+Invalid `prisma.loginAttempt.count()` invocation:
+no such file or directory, readAll '/bundle/static/wasm/815cf95dd689a253.wasm'
+```
 
-本项目已做的规避：
+结果是：页面能打开、能跳登录，但**所有真正查库的接口 500**。
 
-- `next.config.mjs` 开了 `experiments.asyncWebAssembly`，让 webpack 正确识别 WASM
-- schema 用 `runtime = "cloudflare"`，生成面向 workerd 的客户端
+Prisma 6.19 走的是另一条路——`@prisma/client` 在 workerd 条件下解析到 `wasm.js`，
+引擎文件 `query_engine_bg.wasm` 由 **wrangler 在部署时编译成独立模块**
+（dry-run 实测：2.1MB wasm，总体积 887 KiB gzip，远低于 3 MiB 上限）。
+这条路不经过 webpack 的 wasm 处理，所以不会坏。
 
-**上线前必须在 `npm run preview` 里实测一次查库**，确认没有 WASM 相关报错。
-如果遇到，回退方案是按 Prisma 官方 issue 的建议降级到 6.19，或改用 Drizzle。
+因此：
+
+- `prisma` / `@prisma/client` / `@prisma/adapter-d1` / `@prisma/adapter-better-sqlite3` 全部固定 `6.19.0`，不要加 `^`
+- `schema.prisma` 用经典 `prisma-client-js`，**不要**改回 `prisma-client` + `runtime = "cloudflare"`
+- `next.config.mjs` 里**不要**再开 `experiments.asyncWebAssembly`（那是 Prisma 7 时期的补丁）
+
+### 3. better-sqlite3 被 overrides 钉住版本
+
+`@prisma/adapter-better-sqlite3@6.19.0` 声明依赖 `better-sqlite3@^11.9.0`，
+而这台开发机没有 VC++ 构建工具，装 11.x 会走 node-gyp 编译并失败。
+`package.json` 里用 `overrides` 统一到已经装好预编译产物的 `12.11.1`，接口兼容。
+**这条不要删**，否则 `npm install` 会在 Windows 上编译失败。
 
 ### 4. 网页正文解析不再用 jsdom
 
@@ -207,10 +216,11 @@ jsdom 只保留为测试依赖，业务代码不再引用。
 
 | 现象 | 原因 |
 |---|---|
-| 页面 500，日志里 `Could not locate the Query Engine` | 用到了旧版 client，检查 `lib/prisma-client` 是否指向 `lib/generated/prisma` |
+| 页面 500，日志里 `Could not locate the Query Engine` | `@prisma/client` 进包时走成了 Node 版（`runtime/library`）。检查 `serverExternalPackages` 是否仍包含 `@prisma/client`、Prisma 版本是否被升级到 7 |
+| 页面 500，日志里 `readAll '/bundle/static/wasm/...'` | Prisma 被装成了 7.x，见上面第 2 条 |
 | 页面 500，日志里 `未拿到 D1 绑定` | `wrangler.jsonc` 的 `database_id` 还是占位符，或该 Worker 没绑上 D1 |
 | Worker 启动即失败，日志提到 `better-sqlite3` | 生产构建没走 stub 别名；确认构建时 `NODE_ENV=production`（`next build` 会自动设置） |
-| `WebAssembly.compileStreaming is not a function` | Prisma 7 的 WASM 加载问题，见上面第 3 条 |
+| `WebAssembly` 相关报错（`compileStreaming` / `Wasm code generation`） | 同上：Prisma 7 的 WASM 加载路径，必须回到 6.19 |
 | 上传报错、图片 404 | `FILES`（KV）binding 没绑上，或被识别成了磁盘存储（看 `storageDriver()` 返回值：应为 `kv`） |
 | 登录后立刻掉线 | `wrangler secret` 没配全，或 D1 迁移没应用 |
 | 日期全部错乱 | 数据是手工搬的，没走导出脚本 |

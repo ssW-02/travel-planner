@@ -3,14 +3,15 @@
 
 datasource db {
   provider = "sqlite"
+  url      = env("DATABASE_URL")
 }
 
-// Prisma 7 的 rust-free client：不再依赖原生查询引擎，
-// 才能在 Cloudflare Workers 里加载。output 必填，生成到项目内而非 node_modules。
+// 用经典 prisma-client-js + driverAdapters：
+// 查询引擎以 base64 形式内联在 JS 里（runtime/*.wasm-base64.js），
+// 无需在运行时加载外部 .wasm 文件——这是能在 Cloudflare Workers 里跑的前提。
+// Prisma 7 的 rust-free client 改用 `?module` 导入外部 WASM，Workers 上必然失败。
 generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
-  runtime  = "cloudflare"
+  provider = "prisma-client-js"
 }
 
 /// 账号：目前只用「用户名 + 密码」登录，不依赖邮件/短信服务。
