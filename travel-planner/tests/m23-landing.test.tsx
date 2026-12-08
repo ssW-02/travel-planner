@@ -102,11 +102,27 @@ describe("问题一 · 落地页结构", () => {
     expect(src).toContain("lg:right-[88px]");
     const css = fs.readFileSync(path.join(root, "app", "globals.css"), "utf8");
     expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(52px,\s*10\.3vw,\s*162px\)/s);
-    expect(css).toMatch(/\.poster\s*\{[^}]*line-height:\s*0\.82/s);
-    // 字体复刻：英文标题走 Playfair Display，中文回退宋体系
-    expect(css).toMatch(/--font-serif:\s*var\(--font-playfair\)/);
+    // 参考图行距约 147px@1536，对应 0.92
+    expect(css).toMatch(/\.poster\s*\{[^}]*line-height:\s*0\.92/s);
+    // 字体与参考图一致：海报标题用 Prata（中等对比、字幅偏宽），中文回退宋体系
+    expect(css).toMatch(/\.poster\s*\{[^}]*font-family:\s*var\(--font-poster\)/s);
     const layout = fs.readFileSync(path.join(root, "app", "layout.tsx"), "utf8");
-    expect(layout).toContain("Playfair_Display");
+    expect(layout).toContain("Prata");
+    expect(layout).toMatch(/variable:\s*"--font-poster"/);
+    expect(layout).toMatch(/<html[^>]*prata\.variable/);
+  });
+
+  it("左上角有产品 logo，点击回到旅行列表页", () => {
+    render(<LandingPage />);
+    const logo = screen.getByRole("link", { name: "旅行计划助手" });
+    expect(logo).toHaveAttribute("href", "/trips");
+    // logo 位于左栏，且排在大标题之前
+    const main = screen.getByRole("main");
+    const section = main.querySelector(":scope > section");
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(section).toContainElement(logo);
+    expect(section).toContainElement(h1);
+    expect(logo.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 

@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
-import { Playfair_Display } from "next/font/google";
+import { Playfair_Display, Prata } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-/* 海报衬线体：参考图的 Didone 风格英文标题字，中文回退到宋体系 */
+/* 内页点缀词的衬线体：带真正的斜体，中文回退到宋体系 */
 const playfair = Playfair_Display({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   variable: "--font-playfair",
+  display: "swap",
+});
+
+/* 落地页海报标题：参考图用的是 Prata 这种中等对比、字幅偏宽的衬线体，
+   与 Playfair 的极细发丝线不同，所以单独注入 --font-poster */
+const prata = Prata({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-poster",
   display: "swap",
 });
 
@@ -18,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" className={playfair.variable}>
+    <html lang="zh-CN" className={`${playfair.variable} ${prata.variable}`}>
       <body>
         {/* 窄窗口提示：三栏布局在 1024 以下会挤，明确告诉用户原因而不是让它错位 */}
         <div className="narrow-hint">

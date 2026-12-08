@@ -5,8 +5,8 @@
 :root {
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system,
     "Segoe UI", sans-serif;
-  /* 衬线体：英文标题用 Playfair Display（next/font 注入 --font-playfair），
-     中文点缀词回退到宋体系 */
+  /* 内页点缀词的衬线体：英文用 Playfair Display（next/font 注入 --font-playfair），
+     中文点缀词回退到宋体系。落地页海报标题另用 --font-poster（Prata），见 .poster */
   --font-serif: var(--font-playfair), "Songti SC", "Source Han Serif SC", "Noto Serif SC",
     "STSong", Georgia, "Times New Roman", serif;
 
@@ -101,14 +101,14 @@ textarea::placeholder {
   }
 }
 
-/* 落地页海报标题：按参考图复刻后再收小 1–2 号 —— 字号 ≈158px@1536（10.3vw），
-   行距 0.82 让三行几乎贴在一起，中字重 Didone 对比 */
+/* 落地页海报标题：字体与参考图一致，用 Prata（中等笔画对比、字幅偏宽的衬线体）。
+   字号按参考图换算 ≈160px@1536（10.3vw），行距 0.92 对应参考图约 147px 的行距 */
 .poster {
-  font-family: var(--font-serif);
+  font-family: var(--font-poster), var(--font-serif);
   font-size: clamp(52px, 10.3vw, 162px);
-  line-height: 0.82;
-  letter-spacing: -0.02em;
-  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
 /* 入场：淡入 + 8px 上移，200ms ease-out */
