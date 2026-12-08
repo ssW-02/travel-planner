@@ -24,7 +24,7 @@
     {
       "binding": "DB",
       "database_name": "travel-planner-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "649abff3-760a-4d29-8f01-3d35110eacd9",
       "migrations_dir": "prisma/migrations"
     }
   ],
@@ -42,7 +42,7 @@
   "kv_namespaces": [
     {
       "binding": "FILES",
-      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+      "id": "714f45d671b54c4293c005d309b4c753"
     }
   ],
   "observability": {
