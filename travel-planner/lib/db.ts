@@ -1,5 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaD1 } from "@prisma/adapter-d1";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { currentUserId } from "@/lib/auth/context";
+import { PrismaClient } from "@/prisma-client";
 
 /** 自带 ownerId 列的表（顶层实体） */
 const DIRECT_OWNER = new Set(["Travel", "TravelGroup"]);
@@ -38,54 +41,106 @@ function withScope(where: unknown, filter: Record<string, unknown>) {
   return { ...base, AND: [...and, filter] };
 }
 
-function createClient() {
-  const base = new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
-  });
+/** 租户隔离的查询扩展（Prisma 7 仍支持 $extends，中间件 $use 已被移除） */
+const tenantExtension = {
+  query: {
+    $allModels: {
+      async $allOperations({
+        model,
+        operation,
+        args,
+        query,
+      }: {
+        model: string | undefined;
+        operation: string;
+        args: Record<string, any>;
+        query: (args: Record<string, any>) => Promise<unknown>;
+      }) {
+        const ownerId = currentUserId();
+        const filter = ownerId ? scopeFilter(model, ownerId) : null;
+        // 没有请求上下文（脚本、迁移、直接调服务层的测试）时保持原样
+        if (!ownerId || !filter) return query(args);
 
-  return base.$extends({
-    query: {
-      $allModels: {
-        async $allOperations({ model, operation, args, query }) {
-          const ownerId = currentUserId();
-          const filter = ownerId ? scopeFilter(model, ownerId) : null;
-          // 没有请求上下文（脚本、迁移、直接调服务层的测试）时保持原样
-          if (!ownerId || !filter) return query(args);
+        const next = { ...((args ?? {}) as Record<string, any>) };
+        const ownsColumn = DIRECT_OWNER.has(model ?? "");
 
-          const next = { ...((args ?? {}) as Record<string, any>) };
-          const ownsColumn = DIRECT_OWNER.has(model ?? "");
-
-          if (operation === "create") {
-            if (ownsColumn) next.data = { ...(next.data ?? {}), ownerId };
-          } else if (operation === "createMany") {
-            const rows = Array.isArray(next.data) ? next.data : [next.data];
-            const rowsWithOwner = rows.map((row: Record<string, unknown>) =>
-              ownsColumn ? { ...row, ownerId } : row
-            );
-            next.data = Array.isArray(next.data) ? rowsWithOwner : rowsWithOwner[0];
-          } else if (operation === "upsert") {
-            next.where = withScope(next.where, filter);
-            next.create = ownsColumn ? { ...(next.create ?? {}), ownerId } : next.create;
-          } else {
-            next.where = withScope(next.where, filter);
-          }
-          return query(next);
-        },
+        if (operation === "create") {
+          if (ownsColumn) next.data = { ...(next.data ?? {}), ownerId };
+        } else if (operation === "createMany") {
+          const rows = Array.isArray(next.data) ? next.data : [next.data];
+          const rowsWithOwner = rows.map((row: Record<string, unknown>) =>
+            ownsColumn ? { ...row, ownerId } : row
+          );
+          next.data = Array.isArray(next.data) ? rowsWithOwner : rowsWithOwner[0];
+        } else if (operation === "upsert") {
+          next.where = withScope(next.where, filter);
+          next.create = ownsColumn ? { ...(next.create ?? {}), ownerId } : next.create;
+        } else {
+          next.where = withScope(next.where, filter);
+        }
+        return query(next);
       },
     },
-  });
+  },
+} as const;
+
+/**
+ * 取 Cloudflare D1 绑定。
+ * Worker 里的模块顶层没有请求上下文，getCloudflareContext 这时候会抛，
+ * 所以只能在真正第一次查询时取，并且必须容错。
+ */
+function cloudflareD1(): unknown {
+  try {
+    const { env } = getCloudflareContext();
+    return (env as unknown as Record<string, unknown> | undefined)?.DB ?? null;
+  } catch {
+    return null;
+  }
 }
 
-const globalForPrisma = globalThis as unknown as {
-  prisma?: ReturnType<typeof createClient>;
-};
+function databaseUrl(): string {
+  return process.env.DATABASE_URL ?? "file:./data/app.db";
+}
 
-export const prisma = globalForPrisma.prisma ?? createClient();
+function createClient() {
+  const log: "warn"[] | "error"[] =
+    process.env.NODE_ENV === "development" ? (["warn"] as const).slice() : (["error"] as const).slice();
+
+  const d1 = cloudflareD1();
+  const base = d1
+    ? new PrismaClient({ adapter: new PrismaD1(d1 as never), log })
+    : new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: databaseUrl() }), log });
+
+  return base.$extends(tenantExtension);
+}
+
+type ApiClient = ReturnType<typeof createClient>;
+
+const globalForPrisma = globalThis as unknown as { __tpPrisma?: ApiClient };
+
+function client(): ApiClient {
+  // 延迟到第一次查询再连：Worker 启动时尚无请求上下文，读不到 D1 binding
+  if (!globalForPrisma.__tpPrisma) globalForPrisma.__tpPrisma = createClient();
+  return globalForPrisma.__tpPrisma;
+}
+
+/**
+ * 对外保持 `prisma.xxx` 的同步调用形态，内部按需初始化。
+ * 服务层、路由层、测试都直接 import 这一个对象，调用方式不用改。
+ */
+export const prisma = new Proxy({} as ApiClient, {
+  get(_target, prop) {
+    const real = client() as unknown as Record<PropertyKey, unknown>;
+    const value = real[prop];
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 /**
  * 数据库客户端类型：服务层里既接受 prisma 本体，也接受 $transaction 回调里的 tx，
  * 两者结构一致（tx 只是少了 $extends/$use），用同一个别名最省事。
  */
-export type DbClient = Omit<typeof prisma, "$extends" | "$use" | "$connect" | "$disconnect" | "$transaction">;
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+export type DbClient = Omit<
+  ApiClient,
+  "$extends" | "$connect" | "$disconnect" | "$transaction"
+>;

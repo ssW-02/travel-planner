@@ -1,7 +1,17 @@
 node_modules
 .next
+# Prisma 生成的客户端：由 build / generate 自动产出，不入库
+lib/generated
+prisma/schema.node.prisma
+# OpenNext 构建产物与 wrangler 本地状态（D1 本地库就在这里）
+.open-next
+.wrangler
+.dev.vars
+cloudflare-env.d.ts
 data/app.db*
 data/test.db*
+# 导出的 D1 种子数据含账号密码哈希，不入库
+data/d1-seed.sql
 data/uploads/*
 !data/uploads/.gitkeep
 data/test-uploads/

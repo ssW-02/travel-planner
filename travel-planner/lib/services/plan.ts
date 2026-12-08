@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/prisma-client";
 import { prisma } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { enumerateDates, formatDateCN, normalizeName, safeJson } from "@/lib/utils";
@@ -447,6 +447,37 @@ export type ApplyResult = {
  * - 没有正式行程：直接建 active 行程并写快照
  * - 已有正式行程：只应用用户勾选的变化，锁定的永不修改，先存档再写
  */
+/**
+ * 应用方案时的写入包装。
+ *
+ * 本地 SQLite 有真事务；D1 没有 —— Prisma 的 $transaction 在 D1 上会静默降级成
+ * 逐条执行，失败不回滚。所以这里补一道「失败可见」的保险：一旦中途抛错，
+ * 立刻把任务标成 failed 并写明原因，避免用户看到任务仍是「可应用」而重复点击、
+ * 造成活动被重复创建。
+ */
+async function applyTx<T>(
+  taskId: string,
+  // 扩展后的 client 与 Prisma.TransactionClient 类型不一致（多了一层租户扩展），
+  // 这里按 $transaction 的实际调用形态收窄，避免把类型系统绕进 Prisma 内部泛型。
+  work: (tx: any) => Promise<T>
+): Promise<T> {
+  try {
+    const run = prisma.$transaction as unknown as (
+      fn: (tx: any) => Promise<T>
+    ) => Promise<T>;
+    return await run(work);
+  } catch (e) {
+    await prisma.aiTask.update({
+      where: { id: taskId },
+      data: {
+        status: "failed",
+        errorMessage: "应用过程中断，行程可能只写入了一部分，请检查后再重试",
+      },
+    });
+    throw e;
+  }
+}
+
 export async function applyProposal(
   taskId: string,
   opts: { proposalIndex?: number; acceptedChangeIds?: string[] } = {}
@@ -476,7 +507,7 @@ export async function applyProposal(
   // 「空行程」按没有内容对待：直接往里写，并且复用同一条记录，
   // 否则会凭空多出一条 active 行程，违反「同一旅行只有一个正式行程」。
   if (!hasPlannedContent(active)) {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await applyTx(taskId, async (tx) => {
       const itinerary = active
         ? await tx.itinerary.update({
             where: { id: active.id },
@@ -556,7 +587,7 @@ export async function applyProposal(
     };
   }
 
-  await prisma.$transaction(async (tx) => {
+  await applyTx(taskId, async (tx) => {
     await ensureSnapshotCurrent(task.travelId, active.id, tx);
 
     for (const entry of toApply) {

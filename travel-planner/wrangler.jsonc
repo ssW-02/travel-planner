@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker 名称：控制台里创建项目时要和这里一致，否则 Git 部署会新建一个
+  "name": "travel-planner",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    // Next.js 服务端代码用到 Buffer / process / 部分 Node 内置模块，必须开
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "travel-planner"
+    }
+  ],
+  // D1：执行 wrangler d1 create travel-planner-db 后，把返回的 database_id 填进来
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "travel-planner-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "prisma/migrations"
+    }
+  ],
+  // R2：用户上传的封面与资料图片，执行 wrangler r2 bucket create travel-planner-uploads
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "travel-planner-uploads"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

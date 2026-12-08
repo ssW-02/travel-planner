@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { existsSync } from "node:fs";
 import { prisma } from "@/lib/db";
 import { resetDb, seedTravel } from "./helpers";
 import {
@@ -10,7 +9,7 @@ import {
   deleteSource,
 } from "@/lib/services/source";
 import { fetchArticle } from "@/lib/fetch-url";
-import { resolveUpload, MAX_IMAGE_BYTES } from "@/lib/upload";
+import { readUpload, MAX_IMAGE_BYTES } from "@/lib/upload";
 
 beforeEach(async () => {
   await resetDb();
@@ -137,7 +136,10 @@ describe("M2 · 图片上传", () => {
     expect(s.sourceType).toBe("image");
     expect(s.filePath).toBeTruthy();
     expect(s.filePath?.endsWith(".png")).toBe(true);
-    expect(existsSync(resolveUpload(s.filePath!))).toBe(true);
+    // 文件确实写进了存储，且内容与上传的一致
+    const stored = await readUpload(s.filePath!);
+    expect(stored).not.toBeNull();
+    expect(stored!.byteLength).toBe(buffer.byteLength);
     expect(s.status).toBe("pending");
   });
 

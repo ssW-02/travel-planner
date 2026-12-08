@@ -1,9 +1,8 @@
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { prisma } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { normalizeName, safeJson } from "@/lib/utils";
-import { resolveUpload } from "@/lib/upload";
+import { readUpload } from "@/lib/upload";
 import { getDefaultClient, type AiClient } from "@/lib/ai/client";
 import { EXTRACT_SYSTEM_PROMPT, buildExtractUserPrompt } from "@/lib/ai/prompts";
 import {
@@ -29,11 +28,11 @@ function readPayload(raw: string | null): ExtractionPayload {
 }
 
 async function imageToDataUrl(filePath: string): Promise<string> {
-  const abs = resolveUpload(filePath);
-  const buf = await readFile(abs);
-  const ext = path.extname(abs).toLowerCase();
+  const bytes = await readUpload(filePath);
+  if (!bytes) throw Errors.invalid("该图片资料的文件已丢失，请重新上传");
+  const ext = path.extname(filePath).toLowerCase();
   const mime = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg";
-  return `data:${mime};base64,${buf.toString("base64")}`;
+  return `data:${mime};base64,${Buffer.from(bytes).toString("base64")}`;
 }
 
 /**

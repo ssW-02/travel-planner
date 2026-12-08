@@ -42,7 +42,7 @@ function tokenOf(res: Response): string {
 
 beforeEach(async () => {
   await resetDb();
-  resetLoginFailures("tester");
+  await resetLoginFailures("tester");
 });
 
 describe("密码哈希", () => {
@@ -131,7 +131,7 @@ describe("登录与会话", () => {
 
   it("连续输错 5 次先限流，而不是无限试", async () => {
     await createTestUser({ username: "carol", password: "password-123" });
-    resetLoginFailures("carol");
+    await resetLoginFailures("carol");
     for (let i = 0; i < 5; i += 1) {
       await expect(loginUser({ username: "carol", password: "bad-pass" })).rejects.toThrow(
         /不正确/

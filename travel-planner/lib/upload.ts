@@ -1,21 +1,20 @@
-import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { nanoid } from "nanoid";
 import { Errors } from "@/lib/errors";
+import { getObject, putObject } from "@/lib/storage";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/upload-limits";
 
 export { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES };
 export const MAX_TEXT_LENGTH = 50000;
+
+/** 资料图片在存储里的前缀；封面用 covers/，两者互不干扰 */
+export const UPLOAD_PREFIX = "uploads/";
 
 const EXT_BY_MIME: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
   "image/webp": ".webp",
 };
-
-export function uploadDir(): string {
-  return process.env.UPLOAD_DIR ?? "./data/uploads";
-}
 
 export function validateImage(input: {
   mimeType: string;
@@ -33,21 +32,22 @@ export function validateImage(input: {
   }
 }
 
-/** 落盘并返回相对路径（数据库只存相对路径） */
+/**
+ * 保存上传的图片，返回存进数据库的相对路径（不含前缀）。
+ * 落到哪里由 lib/storage 决定：线上是 R2，本地测试与无绑定环境是磁盘。
+ */
 export async function saveUpload(
-  buffer: Buffer,
+  buffer: Uint8Array,
   mimeType: string,
   filenameHint = "upload"
-): Promise<{ relativePath: string; absolutePath: string }> {
+): Promise<{ relativePath: string }> {
   const ext = EXT_BY_MIME[mimeType] ?? path.extname(filenameHint) ?? "";
   const safeName = `${Date.now()}-${nanoid(8)}${ext}`;
-  const dir = uploadDir();
-  await mkdir(dir, { recursive: true });
-  const absolutePath = path.resolve(dir, safeName);
-  await writeFile(absolutePath, buffer);
-  return { relativePath: safeName, absolutePath };
+  await putObject(`${UPLOAD_PREFIX}${safeName}`, buffer, mimeType);
+  return { relativePath: safeName };
 }
 
-export function resolveUpload(relativePath: string): string {
-  return path.resolve(uploadDir(), relativePath);
+/** 读回上传的图片内容（识别图片资料时转 data URL 用） */
+export async function readUpload(relativePath: string): Promise<Uint8Array | null> {
+  return getObject(`${UPLOAD_PREFIX}${relativePath}`);
 }

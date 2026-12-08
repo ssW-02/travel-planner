@@ -1,4 +1,4 @@
-import type { Source } from "@prisma/client";
+import type { Source } from "@/prisma-client";
 import { prisma } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { fetchArticle } from "@/lib/fetch-url";

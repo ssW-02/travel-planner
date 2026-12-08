@@ -1,0 +1,6 @@
+# 复制成 .dev.vars 后填写（本地 wrangler dev/preview 使用，勿提交）
+NEXTJS_ENV=development
+AI_API_KEY=
+AI_BASE_URL=
+AI_MODEL=
+AI_VISION_MODEL=

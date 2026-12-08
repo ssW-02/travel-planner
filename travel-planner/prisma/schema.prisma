@@ -3,11 +3,14 @@
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
 }
 
+// Prisma 7 的 rust-free client：不再依赖原生查询引擎，
+// 才能在 Cloudflare Workers 里加载。output 必填，生成到项目内而非 node_modules。
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+  runtime  = "cloudflare"
 }
 
 /// 账号：目前只用「用户名 + 密码」登录，不依赖邮件/短信服务。
@@ -234,4 +237,14 @@ model AiTask {
   completedAt    DateTime?
 
   @@index([travelId, taskType])
+}
+
+/// 登录失败记录：Workers 是多 isolate、请求结束即回收，
+/// 进程内计数完全不共享，限流必须落库才有意义。
+model LoginAttempt {
+  id          String   @id @default(cuid())
+  usernameKey String
+  createdAt   DateTime @default(now())
+
+  @@index([usernameKey, createdAt])
 }

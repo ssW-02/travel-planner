@@ -29,26 +29,32 @@ export function serializeUser(user: {
   return { id: user.id, username: user.username, displayName: user.displayName ?? user.username };
 }
 
-/** 登录失败限流：同一用户名 10 分钟内错 5 次就先挡住（进程内计数，Worker 下是尽力而为） */
+/**
+ * 登录失败限流：同一用户名 10 分钟内错 5 次就先挡住。
+ *
+ * 必须落库：Workers 每个请求可能落在不同 isolate，进程内的 Map 既不共享、
+ * 也会随 isolate 回收清零，等于给暴力破解开了后门。
+ */
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_FAILURES = 5;
-const failures = new Map<string, number[]>();
 
-function recentFailures(key: string): number[] {
-  const cutoff = Date.now() - WINDOW_MS;
-  const list = (failures.get(key) ?? []).filter((t) => t > cutoff);
-  failures.set(key, list);
-  return list;
+async function recentFailures(key: string): Promise<number> {
+  const cutoff = new Date(Date.now() - WINDOW_MS);
+  return prisma.loginAttempt.count({
+    where: { usernameKey: key, createdAt: { gt: cutoff } },
+  });
 }
 
-function noteFailure(key: string) {
-  const list = recentFailures(key);
-  list.push(Date.now());
-  failures.set(key, list);
+async function noteFailure(key: string): Promise<void> {
+  await prisma.loginAttempt.create({ data: { usernameKey: key } });
+  // 顺手清掉窗口外的旧记录，避免这张表无限增长
+  await prisma.loginAttempt.deleteMany({
+    where: { usernameKey: key, createdAt: { lte: new Date(Date.now() - WINDOW_MS) } },
+  });
 }
 
-export function resetLoginFailures(key: string) {
-  failures.delete(key);
+export async function resetLoginFailures(key: string): Promise<void> {
+  await prisma.loginAttempt.deleteMany({ where: { usernameKey: key } });
 }
 
 function usernameKey(raw: string): string {
@@ -92,17 +98,17 @@ export async function loginUser(raw: unknown) {
   const { username, password } = parsed.data;
   const key = usernameKey(username);
 
-  if (recentFailures(key).length >= MAX_FAILURES) {
+  if ((await recentFailures(key)) >= MAX_FAILURES) {
     throw new AppError("RATE_LIMITED", "尝试次数过多，请 10 分钟后再试", 429);
   }
 
   const user = await prisma.user.findUnique({ where: { usernameKey: key } });
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
-    noteFailure(key);
+    await noteFailure(key);
     throw Errors.unauthorized("用户名或密码不正确");
   }
 
-  resetLoginFailures(key);
+  await resetLoginFailures(key);
   const session = await createSession(user.id);
   return { user: serializeUser(user), ...session };
 }

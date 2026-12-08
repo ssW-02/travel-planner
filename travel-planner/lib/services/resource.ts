@@ -1,4 +1,4 @@
-import type { Resource } from "@prisma/client";
+import type { Resource } from "@/prisma-client";
 import { prisma } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { normalizeName } from "@/lib/utils";

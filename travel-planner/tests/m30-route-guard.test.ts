@@ -61,8 +61,10 @@ describe("接口鉴权护栏", () => {
     const db = fs.readFileSync(path.join(root, "lib/db.ts"), "utf8");
     const schema = fs.readFileSync(path.join(root, "prisma/schema.prisma"), "utf8");
     const models = [...schema.matchAll(/^model (\w+)/gm)].map((m) => m[1]);
-    // 账号与会话本身不做租户过滤；其余业务表都必须出现在映射里
-    const exempt = new Set(["User", "Session"]);
+    // 账号、会话、登录失败记录不做租户过滤：前两者在归属判定之前就要读，
+    // LoginAttempt 按 usernameKey 计数，此时还没有（也不需要）账号身份。
+    // 其余业务表都必须出现在映射里。
+    const exempt = new Set(["User", "Session", "LoginAttempt"]);
     const missing = models.filter(
       (m) => !exempt.has(m) && !new RegExp(`["']?${m}["']?\\s*:`).test(db) && !db.includes(`"${m}"`)
     );

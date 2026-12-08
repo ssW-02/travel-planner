@@ -1,4 +1,4 @@
-import { JSDOM } from "jsdom";
+import { parseHTML } from "linkedom";
 import { Readability } from "@mozilla/readability";
 
 export type FetchOutcome =
@@ -56,10 +56,13 @@ export async function fetchArticle(
   }
 
   try {
-    const dom = new JSDOM(html, { url });
-    const article = new Readability(dom.window.document).parse();
+    // linkedom 是纯 JS 的 DOM 实现，能在 Workers 上跑；jsdom 依赖 node:vm 等内置模块，不行。
+    const { document } = parseHTML(html);
+    // Readability 靠 documentURI 解析相对链接，linkedom 不会按来源 URL 自动填
+    Object.defineProperty(document, "documentURI", { value: url, configurable: true });
+    const article = new Readability(document as unknown as Document).parse();
     const text = (article?.textContent ?? "").replace(/\n{3,}/g, "\n\n").trim();
-    const title = (article?.title || dom.window.document.title || parsed.hostname).trim();
+    const title = (article?.title || document.title || parsed.hostname).trim();
 
     if (text.length < MIN_ARTICLE_LENGTH) {
       return {
