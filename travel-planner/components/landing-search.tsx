@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Loader2, Search } from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
 import { api } from "@/lib/client";
 import { resolveCover } from "@/lib/cover";
 import { cn, formatDateCN } from "@/lib/utils";
@@ -37,6 +37,12 @@ export function LandingSearch() {
     } finally {
       setLoading(false);
     }
+  }
+
+  /** 关闭结果/错误面板：面板是浮层，不该一直压在照片上 */
+  function clearResult() {
+    setResult(null);
+    setError(null);
   }
 
   return (
@@ -98,13 +104,33 @@ export function LandingSearch() {
       </form>
 
       {error ? (
-        <p className="mt-3 rounded-sm bg-ink/80 px-4 py-2 text-small text-white">{error}</p>
+        <div className="mt-3 flex items-start gap-2 rounded-sm bg-ink/80 px-4 py-2 text-small text-white">
+          <p className="min-w-0 flex-1">{error}</p>
+          <button
+            type="button"
+            onClick={clearResult}
+            aria-label="关闭搜索结果"
+            title="关闭"
+            className="shrink-0 rounded-full p-1 transition-colors hover:bg-white/20"
+          >
+            <X size={14} />
+          </button>
+        </div>
       ) : null}
 
       {result ? (
         <div className="glass absolute inset-x-0 top-[calc(100%+16px)] max-h-[320px] overflow-y-auto rounded-lg border border-white/70 p-2 shadow-lift scroll-thin">
+          <button
+            type="button"
+            onClick={clearResult}
+            aria-label="关闭搜索结果"
+            title="关闭"
+            className="absolute right-3 top-3 z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink/60 transition-colors hover:bg-ink/10 hover:text-ink"
+          >
+            <X size={14} />
+          </button>
           {result.total === 0 ? (
-            <p className="px-4 py-4 text-small text-ink/70">
+            <p className="px-4 py-4 pr-12 text-small text-ink/70">
               没有找到匹配的旅行计划，换个地点或日期试试。
             </p>
           ) : (

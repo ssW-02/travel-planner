@@ -132,4 +132,30 @@ describe("问题一 · 搜索行为", () => {
     expect(await screen.findByText("日期格式应为 YYYY-MM-DD")).toBeInTheDocument();
     expect(screen.queryByText(/找到 \d+ 个/)).not.toBeInTheDocument();
   });
+
+  it("结果面板可以手动关闭，关闭后还能再次搜索", async () => {
+    vi.mocked(api.get).mockResolvedValueOnce(result());
+    render(<LandingSearch />);
+    fireEvent.click(screen.getByRole("button", { name: "搜索旅行计划" }));
+    expect(await screen.findByText("找到 1 个旅行计划")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭搜索结果" }));
+    expect(screen.queryByText(/找到 \d+ 个旅行计划/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /京都五日/ })).not.toBeInTheDocument();
+
+    // 关闭只是清掉浮层，不破坏搜索条本身
+    vi.mocked(api.get).mockResolvedValueOnce(result());
+    fireEvent.click(screen.getByRole("button", { name: "搜索旅行计划" }));
+    expect(await screen.findByText("找到 1 个旅行计划")).toBeInTheDocument();
+  });
+
+  it("错误提示也能手动关闭", async () => {
+    vi.mocked(api.get).mockRejectedValueOnce(new Error("日期格式应为 YYYY-MM-DD"));
+    render(<LandingSearch />);
+    fireEvent.click(screen.getByRole("button", { name: "搜索旅行计划" }));
+    expect(await screen.findByText("日期格式应为 YYYY-MM-DD")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭搜索结果" }));
+    expect(screen.queryByText("日期格式应为 YYYY-MM-DD")).not.toBeInTheDocument();
+  });
 });
