@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ChevronRight,
   Compass,
+  Home,
   LayoutGrid,
   MapPin,
   Pencil,
@@ -113,7 +114,15 @@ export function HomeSidebar({
       </div>
 
       {/* 主导航：玻璃胶囊包住链接，当前项白底突出 */}
-      <nav className="mt-8 px-3">
+      <nav className="mt-8 space-y-1 px-3">
+        {/* 回到落地页首页：列表页侧栏里唯一的「回首页」入口 */}
+        <Link
+          href="/"
+          className="flex h-10 items-center gap-2 rounded-full px-3 text-body text-ink/80 transition-colors hover:bg-paperDeep"
+        >
+          <Home size={16} className="text-ink/50" />
+          <span className="min-w-0 flex-1 truncate">回首页</span>
+        </Link>
         <SidebarItem
           icon={<LayoutGrid size={16} />}
           label="全部旅行"
