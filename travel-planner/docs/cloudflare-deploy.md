@@ -24,13 +24,28 @@ npx wrangler d1 create travel-planner-db
 输出里会有一段 `d1_databases` 配置，把其中的 `database_id` 复制到 `wrangler.jsonc`，
 替换 `REPLACE_WITH_D1_DATABASE_ID`。
 
-### 2. 建 R2 存储桶
+### 2. 建文件存储：KV（默认，不需要绑卡）
+
+图片存在 KV 里。KV 是免费计划自带的，**不需要绑定支付方式**，单值上限 25MB，
+免费额度 1GB 存储 / 每天 10 万次读。
 
 ```bash
-npx wrangler r2 bucket create travel-planner-uploads
+npx wrangler kv namespace create FILES
 ```
 
-`wrangler.jsonc` 里的 binding 名已经是 `UPLOADS`，不用改。
+控制台也行：**Storage & Databases → KV → Create a namespace**，名字随意（binding 名才是关键）。
+建好后把返回的 namespace id 填进 `wrangler.jsonc` 的 `REPLACE_WITH_KV_NAMESPACE_ID`。
+
+`lib/storage.ts` 会自动按可用 binding 选驱动，优先级 **R2 → KV → 磁盘**：
+
+| 环境 | 驱动 |
+|---|---|
+| 有 `UPLOADS`（R2） | r2 |
+| 只有 `FILES`（KV） | kv |
+| 两者都没有（本地开发 / 测试） | disk |
+
+以后开通了 R2（需要绑卡），把 `wrangler.jsonc` 里的 `r2_buckets` 取消注释、删掉 `kv_namespaces`，
+代码一行都不用改，已上传的旧文件需要自己再搬一次。
 
 ### 3. 建表
 
@@ -97,7 +112,7 @@ npm run deploy
 
 ### 方式 B：GitHub 自动部署（推荐）
 
-**先建 D1 和 R2**（上面第 1、2 步），把 `database_id` 填进 `wrangler.jsonc` 并推送到仓库——
+**先建 D1 和 KV**（上面第 1、2 步），把 `database_id` 填进 `wrangler.jsonc` 并推送到仓库——
 否则 `wrangler deploy` 会因为占位符不是合法 uuid 直接失败。
 
 然后再连仓库：控制台 **Workers & Pages → Create application**，
@@ -112,7 +127,7 @@ npm run deploy
 | Root directory | `travel-planner`（**注意**：仓库根在工作区上一层，Next 项目在 `travel-planner/` 子目录里；留空会找不到 `package.json`） |
 | Build variables | 不需要；Node 版本由仓库里的 `.node-version` 固定为 22 |
 
-绑定的 D1 / R2 会随 `wrangler.jsonc` 一起生效，不需要在控制台手填 binding。
+绑定的 D1 / KV 会随 `wrangler.jsonc` 一起生效，不需要在控制台手填 binding。
 
 运行时密钥在 Worker 的 **Settings → Variables and Secrets** 里加（类型选 Secret），不要加在 Build variables：
 构建期用不到，运行时才需要。
@@ -123,12 +138,12 @@ npm run deploy
 
 ```bash
 npm run dev     # 走本地 SQLite + 磁盘，行为和测试一致，最快
-npm run preview # 走 workerd，验证真实的 Workers 运行时（D1 / R2 binding 生效）
+npm run preview # 走 workerd，验证真实的 Workers 运行时（D1 / KV binding 生效）
 ```
 
 `npm run preview` 才是和生产同构的环境，**上线前至少用它跑一遍登录和建行程**。
 
-想用 `next dev` 直接连本地 D1/R2：
+想用 `next dev` 直接连本地 D1/KV：
 
 ```bash
 USE_CLOUDFLARE_BINDINGS=1 npm run dev
@@ -196,6 +211,6 @@ jsdom 只保留为测试依赖，业务代码不再引用。
 | 页面 500，日志里 `未拿到 D1 绑定` | `wrangler.jsonc` 的 `database_id` 还是占位符，或该 Worker 没绑上 D1 |
 | Worker 启动即失败，日志提到 `better-sqlite3` | 生产构建没走 stub 别名；确认构建时 `NODE_ENV=production`（`next build` 会自动设置） |
 | `WebAssembly.compileStreaming is not a function` | Prisma 7 的 WASM 加载问题，见上面第 3 条 |
-| 上传报错、图片 404 | R2 binding 没绑上，或被识别成了磁盘存储（看 `storageDriver()` 返回值） |
+| 上传报错、图片 404 | `FILES`（KV）binding 没绑上，或被识别成了磁盘存储（看 `storageDriver()` 返回值：应为 `kv`） |
 | 登录后立刻掉线 | `wrangler secret` 没配全，或 D1 迁移没应用 |
 | 日期全部错乱 | 数据是手工搬的，没走导出脚本 |

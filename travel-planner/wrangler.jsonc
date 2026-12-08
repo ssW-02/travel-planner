@@ -28,11 +28,21 @@
       "migrations_dir": "prisma/migrations"
     }
   ],
-  // R2：用户上传的封面与资料图片，执行 wrangler r2 bucket create travel-planner-uploads
-  "r2_buckets": [
+  // R2：需要先开通 R2 订阅（要绑卡）。没卡就用下面的 KV，二者只留一个生效。
+  // 以后开了 R2，把这段取消注释、并把 kv_namespaces 删掉即可，代码不用改。
+  // "r2_buckets": [
+  //   {
+  //     "binding": "UPLOADS",
+  //     "bucket_name": "travel-planner-uploads"
+  //   }
+  // ],
+  // KV：免费计划自带、不需要绑卡，单值上限 25MB，够放封面与资料图片
+  // 执行 wrangler kv namespace create FILES（或在控制台 Storage & Databases → KV 建）
+  // 后，把返回的 id 填到下面
+  "kv_namespaces": [
     {
-      "binding": "UPLOADS",
-      "bucket_name": "travel-planner-uploads"
+      "binding": "FILES",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
     }
   ],
   "observability": {
