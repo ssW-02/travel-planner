@@ -6,9 +6,29 @@
  * 存储格式：pbkdf2$<迭代次数>$<盐base64url>$<摘要base64url>，
  * 迭代次数写进串里，以后调参不会让老密码失效。
  */
-const ITERATIONS = 120_000;
+/**
+ * 迭代次数不是「越大越安全」就能随便定的，Workers 上有两道硬墙：
+ * 1. workerd 的 Web Crypto 只接受 ≤ 100000 次，超了直接抛
+ *    "Pbkdf2 failed: iteration counts above 100000 are not supported"；
+ * 2. 免费版每次请求 CPU 上限只有 10 ms，而 100k 次 PBKDF2-SHA256 实测约 25 ms，
+ *    会被 1102（Worker exceeded CPU time limit）打断。
+ * 所以默认取 25k（实测约 6 ms），可用 PBKDF2_ITERATIONS 环境变量调整（1000 ~ 100000）。
+ * 迭代次数写在哈希串里，改默认值不会让老密码失效。
+ */
+const WORKERS_MAX_ITERATIONS = 100_000;
+const DEFAULT_ITERATIONS = 25_000;
+const MIN_ITERATIONS = 1_000;
 const KEY_BITS = 256;
 const SALT_BYTES = 16;
+
+/** 该次哈希使用的迭代次数（每次现读，便于在控制台改环境变量后立即生效） */
+function configuredIterations(): number {
+  const raw =
+    typeof process !== "undefined" && process.env ? process.env.PBKDF2_ITERATIONS : undefined;
+  const parsed = Number(raw);
+  if (!raw || !Number.isInteger(parsed) || parsed < MIN_ITERATIONS) return DEFAULT_ITERATIONS;
+  return Math.min(parsed, WORKERS_MAX_ITERATIONS);
+}
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -42,8 +62,9 @@ async function derive(plain: string, salt: Uint8Array, iterations: number): Prom
 
 export async function hashPassword(plain: string): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
-  const digest = await derive(plain, salt, ITERATIONS);
-  return `pbkdf2$${ITERATIONS}$${toBase64Url(salt)}$${toBase64Url(digest)}`;
+  const iterations = configuredIterations();
+  const digest = await derive(plain, salt, iterations);
+  return `pbkdf2$${iterations}$${toBase64Url(salt)}$${toBase64Url(digest)}`;
 }
 
 /** 定长比较，避免逐字节短路带来的时序差异 */

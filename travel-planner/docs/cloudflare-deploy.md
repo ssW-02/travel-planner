@@ -223,4 +223,6 @@ jsdom 只保留为测试依赖，业务代码不再引用。
 | `WebAssembly` 相关报错（`compileStreaming` / `Wasm code generation`） | 同上：Prisma 7 的 WASM 加载路径，必须回到 6.19 |
 | 上传报错、图片 404 | `FILES`（KV）binding 没绑上，或被识别成了磁盘存储（看 `storageDriver()` 返回值：应为 `kv`） |
 | 登录后立刻掉线 | `wrangler secret` 没配全，或 D1 迁移没应用 |
+| 注册/登录报 500，消息是 `Pbkdf2 failed: iteration counts above 100000 are not supported` | workerd 的 Web Crypto 对 PBKDF2 迭代次数有 100000 的硬上限。`lib/auth/password.ts` 默认已降到 25000，如需调整请改环境变量 `PBKDF2_ITERATIONS`（1000～100000） |
+| 注册/登录 1102 `Worker exceeded CPU time limit` | 免费版每次请求 CPU 只有 10 ms，而 100k 次 PBKDF2-SHA256 约 25 ms。把 `PBKDF2_ITERATIONS` 降到 10000～25000，或升级到 Workers Paid（$5/月）后可提到 100000 |
 | 日期全部错乱 | 数据是手工搬的，没走导出脚本 |
