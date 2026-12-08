@@ -101,11 +101,11 @@ textarea::placeholder {
   }
 }
 
-/* 落地页海报标题：按参考图逐像素复刻 —— 字号 ≈180px@1536（11.7vw），
+/* 落地页海报标题：按参考图复刻后再收小 1–2 号 —— 字号 ≈158px@1536（10.3vw），
    行距 0.82 让三行几乎贴在一起，中字重 Didone 对比 */
 .poster {
   font-family: var(--font-serif);
-  font-size: clamp(56px, 11.7vw, 184px);
+  font-size: clamp(52px, 10.3vw, 162px);
   line-height: 0.82;
   letter-spacing: -0.02em;
   font-weight: 500;

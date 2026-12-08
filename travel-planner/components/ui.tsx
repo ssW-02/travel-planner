@@ -30,7 +30,7 @@ const sizeMap = {
   md: "h-10 px-4 text-body rounded-full gap-2",
   lg: "h-12 px-6 text-body rounded-full gap-2",
   /* 海报胶囊：落地页参考图复刻尺寸（72px 高、40px 左右内边距） */
-  poster: "h-[72px] px-10 text-title rounded-full gap-3",
+  poster: "h-[56px] px-8 text-heading rounded-full gap-2",
 };
 
 export function Button({

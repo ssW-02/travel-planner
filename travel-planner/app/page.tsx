@@ -23,7 +23,7 @@ export default function LandingPage() {
         <p className="mt-12 text-title font-normal leading-6 text-ink/85">
           Plan your journey, your way.
         </p>
-        <div className="mt-[64px] flex flex-wrap items-center gap-3">
+        <div className="mt-12 flex flex-wrap items-center gap-3">
           <Link href="/travels/new">
             <Button variant="primary" size="poster">
               New Trip

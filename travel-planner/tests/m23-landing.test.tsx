@@ -101,7 +101,7 @@ describe("问题一 · 落地页结构", () => {
     expect(src).not.toContain("lg:w-[42%]");
     expect(src).toContain("lg:right-[88px]");
     const css = fs.readFileSync(path.join(root, "app", "globals.css"), "utf8");
-    expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(56px,\s*11\.7vw,\s*184px\)/s);
+    expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(52px,\s*10\.3vw,\s*162px\)/s);
     expect(css).toMatch(/\.poster\s*\{[^}]*line-height:\s*0\.82/s);
     // 字体复刻：英文标题走 Playfair Display，中文回退宋体系
     expect(css).toMatch(/--font-serif:\s*var\(--font-playfair\)/);
