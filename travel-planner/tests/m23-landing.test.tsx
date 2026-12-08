@@ -82,6 +82,21 @@ describe("问题一 · 落地页结构", () => {
     expect(screen.getByLabelText("旅行人数")).toHaveAttribute("type", "number");
     expect(screen.getByRole("button", { name: "搜索旅行计划" })).toBeInTheDocument();
   });
+
+  it("左右布局是三七分：左栏约 30%，右侧照片占满剩余空间", () => {
+    render(<LandingPage />);
+    const main = screen.getByRole("main");
+    const sections = main.querySelectorAll(":scope > section");
+    expect(sections).toHaveLength(2);
+    expect(sections[0].className).toContain("lg:w-[30%]");
+    expect(sections[1].className).toContain("flex-1");
+
+    // 护栏：不许再回到 42% 的旧宽度；海报字号也要跟着收窄，避免 whereever 溢出
+    const src = fs.readFileSync(path.join(root, "app", "page.tsx"), "utf8");
+    expect(src).not.toContain("lg:w-[42%]");
+    const css = fs.readFileSync(path.join(root, "app", "globals.css"), "utf8");
+    expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(44px,\s*5\.2vw,\s*78px\)/s);
+  });
 });
 
 describe("问题一 · 搜索行为", () => {

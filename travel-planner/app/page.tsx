@@ -10,7 +10,8 @@ import { Button } from "@/components/ui";
 export default function LandingPage() {
   return (
     <main className="flex min-h-screen flex-col bg-flame lg:flex-row">
-      <section className="flex w-full shrink-0 flex-col justify-between gap-12 px-8 py-8 lg:w-[42%] lg:px-12 lg:py-12">
+      {/* 三七分：左栏海报约 30%，右侧照片吃掉剩余的 70% */}
+      <section className="flex w-full shrink-0 flex-col justify-between gap-12 px-8 py-8 lg:w-[30%] lg:px-10 lg:py-12">
         <Link
           href="/trips"
           className="inline-flex items-center gap-2 text-small font-semibold text-ink/70 transition-colors hover:text-ink"

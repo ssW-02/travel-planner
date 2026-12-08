@@ -100,10 +100,10 @@ textarea::placeholder {
   }
 }
 
-/* 落地页海报标题：字号跟视口走，不进入界面字号阶梯 */
+/* 落地页海报标题：左栏收窄为 30% 后，字号跟着视口走且上限调低，保证最长的 wherever 不溢出 */
 .poster {
   font-family: var(--font-serif);
-  font-size: clamp(56px, 7.2vw, 112px);
+  font-size: clamp(44px, 5.2vw, 78px);
   line-height: 0.94;
   letter-spacing: -0.02em;
   font-weight: 700;
