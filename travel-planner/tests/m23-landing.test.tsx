@@ -101,8 +101,8 @@ describe("问题一 · 落地页结构", () => {
     expect(src).not.toContain("lg:w-[42%]");
     expect(src).toContain("lg:right-[88px]");
     const css = fs.readFileSync(path.join(root, "app", "globals.css"), "utf8");
-    expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(52px,\s*10\.3vw,\s*162px\)/s);
-    // 参考图行距约 147px@1536，对应 0.92
+    // 字号在参考图换算值上收小 2 号；行距保持参考图比例 0.92
+    expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(46px,\s*9\.2vw,\s*144px\)/s);
     expect(css).toMatch(/\.poster\s*\{[^}]*line-height:\s*0\.92/s);
     // 字体与参考图一致：海报标题用 Prata（中等对比、字幅偏宽），中文回退宋体系
     expect(css).toMatch(/\.poster\s*\{[^}]*font-family:\s*var\(--font-poster\)/s);

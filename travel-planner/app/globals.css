@@ -102,10 +102,10 @@ textarea::placeholder {
 }
 
 /* 落地页海报标题：字体与参考图一致，用 Prata（中等笔画对比、字幅偏宽的衬线体）。
-   字号按参考图换算 ≈160px@1536（10.3vw），行距 0.92 对应参考图约 147px 的行距 */
+   字号在参考图换算值（≈160px@1536）上收小 2 号，行距 0.92 保持参考图的比例 */
 .poster {
   font-family: var(--font-poster), var(--font-serif);
-  font-size: clamp(52px, 10.3vw, 162px);
+  font-size: clamp(46px, 9.2vw, 144px);
   line-height: 0.92;
   letter-spacing: 0;
   font-weight: 400;

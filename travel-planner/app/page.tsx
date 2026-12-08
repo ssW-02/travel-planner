@@ -34,10 +34,10 @@ export default function LandingPage() {
             <br />
             you like
           </h1>
-          <p className="mt-12 text-title font-normal leading-6 text-ink/85">
+          <p className="mt-10 text-title font-normal leading-6 text-ink/85">
             Plan your journey, your way.
           </p>
-          <div className="mt-12 flex flex-wrap items-center gap-3">
+          <div className="mt-10 flex flex-wrap items-center gap-3">
             <Link href="/travels/new">
               <Button variant="primary" size="poster">
                 New Trip
