@@ -13,6 +13,17 @@ const nextConfig = {
       projectRoot,
       "lib/generated/prisma/client"
     );
+    // 生产构建（含 opennextjs-cloudflare build / preview）里不能出现 better-sqlite3：
+    // 它是原生 .node 模块，Worker 既没有也打不进去，而 adapter 在模块顶层就 require 它，
+    // 一旦进包就是「加载即失败、所有路由 500」。按包名替换成同签名的空壳，
+    // 只在真缺 D1 binding 时抛错。注意键要用包名而不是 @/ 前缀——
+    // @/ 开头的路径会被 Next 的 tsconfig paths 先解析成绝对路径，别名匹配不上。
+    if (process.env.NODE_ENV === "production") {
+      config.resolve.alias["@prisma/adapter-better-sqlite3$"] = path.resolve(
+        projectRoot,
+        "lib/db/sqlite-adapter.stub.ts"
+      );
+    }
     // Prisma 7 的 query compiler 是 WASM，webpack 5 默认不处理
     config.experiments = { ...config.experiments, asyncWebAssembly: true };
     return config;

@@ -49,7 +49,18 @@ npx wrangler d1 migrations apply travel-planner-db --remote
 
 以后改 schema 的流程：改 `schema.prisma` → `npx prisma migrate diff --from-schema <旧副本> --to-schema prisma/schema.prisma --script > prisma/migrations/0003_xxx.sql` → 再 apply。
 
-### 4. 导入现有数据（如果你要保留本地数据）
+### 4. 导入现有数据（**本项目可以直接跳过**）
+
+先看本地库里到底有什么：
+
+```bash
+node -e "const D=require('better-sqlite3');const db=new D('data/app.db',{readonly:true});const t=db.prepare(\"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_prisma%'\").all().map(r=>r.name);for(const n of t){const c=db.prepare('SELECT COUNT(*) c FROM \"'+n+'\"').get().c;if(c)console.log(n,c)}"
+```
+
+当前结果只有 `User:1 / Session:1 / TravelGroup:1`，**没有行程、没有资源、没有计划**，没有值得搬的数据。
+所以这一整步跳过，上线后重新注册一个账号即可（首个注册的账号会自动认领无主数据，但这里没有无主数据）。
+
+真要迁移时才执行：
 
 ```bash
 node scripts/export-d1-seed.mjs
@@ -86,15 +97,25 @@ npm run deploy
 
 ### 方式 B：GitHub 自动部署（推荐）
 
-在 Cloudflare 控制台 Workers & Pages → Create → 连接 Git 仓库，然后设置：
+**先建 D1 和 R2**（上面第 1、2 步），把 `database_id` 填进 `wrangler.jsonc` 并推送到仓库——
+否则 `wrangler deploy` 会因为占位符不是合法 uuid 直接失败。
+
+然后再连仓库：控制台 **Workers & Pages → Create application**，
+这里有个关键分叉：**不要点页面底部的「Continue to Pages」**，那是 Pages 工作流，跑不了本项目。
+在 Workers 区块里选 **Import a repository → Get started**，然后选仓库并填写：
 
 | 项 | 值 |
 |---|---|
-| Build command | `npx opennextjs-cloudflare build` |
+| Project name | `travel-planner`（**必须和 `wrangler.jsonc` 的 `name` 一致**，否则会多建一个 Worker） |
+| Build command | `npx opennextjs-cloudflare build`（内部会先跑 `npm run build`，即 `prisma generate && next build`） |
 | Deploy command | `npx wrangler deploy` |
-| 根目录 | 仓库根目录 |
+| Root directory | 留空（仓库根目录就是项目根目录） |
+| Build variables | 不需要；Node 版本由仓库里的 `.node-version` 固定为 22 |
 
-绑定的 D1 / R2 要在这个 Worker 的 Settings → Bindings 里存在（`wrangler.jsonc` 里的配置会随代码生效，但要确认 `database_id` 已经填对）。
+绑定的 D1 / R2 会随 `wrangler.jsonc` 一起生效，不需要在控制台手填 binding。
+
+运行时密钥在 Worker 的 **Settings → Variables and Secrets** 里加（类型选 Secret），不要加在 Build variables：
+构建期用不到，运行时才需要。
 
 ---
 
@@ -154,6 +175,17 @@ Prisma 官方 issue 里有过 `WebAssembly.compileStreaming is not a function` �
 `lib/fetch-url.ts` 已从 jsdom 换成 linkedom（纯 JS，能在 Workers 跑）。
 jsdom 只保留为测试依赖，业务代码不再引用。
 
+### 5. 本地 SQLite 驱动不会进 Worker 包
+
+`lib/db.ts` 同时支持 D1（线上）和 better-sqlite3（本地/测试）。后者是原生 `.node` 模块，
+而且 `@prisma/adapter-better-sqlite3` 在**模块顶层**就 `require("better-sqlite3")`——
+只要它进了包，Worker 在加载阶段就会失败，所有路由 500。
+
+处理方式：生产构建时 `next.config.mjs` 把 `@prisma/adapter-better-sqlite3` 别名到
+`lib/db/sqlite-adapter.stub.ts`（同签名的空壳），本地开发与测试不受影响。
+验证方法：`npx next build` 后执行
+`grep -rl "better-sqlite3" .next/server --include=*.js | wc -l`，应为 `0`。
+
 ---
 
 ## 排错
@@ -161,6 +193,8 @@ jsdom 只保留为测试依赖，业务代码不再引用。
 | 现象 | 原因 |
 |---|---|
 | 页面 500，日志里 `Could not locate the Query Engine` | 用到了旧版 client，检查 `lib/prisma-client` 是否指向 `lib/generated/prisma` |
+| 页面 500，日志里 `未拿到 D1 绑定` | `wrangler.jsonc` 的 `database_id` 还是占位符，或该 Worker 没绑上 D1 |
+| Worker 启动即失败，日志提到 `better-sqlite3` | 生产构建没走 stub 别名；确认构建时 `NODE_ENV=production`（`next build` 会自动设置） |
 | `WebAssembly.compileStreaming is not a function` | Prisma 7 的 WASM 加载问题，见上面第 3 条 |
 | 上传报错、图片 404 | R2 binding 没绑上，或被识别成了磁盘存储（看 `storageDriver()` 返回值） |
 | 登录后立刻掉线 | `wrangler secret` 没配全，或 D1 迁移没应用 |
