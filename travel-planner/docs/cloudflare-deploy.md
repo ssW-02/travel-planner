@@ -109,7 +109,7 @@ npm run deploy
 | Project name | `travel-planner`（**必须和 `wrangler.jsonc` 的 `name` 一致**，否则会多建一个 Worker） |
 | Build command | `npx opennextjs-cloudflare build`（内部会先跑 `npm run build`，即 `prisma generate && next build`） |
 | Deploy command | `npx wrangler deploy` |
-| Root directory | 留空（仓库根目录就是项目根目录） |
+| Root directory | `travel-planner`（**注意**：仓库根在工作区上一层，Next 项目在 `travel-planner/` 子目录里；留空会找不到 `package.json`） |
 | Build variables | 不需要；Node 版本由仓库里的 `.node-version` 固定为 22 |
 
 绑定的 D1 / R2 会随 `wrangler.jsonc` 一起生效，不需要在控制台手填 binding。
