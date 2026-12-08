@@ -46,38 +46,38 @@ export function LandingSearch() {
   }
 
   return (
-    <div className="relative w-full max-w-[600px]">
+    <div className="relative w-full max-w-[600px] lg:w-[38.7vw] lg:max-w-none">
       <form
         role="search"
         aria-label="搜索旅行计划"
         onSubmit={onSubmit}
-        className="glass flex w-full items-center gap-1 rounded-full border border-white/70 p-2 shadow-soft"
+        className="glass flex w-full items-center gap-1 rounded-full border border-white/70 p-4 shadow-soft"
       >
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 px-4">
+        <label className="flex h-[64px] min-w-0 flex-1 items-center gap-2 px-6">
           <span className="sr-only">目的地</span>
           <input
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
             placeholder="目的地"
-            className="w-full min-w-0 bg-transparent text-body text-ink outline-none placeholder:text-ink/60"
+            className="w-full min-w-0 bg-transparent text-title font-normal text-ink outline-none placeholder:text-ink/60"
           />
         </label>
 
-        <span className="h-8 w-px shrink-0 bg-line" aria-hidden />
+        <span className="h-10 w-px shrink-0 bg-line" aria-hidden />
 
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 px-4">
+        <label className="flex h-[64px] min-w-0 flex-1 items-center gap-2 px-6">
           <span className="sr-only">日期</span>
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full min-w-0 bg-transparent text-body text-ink outline-none placeholder:text-ink/60"
+            className="w-full min-w-0 bg-transparent text-title font-normal text-ink outline-none placeholder:text-ink/60"
           />
         </label>
 
-        <span className="h-8 w-px shrink-0 bg-line" aria-hidden />
+        <span className="h-10 w-px shrink-0 bg-line" aria-hidden />
 
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 px-4">
+        <label className="flex h-[64px] min-w-0 flex-1 items-center gap-2 px-6">
           <span className="sr-only">旅行人数</span>
           <input
             type="number"
@@ -86,7 +86,7 @@ export function LandingSearch() {
             value={travelers}
             onChange={(e) => setTravelers(e.target.value)}
             placeholder="旅行人数"
-            className="w-full min-w-0 bg-transparent text-body text-ink outline-none placeholder:text-ink/60"
+            className="w-full min-w-0 bg-transparent text-title font-normal text-ink outline-none placeholder:text-ink/60"
           />
         </label>
 
@@ -95,11 +95,11 @@ export function LandingSearch() {
           aria-label="搜索旅行计划"
           disabled={loading}
           className={cn(
-            "btn-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors",
+            "btn-primary flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-full bg-ink text-white transition-colors",
             loading ? "opacity-70" : "hover:bg-inkSoft"
           )}
         >
-          {loading ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
+          {loading ? <Loader2 size={24} className="animate-spin" /> : <Search size={24} />}
         </button>
       </form>
 

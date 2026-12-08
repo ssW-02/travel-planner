@@ -5,9 +5,10 @@
 :root {
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system,
     "Segoe UI", sans-serif;
-  /* 衬线体只用于标题里的斜体点缀词 */
-  --font-serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", Georgia,
-    "Times New Roman", serif;
+  /* 衬线体：英文标题用 Playfair Display（next/font 注入 --font-playfair），
+     中文点缀词回退到宋体系 */
+  --font-serif: var(--font-playfair), "Songti SC", "Source Han Serif SC", "Noto Serif SC",
+    "STSong", Georgia, "Times New Roman", serif;
 
   /* 与 tailwind.config.ts 保持一致，供纯 CSS 使用：白底 + 海岸橘 */
   --paper: #ffffff;
@@ -100,13 +101,14 @@ textarea::placeholder {
   }
 }
 
-/* 落地页海报标题：左栏收窄为 30% 后，字号跟着视口走且上限调低，保证最长的 wherever 不溢出 */
+/* 落地页海报标题：按参考图逐像素复刻 —— 字号 ≈180px@1536（11.7vw），
+   行距 0.82 让三行几乎贴在一起，中字重 Didone 对比 */
 .poster {
   font-family: var(--font-serif);
-  font-size: clamp(44px, 5.2vw, 78px);
-  line-height: 0.94;
+  font-size: clamp(56px, 11.7vw, 184px);
+  line-height: 0.82;
   letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* 入场：淡入 + 8px 上移，200ms ease-out */

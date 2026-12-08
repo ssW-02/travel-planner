@@ -83,19 +83,30 @@ describe("问题一 · 落地页结构", () => {
     expect(screen.getByRole("button", { name: "搜索旅行计划" })).toBeInTheDocument();
   });
 
-  it("左右布局是三七分：左栏约 30%，右侧照片占满剩余空间", () => {
+  it("左右布局与字号按参考海报复刻：39:61 分栏、标题溢出压照片", () => {
     render(<LandingPage />);
     const main = screen.getByRole("main");
     const sections = main.querySelectorAll(":scope > section");
     expect(sections).toHaveLength(2);
-    expect(sections[0].className).toContain("lg:w-[30%]");
+    expect(sections[0].className).toContain("lg:w-[39%]");
+    expect(sections[0].className).toContain("z-10"); // 溢出的标题要盖在照片上
     expect(sections[1].className).toContain("flex-1");
 
-    // 护栏：不许再回到 42% 的旧宽度；海报字号也要跟着收窄，避免 whereever 溢出
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.className).toContain("w-max"); // 标题按最宽行排，允许溢出面板
+
+    // 参考海报逐像素测量：左栏 38.9%，搜索条右缘与左栏文字左边距对称
     const src = fs.readFileSync(path.join(root, "app", "page.tsx"), "utf8");
+    expect(src).not.toContain("lg:w-[30%]");
     expect(src).not.toContain("lg:w-[42%]");
+    expect(src).toContain("lg:right-[88px]");
     const css = fs.readFileSync(path.join(root, "app", "globals.css"), "utf8");
-    expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(44px,\s*5\.2vw,\s*78px\)/s);
+    expect(css).toMatch(/\.poster\s*\{[^}]*font-size:\s*clamp\(56px,\s*11\.7vw,\s*184px\)/s);
+    expect(css).toMatch(/\.poster\s*\{[^}]*line-height:\s*0\.82/s);
+    // 字体复刻：英文标题走 Playfair Display，中文回退宋体系
+    expect(css).toMatch(/--font-serif:\s*var\(--font-playfair\)/);
+    const layout = fs.readFileSync(path.join(root, "app", "layout.tsx"), "utf8");
+    expect(layout).toContain("Playfair_Display");
   });
 });
 
