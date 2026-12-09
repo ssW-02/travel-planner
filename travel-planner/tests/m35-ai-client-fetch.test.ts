@@ -99,3 +99,35 @@ describe("AI 客户端直接走 fetch", () => {
     });
   });
 });
+
+describe("AI 客户端对 max_tokens 上限的兜底", () => {
+  it("400 提示「限制数值范围[1,1024]」时按上限重试一次", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          '{"error":{"code":"1210","message":"max_tokens参数非法：限制数值范围[1,1024]"}}',
+          { status: 400 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status: 200 })
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(client().chat({ system: "s", user: "u", maxTokens: 6000 })).resolves.toBe("ok");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const retry = JSON.parse(String((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body));
+    expect(retry.max_tokens).toBe(1024);
+  });
+
+  it("与 max_tokens 无关的 400 不重试，直接把原因透出来", async () => {
+    const fetchMock = vi.fn(
+      async () => new Response('{"error":{"message":"model not found"}}', { status: 400 })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(client().chat({ system: "s", user: "u" })).rejects.toThrow(/model not found/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});

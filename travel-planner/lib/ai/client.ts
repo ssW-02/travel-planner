@@ -144,6 +144,15 @@ export class OpenAiCompatibleClient implements AiClient {
       delete payload.response_format;
       out = await this.post(payload);
     }
+    // 各家模型对 max_tokens 的上限不同（如 glm-4v-flash 只到 1024），
+    // 报错里会写「限制数值范围[1,1024]」，照着它降一次再试，别让用户看到 400
+    if (out.status === 400) {
+      const cap = /max_tokens[^\[]*\[\s*1\s*,\s*(\d+)\s*\]/i.exec(out.text);
+      if (cap) {
+        payload.max_tokens = Number(cap[1]);
+        out = await this.post(payload);
+      }
+    }
 
     if (out.status < 200 || out.status >= 300) {
       const detail = `HTTP ${out.status} ${out.text.slice(0, 200)}`;

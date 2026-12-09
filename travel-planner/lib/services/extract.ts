@@ -42,6 +42,9 @@ async function imageToDataUrl(filePath: string): Promise<string> {
  * 此时若文本模型不支持视觉，会由模型服务方返回错误，界面上能看到明确提示，
  * 不会静默把图片当成空文本处理。
  */
+/** 图片识别单次输出上限：取主流视觉模型的下限，兼容性优先 */
+export const VISION_MAX_TOKENS = 1024;
+
 export function visionModel(): string | undefined {
   const m = (readEnv("AI_VISION_MODEL") ?? "").trim();
   return m || undefined;
@@ -101,6 +104,9 @@ export async function extractSource(
             text: source.rawText,
           }),
           images,
+          // 视觉模型的输出上限普遍比文本模型小得多（glm-4v-flash 只有 1024），
+          // 这里显式收窄，避免每张图都先撞一次 400 再重试
+          maxTokens: images && images.length > 0 ? VISION_MAX_TOKENS : undefined,
           retryHint: hint,
           model: images && images.length > 0 ? visionModel() : undefined,
         }),
