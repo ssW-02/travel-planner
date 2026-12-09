@@ -1,5 +1,6 @@
 import path from "node:path";
 import { prisma } from "@/lib/db";
+import { readEnv } from "@/lib/env";
 import { Errors } from "@/lib/errors";
 import { normalizeName, safeJson } from "@/lib/utils";
 import { readUpload } from "@/lib/upload";
@@ -41,7 +42,7 @@ async function imageToDataUrl(filePath: string): Promise<string> {
  * 不会静默把图片当成空文本处理。
  */
 export function visionModel(): string | undefined {
-  const m = (process.env.AI_VISION_MODEL ?? "").trim();
+  const m = (readEnv("AI_VISION_MODEL") ?? "").trim();
   return m || undefined;
 }
 

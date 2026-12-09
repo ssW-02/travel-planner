@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { readEnv } from "@/lib/env";
 import { Errors } from "@/lib/errors";
 
 export type ChatRequest = {
@@ -27,7 +28,7 @@ export interface AiClient {
 
 export const AI_TIMEOUT_MS = 90000;
 /** 默认输出上限：够写满 7 天行程，又不至于让模型慢到不可用 */
-export const AI_MAX_TOKENS = Number(process.env.AI_MAX_TOKENS ?? 6000);
+export const AI_MAX_TOKENS = Number(readEnv("AI_MAX_TOKENS") ?? 6000);
 
 /**
  * 把各家服务商的原始报错翻译成用户能看懂的提示。
@@ -54,7 +55,7 @@ export class OpenAiCompatibleClient implements AiClient {
   private model: string;
 
   constructor(opts?: { apiKey?: string; baseURL?: string; model?: string }) {
-    const apiKey = opts?.apiKey ?? process.env.AI_API_KEY;
+    const apiKey = opts?.apiKey ?? readEnv("AI_API_KEY");
     if (!apiKey) {
       throw Errors.unavailable(
         "尚未配置 AI 密钥，请在 .env 中填写 AI_API_KEY 后重启应用"
@@ -62,11 +63,11 @@ export class OpenAiCompatibleClient implements AiClient {
     }
     this.client = new OpenAI({
       apiKey,
-      baseURL: opts?.baseURL ?? process.env.AI_BASE_URL ?? undefined,
+      baseURL: opts?.baseURL ?? readEnv("AI_BASE_URL") ?? undefined,
       timeout: AI_TIMEOUT_MS,
       maxRetries: 0,
     });
-    this.model = opts?.model ?? process.env.AI_MODEL ?? "gpt-4o-mini";
+    this.model = opts?.model ?? readEnv("AI_MODEL") ?? "gpt-4o-mini";
   }
 
   async chat(req: ChatRequest): Promise<string> {
