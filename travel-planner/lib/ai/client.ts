@@ -105,17 +105,30 @@ export class OpenAiCompatibleClient implements AiClient {
       return res.choices[0]?.message?.content ?? "";
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      const friendly = describeAiFailure(msg);
+      // fetch 抛错时真正的原因藏在 cause 里（DNS、证书、连接被重置），
+      // 不带出来就只剩一句无从下手的 "Connection error."
+      const cause = (e as { cause?: unknown })?.cause;
+      const detail = cause ? `${msg}（${String(cause).slice(0, 160)}）` : msg;
+      const friendly = describeAiFailure(detail);
       if (friendly) throw Errors.ai(friendly);
-      throw Errors.ai(`AI 请求失败：${msg.slice(0, 200)}`);
+      throw Errors.ai(`AI 请求失败：${detail.slice(0, 300)}`);
     }
   }
 }
 
 let cached: AiClient | null = null;
+let cachedKey: string | null = null;
 
+/**
+ * 按「密钥 + 地址」缓存客户端：改了控制台里的 Secret 之后，
+ * 同一个 isolate 里不会再拿着旧密钥继续报错。
+ */
 export function getDefaultClient(): AiClient {
-  if (!cached) cached = new OpenAiCompatibleClient();
+  const key = `${readEnv("AI_API_KEY") ?? ""}@${readEnv("AI_BASE_URL") ?? ""}`;
+  if (!cached || cachedKey !== key) {
+    cached = new OpenAiCompatibleClient();
+    cachedKey = key;
+  }
   return cached;
 }
 
