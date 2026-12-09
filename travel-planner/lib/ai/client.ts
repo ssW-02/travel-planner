@@ -1,4 +1,3 @@
-import OpenAI from "openai";
 import { readEnv } from "@/lib/env";
 import { Errors } from "@/lib/errors";
 
@@ -35,7 +34,11 @@ export const AI_MAX_TOKENS = Number(readEnv("AI_MAX_TOKENS") ?? 6000);
  * 各家错误文案差异很大，但都会带上状态码或固定关键词，按关键词匹配足够。
  */
 export function describeAiFailure(message: string): string | null {
-  if (/timeout|ETIMEDOUT|aborted|ECONNRESET/i.test(message)) {
+  // 连接层的问题单独一档：以前 ECONNRESET 被并进「超时」，用户会白等重试
+  if (/ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|connection error|fetch failed/i.test(message)) {
+    return "连不上 AI 服务，请检查网络与 AI_BASE_URL";
+  }
+  if (/timeout|ETIMEDOUT|aborted|TimeoutError/i.test(message)) {
     return "AI 请求超时，请稍后重试";
   }
   if (/401|unauthorized|invalid api key|认证失败/i.test(message)) {
@@ -50,8 +53,18 @@ export function describeAiFailure(message: string): string | null {
   return null;
 }
 
+/**
+ * 直接用 fetch 打 /chat/completions，不依赖 openai SDK。
+ *
+ * 起因：SDK 4.77 在 workerd 里报
+ * `Connection error.（TypeError: Cannot read properties of null (reading 'has')）`，
+ * 把真实原因全盖住了；而同一份配置用裸 fetch 打过去是 200。
+ * 这里只用到 chat.completions 一个接口，自己发请求反而更可控：
+ * 状态码、响应体、异常 cause 都能原样带进错误信息。
+ */
 export class OpenAiCompatibleClient implements AiClient {
-  private client: OpenAI;
+  private apiKey: string;
+  private baseURL: string;
   private model: string;
 
   constructor(opts?: { apiKey?: string; baseURL?: string; model?: string }) {
@@ -61,31 +74,54 @@ export class OpenAiCompatibleClient implements AiClient {
         "尚未配置 AI 密钥，请在 .env 中填写 AI_API_KEY 后重启应用"
       );
     }
-    this.client = new OpenAI({
-      apiKey,
-      baseURL: opts?.baseURL ?? readEnv("AI_BASE_URL") ?? undefined,
-      timeout: AI_TIMEOUT_MS,
-      maxRetries: 0,
-    });
+    this.apiKey = apiKey;
+    this.baseURL = (
+      opts?.baseURL ??
+      readEnv("AI_BASE_URL") ??
+      "https://api.openai.com/v1"
+    ).replace(/\/+$/, "");
     this.model = opts?.model ?? readEnv("AI_MODEL") ?? "gpt-4o-mini";
   }
 
-  async chat(req: ChatRequest): Promise<string> {
-    const userContent: OpenAI.Chat.ChatCompletionContentPart[] = [
-      { type: "text", text: req.user },
-    ];
-    for (const img of req.images ?? []) {
-      userContent.push({ type: "image_url", image_url: { url: img } });
+  private async post(body: Record<string, unknown>): Promise<{ status: number; text: string }> {
+    let res: Response;
+    try {
+      res = await fetch(`${this.baseURL}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+      });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      // 真正的原因在 cause 里（DNS、证书、连接被重置），不带出来就没法排
+      const cause = (e as { cause?: unknown })?.cause;
+      const detail = cause ? `${msg}（${String(cause).slice(0, 160)}）` : msg;
+      const friendly = describeAiFailure(detail);
+      if (friendly) throw Errors.ai(friendly);
+      throw Errors.ai(`AI 请求失败：${detail.slice(0, 300)}`);
     }
+    return { status: res.status, text: await res.text() };
+  }
 
-    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+  async chat(req: ChatRequest): Promise<string> {
+    const messages: Array<{ role: string; content: unknown }> = [
       { role: "system", content: req.system },
-      {
-        role: "user",
-        content:
-          req.images && req.images.length > 0 ? userContent : req.user,
-      },
     ];
+
+    if (req.images && req.images.length > 0) {
+      const parts: Array<Record<string, unknown>> = [{ type: "text", text: req.user }];
+      for (const img of req.images) {
+        parts.push({ type: "image_url", image_url: { url: img } });
+      }
+      messages.push({ role: "user", content: parts });
+    } else {
+      messages.push({ role: "user", content: req.user });
+    }
 
     if (req.retryHint) {
       messages.push({
@@ -94,24 +130,39 @@ export class OpenAiCompatibleClient implements AiClient {
       });
     }
 
-    try {
-      const res = await this.client.chat.completions.create({
-        model: req.model ?? this.model,
-        temperature: 0.2,
-        max_tokens: req.maxTokens ?? AI_MAX_TOKENS,
-        messages,
-        response_format: { type: "json_object" },
-      });
-      return res.choices[0]?.message?.content ?? "";
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      // fetch 抛错时真正的原因藏在 cause 里（DNS、证书、连接被重置），
-      // 不带出来就只剩一句无从下手的 "Connection error."
-      const cause = (e as { cause?: unknown })?.cause;
-      const detail = cause ? `${msg}（${String(cause).slice(0, 160)}）` : msg;
+    const payload: Record<string, unknown> = {
+      model: req.model ?? this.model,
+      temperature: 0.2,
+      max_tokens: req.maxTokens ?? AI_MAX_TOKENS,
+      messages,
+      response_format: { type: "json_object" },
+    };
+
+    let out = await this.post(payload);
+    // 不是所有兼容服务都支持 json_object，被拒时退回普通模式再试一次
+    if (out.status === 400 && /response_format|json_object/i.test(out.text)) {
+      delete payload.response_format;
+      out = await this.post(payload);
+    }
+
+    if (out.status < 200 || out.status >= 300) {
+      const detail = `HTTP ${out.status} ${out.text.slice(0, 200)}`;
       const friendly = describeAiFailure(detail);
       if (friendly) throw Errors.ai(friendly);
       throw Errors.ai(`AI 请求失败：${detail.slice(0, 300)}`);
+    }
+
+    try {
+      const data = JSON.parse(out.text) as {
+        choices?: Array<{ message?: { content?: string } }>;
+        error?: { message?: string };
+      };
+      const content = data.choices?.[0]?.message?.content;
+      if (typeof content === "string") return content;
+      throw new Error(data.error?.message ?? "响应里没有 choices[0].message.content");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      throw Errors.ai(`AI 返回无法解析：${msg.slice(0, 200)}`);
     }
   }
 }
