@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { isGroupIcon, type GroupIconKey } from "@/lib/constants";
+import { runInTx } from "@/lib/db/tx";
 
 export type TravelGroupDTO = {
   id: string;
@@ -97,7 +98,7 @@ export async function deleteGroup(id: string) {
   const group = await prisma.travelGroup.findUnique({ where: { id } });
   if (!group) throw Errors.notFound("分组");
 
-  const moved = await prisma.$transaction(async (tx) => {
+  const moved = await runInTx(async (tx) => {
     const affected = await tx.travel.count({ where: { groupId: id } });
     await tx.travel.updateMany({ where: { groupId: id }, data: { groupId: null } });
     await tx.travelGroup.delete({ where: { id } });

@@ -27,6 +27,7 @@ import {
 import { createSnapshot, ensureSnapshotCurrent } from "./version";
 import { getTravelOrThrow, serializeTravel } from "./travel";
 import { getActiveItinerary, hasPlannedContent } from "./itinerary";
+import { runInTx } from "@/lib/db/tx";
 
 const PACE_LIMIT: Record<string, number> = { relaxed: 3, normal: 5, packed: 8 };
 
@@ -457,15 +458,11 @@ export type ApplyResult = {
  */
 async function applyTx<T>(
   taskId: string,
-  // 扩展后的 client 与 Prisma.TransactionClient 类型不一致（多了一层租户扩展），
-  // 这里按 $transaction 的实际调用形态收窄，避免把类型系统绕进 Prisma 内部泛型。
   work: (tx: any) => Promise<T>
 ): Promise<T> {
   try {
-    const run = prisma.$transaction as unknown as (
-      fn: (tx: any) => Promise<T>
-    ) => Promise<T>;
-    return await run(work);
+    // 本地走真事务，D1 上自动退化为逐条执行（见 lib/db/tx.ts）
+    return await runInTx(work);
   } catch (e) {
     await prisma.aiTask.update({
       where: { id: taskId },

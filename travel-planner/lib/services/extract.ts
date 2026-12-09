@@ -15,6 +15,7 @@ import {
 } from "@/lib/ai/schemas";
 import { assertNoRunningTask, runAiTask } from "@/lib/ai/runner";
 import { getSourceOrThrow, serializeSource } from "./source";
+import { runInTx } from "@/lib/db/tx";
 
 export type ExtractionPayload = { resources: ExtractedItem[]; warnings: string[] };
 
@@ -201,7 +202,7 @@ export async function confirmExtraction(sourceId: string, items: ConfirmItem[]) 
   let created = 0;
   let linked = 0;
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await runInTx(async (tx) => {
     for (const raw of items) {
       const name = (raw.name ?? "").trim();
       if (!name) continue;

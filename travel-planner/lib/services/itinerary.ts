@@ -14,6 +14,7 @@ import {
   type RetimedSlot,
 } from "@/lib/activity-retime";
 import { getTravelOrThrow } from "./travel";
+import { runInTx } from "@/lib/db/tx";
 
 export async function getActiveItinerary(travelId: string) {
   const itinerary = await prisma.itinerary.findFirst({
@@ -66,7 +67,7 @@ export async function activateItinerary(id: string) {
   const itinerary = await prisma.itinerary.findUnique({ where: { id } });
   if (!itinerary) throw Errors.notFound("行程");
 
-  return prisma.$transaction(async (tx) => {
+  return runInTx(async (tx) => {
     await tx.itinerary.updateMany({
       where: { travelId: itinerary.travelId, status: "active", id: { not: id } },
       data: { status: "archived" },
@@ -406,7 +407,7 @@ export async function moveActivity(
   const orderedIds = targetList.map((a) => a.id);
   orderedIds.splice(index, 0, id);
 
-  await prisma.$transaction(async (tx) => {
+  await runInTx(async (tx) => {
     await tx.activity.update({
       where: { id },
       data: { travelDate: input.travelDate },

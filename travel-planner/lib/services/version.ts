@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma, type DbClient } from "@/lib/db";
 import { Errors } from "@/lib/errors";
 import { safeJson } from "@/lib/utils";
+import { runInTx } from "@/lib/db/tx";
 
 type Db = DbClient;
 
@@ -252,7 +253,7 @@ export async function restoreVersion(versionId: string) {
   const travel = await prisma.travel.findUnique({ where: { id: version.travelId } });
   if (!travel) throw Errors.notFound("旅行");
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await runInTx(async (tx) => {
     await tx.itinerary.updateMany({
       where: { travelId: version.travelId, status: "active" },
       data: { status: "archived" },
@@ -274,7 +275,7 @@ export async function restoreVersion(versionId: string) {
           where: { travelId: version.travelId },
           select: { id: true },
         })
-      ).map((r) => r.id)
+      ).map((r: { id: string }) => r.id)
     );
 
     let order = 0;

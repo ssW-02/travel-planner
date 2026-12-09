@@ -4,6 +4,7 @@ import { Errors } from "@/lib/errors";
 import { normalizeName } from "@/lib/utils";
 import { parseOrThrow, resourceInputSchema } from "@/lib/validation";
 import { getTravelOrThrow } from "./travel";
+import { runInTx } from "@/lib/db/tx";
 
 export type ResourceDTO = Resource & {
   sourceLinks: Array<{
@@ -165,7 +166,7 @@ export async function mergeResources(primaryId: string, mergeIds: string[]) {
     throw Errors.invalid("只能合并同一旅行下的资源");
   }
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await runInTx(async (tx) => {
     let movedLinks = 0;
     let movedActivities = 0;
 
