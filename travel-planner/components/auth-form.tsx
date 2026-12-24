@@ -167,12 +167,9 @@ export function AuthAside() {
           <br />
           your own.
         </h1>
-        <p className="mt-8 max-w-[320px] text-body leading-6 text-ink/80">
-          每个人的旅行计划只属于自己。登录后看到的所有内容，都只来自你的账号。
-        </p>
       </div>
 
-      <p className="text-meta text-ink/60">本地优先 · 数据按账号隔离</p>
+      <div />
     </aside>
   );
 }

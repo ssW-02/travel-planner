@@ -111,6 +111,27 @@ describe("侧栏账号区", () => {
   });
 });
 
+describe("海报栏文案", () => {
+  it("不再出现「只属于自己」与「数据按账号隔离」两句话", () => {
+    // 这两句与分享/协作功能的产品方向冲突，2026-12 按需求删除；
+    // 断言它们不复存在，防止哪次重构又把旧文案带回来。
+    const { container } = render(<LoginPage />);
+
+    expect(container.textContent).not.toContain("只属于自己");
+    expect(container.textContent).not.toContain("数据按账号隔离");
+    expect(container.textContent).not.toContain("本地优先");
+    // 海报主标题保留，删文案不等于删版式
+    expect(container.textContent).toContain("your own.");
+  });
+
+  it("注册页海报栏同样不再出现这两句话", () => {
+    const { container } = render(<RegisterPage />);
+
+    expect(container.textContent).not.toContain("只属于自己");
+    expect(container.textContent).not.toContain("数据按账号隔离");
+  });
+});
+
 describe("路由守卫", () => {
   it("middleware 放行登录/注册，其余未带会话的请求跳登录页或 401", async () => {
     const { middleware } = await import("@/middleware");
