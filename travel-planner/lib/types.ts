@@ -258,3 +258,38 @@ export type OverviewData = {
   hasActiveItinerary: boolean;
   activeItineraryId: string | null;
 };
+
+/** 行程共享：成员列表里的一行 */
+export type ShareMemberView = {
+  id: string;
+  userId: string;
+  username: string;
+  displayName: string | null;
+  role: string;
+  status: string;
+  createdAt: string;
+};
+
+/** GET /api/travels/:id/shares 的返回 */
+export type ShareInfo = {
+  myRole: "owner" | "editor";
+  owner: { id: string; username: string; displayName: string | null } | null;
+  members: ShareMemberView[];
+  /** 当前用户自己的成员记录（协作者退出时用），owner 为 null */
+  myShareId: string | null;
+};
+
+/** 待接受的邀请（GET /api/shares/invitations 的一行） */
+export type ShareInvitation = {
+  id: string;
+  travel: {
+    id: string;
+    name: string;
+    destination: string;
+    startDate: string;
+    endDate: string;
+  };
+  role: string;
+  inviter: { id: string; username: string; displayName: string | null } | null;
+  createdAt: string;
+};

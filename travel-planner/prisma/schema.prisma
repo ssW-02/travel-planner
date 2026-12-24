@@ -28,6 +28,7 @@ model User {
   travels  Travel[]
   groups   TravelGroup[]
   sessions Session[]
+  shares   TravelShare[]
 }
 
 /// 会话：只存 token 的 sha256，浏览器里放原 token，库泄露也拿不到可用凭证
@@ -87,9 +88,30 @@ model Travel {
   bookings    Booking[]
   versions    PlanVersion[]
   aiTasks     AiTask[]
+  shares      TravelShare[]
 
   @@index([groupId])
   @@index([ownerId])
+}
+
+/// 行程共享：owner 邀请同行者协作编辑一份行程。
+/// pending = 已邀请待接受；accepted = 协作中；revoked = 已撤销（保留痕迹，防止重复骚扰）
+model TravelShare {
+  id          String   @id @default(cuid())
+  travelId    String
+  travel      Travel   @relation(fields: [travelId], references: [id], onDelete: Cascade)
+  /// 被邀请的协作者
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        String   @default("editor") // editor（当前唯一角色，预留 viewer）
+  status      String   @default("pending") // pending | accepted | revoked
+  /// 邀请人（通常就是 owner，留字段方便以后转移所有权）
+  invitedById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([travelId, userId])
+  @@index([userId])
 }
 
 model Source {

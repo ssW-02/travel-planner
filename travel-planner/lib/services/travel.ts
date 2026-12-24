@@ -1,5 +1,6 @@
 import type { Travel } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { currentUserId } from "@/lib/auth/context";
 import { Errors } from "@/lib/errors";
 import {
   parseOrThrow,
@@ -157,7 +158,13 @@ export async function updateTravel(id: string, raw: unknown): Promise<UpdateResu
 }
 
 export async function deleteTravel(id: string) {
-  await getTravelOrThrow(id);
+  const travel = await getTravelOrThrow(id);
+  // 协作者可以编辑行程内容，但删除整份行程是所有者专属；
+  // 租户过滤只管「看不看得到」，这里把「能不能删」单独收紧。
+  const ownerId = currentUserId();
+  if (ownerId && travel.ownerId !== ownerId) {
+    throw Errors.forbidden("只有行程创建者可以删除行程");
+  }
   await prisma.travel.delete({ where: { id } });
   return { deleted: true };
 }

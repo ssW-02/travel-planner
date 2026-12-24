@@ -10,6 +10,7 @@ export async function resetDb() {
   await prisma.source.deleteMany();
   await prisma.booking.deleteMany();
   await prisma.itinerary.deleteMany();
+  await prisma.travelShare.deleteMany();
   await prisma.travel.deleteMany();
   await prisma.travelGroup.deleteMany();
   await prisma.session.deleteMany();

@@ -9,15 +9,31 @@ import { currentUserId } from "@/lib/auth/context";
 const DIRECT_OWNER = new Set(["Travel", "TravelGroup"]);
 
 /**
+ * 「我能看到的行程」：自己的，或有一条 accepted 状态的共享。
+ * 下游实体（Source/Resource/Itinerary/…）顺着这层关系往上过滤，
+ * 协作者对行程内容的读写就自动放行了，14 个 service 一行都不用改。
+ */
+function travelScope(ownerId: string): Record<string, unknown> {
+  return {
+    OR: [
+      { ownerId },
+      { shares: { some: { userId: ownerId, status: "accepted" } } },
+    ],
+  };
+}
+
+/**
  * 租户过滤：给每条查询补上「只属于当前账号」的条件。
  *
- * 顶层实体直接按 ownerId 过滤；其余表没有这一列，顺着关系往上写：
- * travel 直连挂 { travel: { ownerId } }，再深一层继续往上，Activity → itinerary → travel。
+ * 顶层实体直接按 ownerId 过滤（Travel 额外放行 accepted 共享）；
+ * 其余表没有这一列，顺着关系往上写：travel 直连挂 { travel: ... }，
+ * 再深一层继续往上，Activity → itinerary → travel。
  * 用 AND 合并而不是覆盖，原有 where 语义（尤其是 OR、some/every）不受影响。
  */
 function scopeFilter(model: string | undefined, ownerId: string): Record<string, unknown> | null {
   if (!model) return null;
-  if (DIRECT_OWNER.has(model)) return { ownerId };
+  if (model === "Travel") return travelScope(ownerId);
+  if (model === "TravelGroup") return { ownerId };
   switch (model) {
     case "Source":
     case "Resource":
@@ -25,11 +41,11 @@ function scopeFilter(model: string | undefined, ownerId: string): Record<string,
     case "Booking":
     case "PlanVersion":
     case "AiTask":
-      return { travel: { ownerId } };
+      return { travel: travelScope(ownerId) };
     case "Activity":
-      return { itinerary: { travel: { ownerId } } };
+      return { itinerary: { travel: travelScope(ownerId) } };
     case "ResourceSource":
-      return { resource: { travel: { ownerId } } };
+      return { resource: { travel: travelScope(ownerId) } };
     default:
       return null;
   }
@@ -126,7 +142,29 @@ function createClient() {
 
 type ApiClient = ReturnType<typeof createClient>;
 
-const globalForPrisma = globalThis as unknown as { __tpPrisma?: ApiClient };
+const globalForPrisma = globalThis as unknown as {
+  __tpPrisma?: ApiClient;
+  __tpRawPrisma?: PrismaClient;
+};
+
+/**
+ * 裸客户端：**不带租户过滤**，仅限跨账号的共享/邀请服务
+ * （lib/services/share.ts）使用——那里必须能查到「别人的行程」才能发邀请。
+ * 其他任何模块一律用 prisma，不要碰这个。
+ */
+export const rawPrisma = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    if (!globalForPrisma.__tpRawPrisma) {
+      const d1 = cloudflareD1();
+      globalForPrisma.__tpRawPrisma = d1
+        ? new PrismaClient({ adapter: new PrismaD1(d1 as never) })
+        : new PrismaClient({ adapter: new PrismaBetterSQLite3({ url: sqliteFile() }) });
+    }
+    const real = globalForPrisma.__tpRawPrisma as unknown as Record<PropertyKey, unknown>;
+    const value = real[prop];
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 function client(): ApiClient {
   // 延迟到第一次查询再连：Worker 启动时尚无请求上下文，读不到 D1 binding

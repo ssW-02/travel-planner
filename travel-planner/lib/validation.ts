@@ -126,6 +126,22 @@ export const bookingInputSchema = z.object({
   notes: z.string().max(1000).nullable().optional(),
 });
 
+/** 邀请同行者：只按用户名 */
+export const shareInviteSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(2, "用户名至少 2 位")
+    .max(20, "用户名最多 20 位"),
+});
+
+/** 被邀请人对邀请的回应 */
+export const shareRespondSchema = z.object({
+  action: z.enum(["accept", "decline"], {
+    errorMap: () => ({ message: "只能是接受或拒绝" }),
+  }),
+});
+
 /** 解析 zod 结果，失败时抛出可直接展示给用户的中文错误 */
 export function parseOrThrow<T>(schema: z.ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data);

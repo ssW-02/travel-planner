@@ -63,8 +63,10 @@ describe("接口鉴权护栏", () => {
     const models = [...schema.matchAll(/^model (\w+)/gm)].map((m) => m[1]);
     // 账号、会话、登录失败记录不做租户过滤：前两者在归属判定之前就要读，
     // LoginAttempt 按 usernameKey 计数，此时还没有（也不需要）账号身份。
+    // TravelShare 是跨账号的共享关系，服务层（lib/services/share.ts）用
+    // rawPrisma + 显式权限校验，走租户过滤反而会把邀请功能卡死。
     // 其余业务表都必须出现在映射里。
-    const exempt = new Set(["User", "Session", "LoginAttempt"]);
+    const exempt = new Set(["User", "Session", "LoginAttempt", "TravelShare"]);
     const missing = models.filter(
       (m) => !exempt.has(m) && !new RegExp(`["']?${m}["']?\\s*:`).test(db) && !db.includes(`"${m}"`)
     );

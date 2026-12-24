@@ -11,6 +11,7 @@ import { summarizeTravels, filterTravelsForGroup } from "@/lib/home-summary";
 import { HomeSidebar, UNGROUPED_ID } from "@/components/home-sidebar";
 import { Greeting } from "@/components/greeting";
 import { HomeSummaryCards } from "@/components/home-summary-cards";
+import { ShareInvites } from "@/components/share-invites";
 import { TravelCard } from "@/components/travel-card";
 import { CoverPicker } from "@/components/cover-picker";
 import { GroupIcon, GroupIconPicker } from "@/components/group-icon";
@@ -253,6 +254,8 @@ export default function HomePage() {
             <Spinner label="正在读取旅行…" />
           ) : (
             <>
+              <ShareInvites />
+
               <HomeSummaryCards
                 summary={summary}
                 groupCount={groups.length}

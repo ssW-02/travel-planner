@@ -14,6 +14,7 @@ import {
   History,
   ArrowLeft,
   MapPin,
+  Users,
 } from "lucide-react";
 import { api } from "@/lib/client";
 import { cn, formatDateCN } from "@/lib/utils";
@@ -23,6 +24,7 @@ import type { TravelItem } from "@/lib/types";
 const NAV = [
   { href: "", label: "旅行概览", icon: LayoutDashboard },
   { href: "/settings", label: "基础信息", icon: Settings2 },
+  { href: "/collaborators", label: "同行者", icon: Users },
   { href: "/sources", label: "资料收集", icon: Inbox },
   { href: "/resources", label: "旅行资源库", icon: Library },
   { href: "/plan", label: "AI 行程规划", icon: Sparkles },
