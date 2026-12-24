@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { LoomMark } from "@/components/loom-mark";
 import { api } from "@/lib/client";
 import { Button, Field, Input } from "@/components/ui";
 
@@ -149,16 +150,13 @@ export function AuthAside() {
     <aside className="relative hidden w-[39%] shrink-0 flex-col justify-between bg-flame px-[88px] py-12 lg:flex">
       <Link
         href="/"
-        aria-label="旅行计划助手"
+        aria-label="TripLoom"
         className="inline-flex items-center gap-3 text-ink transition-opacity hover:opacity-80"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-flame">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M15.5 8.5 13 14l-5.5 2.5L10 11z" fill="currentColor" />
-          </svg>
+          <LoomMark size={18} />
         </span>
-        <span className="text-heading font-bold tracking-display">旅行计划助手</span>
+        <span className="text-heading font-bold tracking-display">TripLoom</span>
       </Link>
 
       <div>

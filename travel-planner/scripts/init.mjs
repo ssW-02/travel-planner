@@ -14,7 +14,7 @@ function run(cmd) {
 }
 
 say("");
-say("旅行计划助手 · 初始化");
+say("TripLoom · 初始化");
 say("=".repeat(40));
 
 // 1. 环境变量文件

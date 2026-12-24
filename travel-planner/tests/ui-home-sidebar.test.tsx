@@ -76,7 +76,7 @@ function props(over: Partial<HomeSidebarProps> = {}): HomeSidebarProps {
 describe("问题二 · 首页左侧导航", () => {
   it("显示品牌、问候语和日期", () => {
     render(<HomeSidebar {...props()} />);
-    expect(screen.getByText("旅行计划助手")).toBeInTheDocument();
+    expect(screen.getByText("TripLoom")).toBeInTheDocument();
     // 侧栏是时间问候：上午好 / 下午好 / 晚上好，跟随本机时间
     expect(screen.getByText(/^(上午好|下午好|晚上好)$/)).toBeInTheDocument();
     expect(screen.getByText("12 月 3 日 · 星期四")).toBeInTheDocument();

@@ -114,7 +114,7 @@ describe("问题一 · 落地页结构", () => {
 
   it("左上角有产品 logo，点击回到旅行列表页", () => {
     render(<LandingPage />);
-    const logo = screen.getByRole("link", { name: "旅行计划助手" });
+    const logo = screen.getByRole("link", { name: "TripLoom" });
     expect(logo).toHaveAttribute("href", "/trips");
     // logo 位于左栏，且排在大标题之前
     const main = screen.getByRole("main");

@@ -1,4 +1,4 @@
-// AI 旅行计划助手 — 数据模型
+// TripLoom — 数据模型
 // 设计说明见 开发计划.md 第 2 章
 
 datasource db {

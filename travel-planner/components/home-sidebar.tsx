@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   CalendarDays,
   ChevronRight,
-  Compass,
   Home,
   LayoutGrid,
   MapPin,
@@ -17,6 +16,7 @@ import { cn, formatDateCN } from "@/lib/utils";
 import { UNGROUPED_GROUP_ID } from "@/lib/home-summary";
 import { greetingOf } from "@/lib/greeting";
 import { GroupIcon } from "@/components/group-icon";
+import { LoomMark } from "@/components/loom-mark";
 import { Button } from "@/components/ui";
 import { AccountMenu } from "@/components/account-menu";
 import type { HomeTravelItem, TravelGroupItem } from "@/lib/types";
@@ -99,9 +99,9 @@ export function HomeSidebar({
       <div className="px-6 pt-6">
         <Link href="/trips" className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-flame text-white">
-            <Compass size={18} />
+            <LoomMark size={18} />
           </span>
-          <span className="text-heading font-bold tracking-display text-ink">旅行计划助手</span>
+          <span className="text-heading font-bold tracking-display text-ink">TripLoom</span>
         </Link>
 
         {/* 时间问候：上午好 / 下午好 / 晚上好 */}

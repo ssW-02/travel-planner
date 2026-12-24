@@ -21,7 +21,7 @@ const prata = Prata({
 });
 
 export const metadata: Metadata = {
-  title: "旅行计划助手",
+  title: "TripLoom",
   description: "把零散的旅行攻略，整理成一份可以持续修改的旅行计划",
 };
 

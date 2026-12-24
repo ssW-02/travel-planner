@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass } from "lucide-react";
+import { LoomMark } from "@/components/loom-mark";
 import { LandingSearch } from "@/components/landing-search";
 import { Button } from "@/components/ui";
 
@@ -16,14 +16,14 @@ export default function LandingPage() {
       <section className="relative z-10 flex w-full shrink-0 flex-col px-8 py-10 lg:w-[39%] lg:px-[88px]">
         <Link
           href="/trips"
-          aria-label="旅行计划助手"
+          aria-label="TripLoom"
           className="inline-flex items-center gap-3 text-ink transition-opacity hover:opacity-80"
         >
-          {/* 橙底上的反色 logo：墨色圆底 + 海岸橘指南针，与内页白色徽章同形 */}
+          {/* 橙底上的反色 logo：墨色圆底 + 海岸橘织机标记，与内页白色徽章同形 */}
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-flame">
-            <Compass size={18} />
+            <LoomMark size={18} />
           </span>
-          <span className="text-heading font-bold tracking-display">旅行计划助手</span>
+          <span className="text-heading font-bold tracking-display">TripLoom</span>
         </Link>
 
         <div className="flex flex-1 flex-col justify-center py-10">
